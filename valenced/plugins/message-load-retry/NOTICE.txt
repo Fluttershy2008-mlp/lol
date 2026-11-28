@@ -1,0 +1,4 @@
+Message Load Retry for Valenced
+
+Original JavaScript implementation for Fluttershy's Valenced Repository.
+It uses Discord's existing mobile message loader through the Valenced API.

@@ -1,3 +1,5 @@
+**Message Load Retry 1.0.0-beta1** retries failed message loads in the open chat. Refresh the repository, install it from **Browse Plugins**, and fully restart Discord. [Usage and source](plugins/message-load-retry/README.md).
+
 **Birthday Badge 1.0.0-beta2** adds a row under **Settings → Valenced → Birthday Badge**. Open it to manage saved birthdays or add one by user ID. [Usage and source](plugins/birthday-badge/README.md).
 
 **Better Font Scale 1.0.0-beta5** adds a compact OpenDyslexic preset and controls for reply size, letter spacing, and line spacing. [Usage and source](plugins/better-font-scale/README.md).

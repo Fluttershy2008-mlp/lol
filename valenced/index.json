@@ -1626,6 +1626,31 @@
       "author": "fluttershy_simper67 <753962426407452713>",
       "icon": "ChatIcon"
     },
+    "dev.fluttershy2008.message-load-retry": {
+      "versions": {
+        "1.0.0-beta1": {
+          "url": "https://raw.githubusercontent.com/Fluttershy2008-mlp/lol/main/valenced/pool/dev.fluttershy2008.message-load-retry@1.0.0-beta1.zip",
+          "sha256": "5db5688e92324673c9584c2815602f0d8f129638c4a61371470df7f1614dd79b",
+          "size": 3999,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
+        }
+      },
+      "channels": {
+        "latest": "1.0.0-beta1",
+        "beta": "1.0.0-beta1"
+      },
+      "name": "Message Load Retry",
+      "description": "Automatically retries when Discord fails to load messages in the chat you are viewing.",
+      "author": "Fluttershy2008-mlp <753962426407452713>",
+      "icon": "ChatIcon"
+    },
     "dev.fluttershy2008.message-logger": {
       "versions": {
         "1.0.0-beta1": {

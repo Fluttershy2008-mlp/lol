@@ -211,6 +211,12 @@
       "originalVersion": "1.1.0",
       "kind": "native-theme"
     },
+    "dev.fluttershy2008.message-load-retry": {
+      "path": "valenced/plugins/message-load-retry/index.js",
+      "sha256": "e83769e975c47ec83746b5008eb070b6956882c1fc81fcfdf827dbba84e84faf",
+      "originalVersion": "1.0.0-beta1",
+      "kind": "native-plugin"
+    },
     "dev.fluttershy2008.birthday-badge": {
       "path": "valenced/plugins/birthday-badge/index.js",
       "sha256": "b047c5f3f0123ff0318cdef91adc5890a0873fd966aa5cc01f7ddc206a65cacf",
