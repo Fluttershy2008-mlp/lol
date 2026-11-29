@@ -3,15 +3,19 @@ process.env.PLUGIN_TEST_TARGET = 'valenced';
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { createWorld, CHANNEL, FRIEND } = require('../../revenge-next/tests/next-harness.cjs');
+const { installColdProfileModule } = require('./profile-fixture.cjs');
 
 const USER = '100000000000000004';
 const OTHER = '100000000000000005';
+const NEW_USER = '100000000000000006';
 const LOG = '900000000000000002';
 const mention = (id = USER, extra = {}) => ({ type: 'mention', parsedUserId: id, channelId: CHANNEL,
     content: [{ type: 'text', content: `<@${id}>` }], ...extra });
 const label = ast => ast[0].content[0].content;
 const row = message => ({ type: 1, changeType: 0, message: { id: LOG, channelId: CHANNEL, ...message } });
 const text = content => ({ type: 'text', content });
+const messageWithMention = (id, userId, channel_id = CHANNEL) => ({ id, channel_id, content: `<@${userId}>` });
+const requested = w => w.calls.filter(([kind]) => kind === 'http').map(([, , { url }]) => url.split('/').at(-1));
 function verification(value, id = USER) {
     return { type: 'rich', title: [text('Verification Approved')], fields: [
         { rawName: 'User', rawValue: `submitted_user\n(<@${USER}>)`, name: [text('User')], value },
@@ -125,6 +129,66 @@ test('a denied lookup leaves its native label in place and does not block the ot
     assert.equal(resolved[1].content[0].content, '@second.user');
     assert.equal(f.w.calls.filter(([kind]) => kind === 'http').length, 2);
     assert.deepEqual(f.w.toasts, []);
+});
+
+test('new messages jump ahead of history and history starts with the newest message', async t => {
+    const { w } = fixture(t);
+    w.messages.push(messageWithMention(LOG, OTHER), messageWithMention('900000000000000003', USER));
+    let storeRefreshes = 0;
+    w.stores.MessageStore.emitChange = () => { storeRefreshes++; };
+    await w.start('valid-user');
+    await advance(w, 100);
+    assert.deepEqual(requested(w), [USER]);
+    await w.dispatcher.dispatch({ type: 'MESSAGE_CREATE', message: messageWithMention('900000000000000004', NEW_USER) });
+    await advance(w, 500);
+    assert.deepEqual(requested(w), [USER, NEW_USER]);
+    await advance(w, 500);
+    assert.deepEqual(requested(w), [USER, NEW_USER, OTHER]);
+    assert.equal(storeRefreshes, 0);
+});
+
+test('a profile tap uses the next request slot while history waits', async t => {
+    const { w } = fixture(t);
+    installColdProfileModule(w);
+    const contentHandlers = { onTapMention() {}, onLongPressLink() {} };
+    w.addModule({ contentHandlers }, 'components_native/chat/contentHandlers.tsx');
+    w.messages.push(messageWithMention(LOG, OTHER), messageWithMention('900000000000000003', USER));
+    await w.start('valid-user');
+    await advance(w, 100);
+    const tap = contentHandlers.onTapMention({ nativeEvent: { parsedUserId: NEW_USER, channelId: CHANNEL } });
+    await advance(w, 500);
+    await tap;
+    assert.deepEqual(requested(w), [USER, NEW_USER]);
+    assert.equal(w.calls.find(([kind]) => kind === 'profileOpened')[1].userId, NEW_USER);
+    await advance(w, 500);
+    assert.deepEqual(requested(w), [USER, NEW_USER, OTHER]);
+});
+
+test('channel switches discard queued history from the previous channel', async t => {
+    const { w } = fixture(t);
+    const nextChannel = '300000000000000002';
+    w.messages.push(messageWithMention(LOG, OTHER), messageWithMention('900000000000000003', USER));
+    await w.start('valid-user');
+    await advance(w, 100);
+    w.stores.SelectedChannelStore.getChannelId = () => nextChannel;
+    await w.dispatcher.dispatch({ type: 'CHANNEL_SELECT', channelId: nextChannel });
+    await w.dispatcher.dispatch({ type: 'MESSAGE_CREATE', message: messageWithMention(LOG, NEW_USER, nextChannel) });
+    await advance(w, 1500);
+    assert.deepEqual(requested(w), [USER, NEW_USER]);
+});
+
+test('automatic work resumes after Discord’s rate limit expires', async t => {
+    let attempts = 0;
+    const { w } = fixture(t, (_method, { url }) => ++attempts === 1
+        ? { status: 429, body: { retry_after: 1 } }
+        : { status: 200, body: { id: url.split('/').at(-1), username: 'log_user' } });
+    w.messages.push(messageWithMention(LOG, USER));
+    await w.start('valid-user');
+    await advance(w, 1100);
+    assert.deepEqual(requested(w), [USER]);
+    await advance(w, 400);
+    assert.deepEqual(requested(w), [USER, USER]);
+    assert.equal(w.users[USER].username, 'log_user');
 });
 
 test('an already-rendered verification embed uses its paired User and User ID fields even when profile lookup fails', async t => {

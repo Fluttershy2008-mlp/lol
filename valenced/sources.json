@@ -166,7 +166,7 @@
       "kind": "compatibility-preview",
       "mentionLabels": {
         "path": "valenced/plugins/valid-user/mention-labels.js",
-        "sha256": "981cfd377aae05ffcb6bfd126dc505e2dcdb8629e36f01216fbc20854f3067d3"
+        "sha256": "af84b82679eb12a8bb619a02baab675ee701c0052ed2e19433817f46c3bd1809"
       },
       "sourceRef": "main"
     },

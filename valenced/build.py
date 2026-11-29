@@ -304,17 +304,47 @@ def build(check=False):
                 "Shows usernames for unresolved user mentions in messages, bot log embeds, replies, forwards and components. "
                 "Tap a mention to open the user's profile."
             )
+            refresh_start = transformed.index("    function refresh() {")
+            resolver_start = transformed.index("    function resetResolver() {", refresh_start)
+            transformed = (transformed[:refresh_start] + "    function refresh() { mentionLabels?.refresh(); }\n"
+                           + transformed[resolver_start:])
+            queue_start = transformed.index("    function queueMessage(message, eventChannel) {")
+            scan_start = transformed.index("    function scanCurrentChannel() {", queue_start)
+            transformed = (transformed[:queue_start]
+                + '    function queueMessage(message, eventChannel, priority = 0) {\n'
+                  '        if (!active || !message) return;\n'
+                  '        const channel = message.channel_id ?? message.channelId ?? eventChannel;\n'
+                  '        if (!channel || channel !== selected?.getChannelId?.()) return;\n'
+                  '        const ids = extractMentionIds(message);\n'
+                  '        mentionLabels?.observe(message, channel, ids);\n'
+                  '        mentionLabels?.queue(ids, priority);\n'
+                  '    }\n' + transformed[scan_start:])
+            cleanup = 'timers.clear(); autoIds.clear(); scanTimer = refreshTimer = null;'
+            if transformed.count(cleanup) != 2:
+                raise RuntimeError("ValidUser scan cleanup needs updating")
+            transformed = transformed.replace(cleanup, 'timers.clear();')
             for old, new in (
                 ("function createPlugin(V) {", labels_source + "\nfunction createPlugin(V) {"),
                 ("let autoScanner, mentionTaps,", "let autoScanner, mentionTaps, mentionLabels,"),
-                ("onResolved: refresh", "onResolved: () => { refresh(); mentionLabels?.refresh(); }"),
-                ("if (!active || storage.autoResolve === false || !message) return;\n        if (!ensureResolver()) return;",
-                 "if (!active || !message) return;"),
-                ("for (const id of extractMentionIds(message)) if (autoIds.size < 100) autoIds.add(id);",
-                 "const ids = extractMentionIds(message);\n"
-                 "        mentionLabels?.observe(message, channel, ids);\n"
-                 "        if (storage.autoResolve === false || !ensureResolver()) return;\n"
-                 "        for (const id of ids) if (autoIds.size < 100) autoIds.add(id);"),
+                ("autoIds = new Set(), ", ""),
+                (", resolverAccount, scanTimer, refreshTimer;", ", resolverAccount;"),
+                ("onResolved: refresh", "onResolved: refresh, spacing: validUserLookupSpacing"),
+                ('request: id => (V.metro.common.RestAPI ?? rest).get({ url: `/users/${id}`,\n'
+                 '                oldFormErrors: true, failImmediatelyWhenRateLimited: true }),',
+                 'request: id => {\n'
+                 '                mentionLabels?.onRequest(id);\n'
+                 '                return (V.metro.common.RestAPI ?? rest).get({ url: `/users/${id}`,\n'
+                 '                    oldFormErrors: true, failImmediatelyWhenRateLimited: true });\n'
+                 '            },'),
+                ('if (Array.isArray(list)) for (const message of list.slice(-80)) queueMessage(message, id);',
+                 'if (Array.isArray(list)) for (const message of recentValidUserMessages(list)) queueMessage(message, id);'),
+                ('payload => queueMessage(payload?.message)',
+                 'payload => queueMessage(payload?.message, payload?.channelId ?? payload?.channel_id, 2)'),
+                ('(Array.isArray(payload?.messages) ? payload.messages.slice(-80) : [])', 'recentValidUserMessages(payload?.messages)'),
+                ('const listener = () => autoScanner?.notify();',
+                 'const listener = () => {\n'
+                 '            if (store !== users || resolverAccount !== users.getCurrentUser?.()?.id) autoScanner?.notify();\n'
+                 '        };'),
                 ("function installMentionTaps(V, { isActive, open }) {",
                  "function installMentionTaps(V, { isActive, open, decorateLabel }) {"),
                 ("if (!live() || typeof element?.props?.onTapMention !== 'function') return element;\n"
@@ -328,7 +358,7 @@ def build(check=False):
                  "mentionLabels = installValidUserLabels(V, { users, getChannel: () => selected?.getChannelId?.(),\n"
                  "                getAccount: () => !loggedOut && users.getCurrentUser?.()?.id,\n"
                  "                autoResolve: () => storage.autoResolve !== false,\n"
-                 "                lookup: id => { if (ensureResolver()) void resolver.resolve(id).catch(() => {}); } });\n"
+                 "                lookup: id => { if (ensureResolver()) return resolver.resolve(id); } });\n"
                  "            mentionTaps = installMentionTaps(V, { isActive: () => active, open: openMention,\n"
                  "                decorateLabel: mentionLabels.decorate });"),
                 ("tapSequence++; pendingTap = null; mentionTaps?.stop(); mentionTaps = null;",
