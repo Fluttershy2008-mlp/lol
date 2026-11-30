@@ -1,0 +1,60 @@
+name: Release Valenced plugins
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  workflow_run:
+    workflows: [Build More Alts packages]
+    branches: [main]
+    types: [completed]
+
+concurrency:
+  group: publish-valenced-pool
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    if: github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
+    uses: ./.github/workflows/valenced.yml
+
+  release:
+    needs: validate
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pages: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build new packages and regenerate the index
+        run: python3 valenced/build.py --release
+      - name: Publish the pool and index together
+        id: pool
+        run: |
+          git add valenced/pool valenced/index.json valenced/sources.json
+          if ! git diff --cached --quiet; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m 'Publish Valenced packages and repository index'
+            git push origin HEAD:refs/heads/main
+          fi
+      - name: Refresh the GitHub Pages catalog
+        run: |
+          url="$(jq -r .repositoryUrl valenced/repo.config.json)"
+          catalog="$RUNNER_TEMP/valenced-pages-index.json"
+          if ! curl --fail --silent --show-error --max-time 30 "$url" -o "$catalog" || ! cmp -s valenced/index.json "$catalog"; then
+            gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --jq .status
+          fi
+      - name: Create plugin tags and release notes
+        if: ${{ !cancelled() && steps.pool.outcome == 'success' }}
+        run: bash .github/scripts/valenced-release.sh notes

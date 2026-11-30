@@ -121,7 +121,7 @@ def write(path, value, check):
         path.write_bytes(data)
 
 
-def build(check=False):
+def build(check=False, release=False):
     config = json.loads((HERE / "repo.config.json").read_text())
     runtime = (HERE / "runtime.cjs").read_text().split("module.exports =")[0]
     shortcut_runtime = (HERE / "settings-shortcut.cjs").read_text().split("module.exports =")[0]
@@ -530,7 +530,18 @@ def build(check=False):
         validate_manifest(manifest)
         write(HERE / ".build" / "plugins" / slug / "manifest.json", dump(manifest), False)
         write(HERE / ".build" / "plugins" / slug / "index.js", files["index.js"], False)
-        write(HERE / "pool" / f"{manifest['id']}@{manifest['version']}.zip", archive(files), check)
+        path = HERE / "pool" / f"{manifest['id']}@{manifest['version']}.zip"
+        if release and path.exists():
+            # Compare the packaged contents so a runner's zlib version cannot
+            # change the bytes or hashes of an already published ZIP.
+            expected = {name: value.encode() if isinstance(value, str) else value for name, value in files.items()}
+            with zipfile.ZipFile(path) as published:
+                if sorted(published.namelist()) != sorted(expected) or any(
+                    published.read(name) != value for name, value in expected.items()
+                ):
+                    raise RuntimeError(f"Published {path.name} differs from the build. Bump its version before releasing.")
+        else:
+            write(path, archive(files), check)
     # The pool is the release history: never silently remove previous versions.
     plugins, manifests = {}, {}
     for path in sorted((HERE / "pool").glob("*.zip")):
@@ -566,6 +577,9 @@ def build(check=False):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true", help="Verify checked-in packages without rewriting them")
-    build(parser.parse_args().check)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--check", action="store_true", help="Verify checked-in packages without rewriting them")
+    mode.add_argument("--release", action="store_true", help="Build new releases and preserve existing ZIPs")
+    args = parser.parse_args()
+    build(check=args.check, release=args.release)
 
