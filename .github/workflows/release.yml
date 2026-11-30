@@ -46,7 +46,12 @@ jobs:
             git config user.name 'github-actions[bot]'
             git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
             git commit -m 'Publish Valenced packages and repository index'
-            git push origin HEAD:refs/heads/main
+            if ! git push origin HEAD:refs/heads/main; then
+              # A retry may find the same pool already published by the previous attempt.
+              git fetch origin main
+              git diff --exit-code --stat HEAD FETCH_HEAD -- valenced/pool valenced/index.json valenced/sources.json
+              git checkout --quiet --detach FETCH_HEAD
+            fi
           fi
       - name: Refresh the GitHub Pages catalog
         run: |
