@@ -230,6 +230,12 @@ python3 -m unittest discover -s valenced/tests -p 'test_*.py'
 
 The Valenced catalogue lives under `/valenced/index.json`. The existing root catalogue continues to serve Revenge Next.
 
+### Releasing Valenced updates
+
+Bump the plugin version in its `manifest.json` or the matching version entry in `repo.config.json` for a compatibility port. Commit the source and any regenerated script or Android payload. The release workflow checks every package on `main`, publishes new ZIPs with the updated index, refreshes GitHub Pages, and creates a GitHub release per new version. Existing ZIPs stay available at their original URLs and keep their original checksums.
+
+Run `python3 valenced/build.py --release` to try the release build locally. Use **Actions → Release Valenced plugins → Run workflow** on `main` to retry publication or refresh the Pages index.
+
 The imported-path API and lifecycle were checked against [Valenced 1.2.1](https://github.com/Valenced/valenced/tree/706dae437058922a10246a1df0a614328db79a5c/bundle). Valenced's [Silent Typing plugin](https://github.com/Valenced/valenced-community-plugins/blob/main/plugins/silent-typing/index.tsx) uses the same imported-path API for chat controls.
 
 The profile lookup follows Valenced's [profile action](https://github.com/Valenced/valenced/blob/706dae437058922a10246a1df0a614328db79a5c/bundle/src/plugins/start/settings.plugins/utils/contacts.ts). The shared implementation is in `compatibility/user-profile.mjs`.
