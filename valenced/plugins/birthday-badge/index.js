@@ -73,8 +73,23 @@
         };
     }
 
-    function dateLabel({ month, day }) {
-        return new Date(2000, month - 1, day).toLocaleDateString(undefined, { month: 'long', day: 'numeric' });
+    function dateLabel({ month, day }, format = 'long') {
+        return new Date(2000, month - 1, day).toLocaleDateString(undefined, { month: format, day: 'numeric' });
+    }
+
+    function monthName(month, format = 'long') {
+        return new Date(2000, month - 1, 1).toLocaleDateString(undefined, { month: format });
+    }
+
+    function tones(stores) {
+        const light = stores?.ThemeStore?.theme === 'light';
+        return {
+            surface: light ? 'rgba(0, 0, 0, 0.05)' : 'rgba(255, 255, 255, 0.07)',
+            active: light ? 'rgba(0, 0, 0, 0.10)' : 'rgba(255, 255, 255, 0.13)',
+            birthday: light ? 'rgba(169, 83, 24, 0.13)' : 'rgba(244, 172, 111, 0.17)',
+            inputText: light ? '#202127' : '#F2F3F5',
+            placeholder: light ? '#5A5D68' : '#A8AAB3',
+        };
     }
 
     function currentAccount(session) {
@@ -133,34 +148,51 @@
         const h = React.createElement;
         const [userInput, setUserInput] = React.useState(editor.userId ?? '');
         const userId = editor.userId ?? userInput.trim();
-        const saved = idPattern.test(userId) ? session.data?.accounts?.[editor.account]?.[userId] : undefined;
-        const [month, setMonth] = React.useState(saved ? String(saved.month) : '');
+        const records = session.data?.accounts?.[editor.account];
+        const saved = idPattern.test(userId) ? records?.[userId] : undefined;
+        const [month, setMonth] = React.useState(saved?.month ?? 0);
         const [day, setDay] = React.useState(saved ? String(saved.day) : '');
+        const [showMonths, setShowMonths] = React.useState(false);
         const [busy, setBusy] = React.useState(false);
         const [error, setError] = React.useState('');
         const saving = React.useRef(false);
-        const light = stores.ThemeStore?.theme === 'light';
+        const colors = tones(stores);
         React.useSyncExternalStore(subscribe, snapshot, snapshot);
         if (!isCurrent(session) || currentAccount(session) !== editor.account || session.editor !== editor) return null;
 
+        function changeUserInput(value) {
+            const nextId = value.trim();
+            if (nextId !== userId) {
+                const nextDate = idPattern.test(nextId) ? records?.[nextId] : undefined;
+                if (saved || nextDate) {
+                    setMonth(nextDate?.month ?? 0);
+                    setDay(nextDate ? String(nextDate.day) : '');
+                }
+            }
+            setUserInput(value);
+            setError('');
+        }
+
+        const labelStyle = { color: 'text-muted', variant: 'text-xs/semibold' };
+        const fieldSurface = {
+            minHeight: 44, borderRadius: 8, backgroundColor: colors.surface, paddingHorizontal: 12,
+        };
         const field = (label, value, setValue, length, placeholder) => h(RN.View, { style: { flex: 1, minWidth: 0 } },
-            h(Design.Text, { color: 'text-default', variant: 'text-sm/semibold' }, label),
+            h(Design.Text, labelStyle, label),
             h(RN.TextInput, {
-                accessibilityLabel: label, value, onChangeText: setValue, editable: !busy,
+                accessibilityLabel: label, value, editable: !busy,
+                onChangeText: value => { setValue(value); setError(''); },
+                onFocus: () => setShowMonths(false),
                 placeholder, maxLength: length, keyboardType: 'number-pad',
-                placeholderTextColor: light ? '#5A5D68' : '#A8AAB3',
-                style: {
-                    backgroundColor: light ? '#E7E9EF' : '#24252B',
-                    color: light ? '#202127' : '#F2F3F5', fontSize: 16,
-                    borderRadius: 8, paddingHorizontal: 10, minHeight: 44, marginTop: 4,
-                },
+                placeholderTextColor: colors.placeholder,
+                style: [fieldSurface, { color: colors.inputText, fontSize: 15, marginTop: 4 }],
             }));
         async function submit(remove) {
             if (saving.current || session.editor !== editor || !isCurrent(session)) return;
             if (!idPattern.test(userId)) return setError('Enter a valid Discord user ID.');
-            const date = { month: Number(month), day: Number(day) };
-            if (!remove && (!/^\d{1,2}$/.test(month) || !/^\d{1,2}$/.test(day) || !validDate(date.month, date.day))) {
-                return setError('Enter a valid month and day.');
+            const date = { month, day: Number(day) };
+            if (!remove && (!/^\d{1,2}$/.test(day) || !validDate(month, date.day))) {
+                return setError(month ? 'Enter a valid day for ' + monthName(month) + '.' : 'Choose a month and enter a day.');
             }
             setError('');
             saving.current = true;
@@ -179,29 +211,67 @@
             }
         }
 
+        const monthPicker = showMonths ? h(RN.View, { style: { gap: 4 } },
+            Array.from({ length: 4 }, (_, row) => h(RN.View, {
+                key: row, style: { flexDirection: 'row', gap: 4 },
+            }, Array.from({ length: 3 }, (_, column) => {
+                const option = row * 3 + column + 1;
+                return h(RN.Pressable, {
+                    key: option, accessibilityRole: 'button', accessibilityLabel: monthName(option),
+                    accessibilityState: { selected: option === month, disabled: busy }, disabled: busy,
+                    onPress: () => { setMonth(option); setShowMonths(false); setError(''); },
+                    style: ({ pressed }) => ({
+                        flex: 1, minWidth: 0, minHeight: 44, borderRadius: 8, paddingHorizontal: 4,
+                        justifyContent: 'center', alignItems: 'center',
+                        backgroundColor: pressed || option === month ? colors.active : colors.surface,
+                    }),
+                }, h(Design.Text, { color: 'text-default', variant: 'text-sm/semibold', numberOfLines: 1 },
+                    monthName(option, 'short')));
+            })))) : null;
+
         return h(Design.AlertModal, {
-            title: saved ? 'Edit birthday' : 'Set birthday',
+            title: saved ? 'Edit birthday' : editor.userId ? 'Set birthday' : 'Add birthday',
             content: editor.userId
-                ? h(Design.Text, { color: 'text-default' }, person(session, editor.userId))
+                ? h(Design.Text, { color: 'text-muted', variant: 'text-sm/medium', numberOfLines: 1 }, person(session, editor.userId))
                 : null,
-            extraContent: h(RN.View, { style: { gap: 10 } },
-                editor.userId ? null : field('Discord user ID', userInput, setUserInput, 22, 'Paste user ID'),
+            extraContent: h(RN.View, { style: { gap: 8 } },
+                editor.userId ? null : field('Discord user ID', userInput, changeUserInput, 22, 'Paste user ID'),
                 h(RN.View, { style: { flexDirection: 'row', gap: 8 } },
-                    field('Month', month, setMonth, 2, '1–12'),
-                    field('Day', day, setDay, 2, '1–31')),
-                error ? h(Design.Text, { accessibilityLiveRegion: 'polite', color: 'text-feedback-critical' }, error) : null),
-            actions: h(React.Fragment, null,
-                h(Design.Button, { text: 'Save', variant: 'primary', loading: busy, disabled: busy, onPress: () => submit(false) }),
-                saved ? h(Design.Button, { text: 'Remove birthday', variant: 'destructive', disabled: busy, onPress: () => submit(true) }) : null,
-                h(Design.Button, { text: 'Cancel', variant: 'secondary', disabled: busy, onPress: () => closeEditor(session, editor) })),
+                    h(RN.View, { style: { flex: 2, minWidth: 0, gap: 4 } },
+                        h(Design.Text, labelStyle, 'Month'),
+                        h(RN.Pressable, {
+                            accessibilityRole: 'button',
+                            accessibilityLabel: month ? 'Month, ' + monthName(month) : 'Choose month',
+                            accessibilityState: { expanded: showMonths, disabled: busy }, disabled: busy,
+                            onPress: () => { RN.Keyboard?.dismiss(); setShowMonths(!showMonths); },
+                            style: [fieldSurface, { justifyContent: 'center' }],
+                        }, h(RN.View, { style: { flexDirection: 'row', alignItems: 'center', gap: 4 } },
+                            h(Design.Text, {
+                                color: month ? 'text-default' : 'text-muted',
+                                variant: 'text-sm/medium', numberOfLines: 1, style: { flex: 1 },
+                            }, month ? monthName(month) : 'Choose month'),
+                            h(Design.Text, { color: 'text-muted', variant: 'text-sm/medium' }, '⌄')))),
+                    field('Day', day, setDay, 2, month ? '1–' + new Date(2000, month, 0).getDate() : '1–31')),
+                monthPicker,
+                error ? h(Design.Text, { accessibilityLiveRegion: 'polite', color: 'text-feedback-critical' }, error) : null,
+                saved ? h(RN.Pressable, {
+                    accessibilityRole: 'button', accessibilityLabel: 'Remove birthday', disabled: busy,
+                    onPress: () => submit(true), style: { alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center' },
+                }, h(Design.Text, { color: 'text-feedback-critical', variant: 'text-sm/medium' }, 'Remove birthday')) : null),
+            actions: h(RN.View, { style: { width: '100%', flexDirection: 'row', gap: 8 } },
+                h(RN.View, { style: { flex: 1 } },
+                    h(Design.Button, { text: 'Cancel', variant: 'secondary', disabled: busy, onPress: () => closeEditor(session, editor) })),
+                h(RN.View, { style: { flex: 1 } },
+                    h(Design.Button, { text: 'Save', variant: 'primary', loading: busy, disabled: busy, onPress: () => submit(false) }))),
         });
     }
 
     function CakeBadge({ session, userId, date }) {
-        const { React, RN } = session;
+        const { React, RN, Design, stores } = session;
         const h = React.createElement;
         const [, refresh] = React.useReducer(value => value + 1, 0);
         const { badge, label, next } = countdown(date, Date.now());
+        const colors = tones(stores);
         React.useEffect(() => {
             const timer = setTimeout(refresh, Math.max(1, next - Date.now()));
             const appState = RN.AppState?.addEventListener('change', state => {
@@ -219,10 +289,13 @@
             accessibilityHint: 'Opens birthday settings',
             onPress: () => openEditor(session, userId),
             hitSlop: 4,
-            style: { alignSelf: 'center', backgroundColor: '#713B64', borderRadius: 8, paddingHorizontal: 6, paddingVertical: 3 },
-        }, h(RN.Text, {
+            style: {
+                alignSelf: 'center', backgroundColor: badge === 'Today' ? colors.birthday : colors.surface,
+                borderRadius: 12, paddingHorizontal: 5, paddingVertical: 2,
+            },
+        }, h(Design.Text, {
             numberOfLines: 1, maxFontSizeMultiplier: 1.4,
-            style: { color: '#FFFFFF', fontSize: 12, fontWeight: '700' },
+            color: 'text-default', variant: 'text-xs/semibold',
         }, '🎂 ' + badge));
     }
 
@@ -364,17 +437,45 @@
         const h = React.createElement;
         React.useSyncExternalStore(subscribe, snapshot, snapshot);
         const session = current;
-        const records = Object.entries(session?.data?.accounts?.[session.account] ?? {});
+        const colors = tones(session?.stores);
         const ready = Boolean(session?.data && session.account);
-        return h(RN.ScrollView, { contentContainerStyle: { padding: 16, gap: 12 }, keyboardShouldPersistTaps: 'handled' },
-            h(Design.Text, { color: 'text-default' }, 'Set a date from someone’s profile menu or add it by user ID. Birthdays are stored on this device.'),
-            h(Design.Button, { text: 'Add birthday by user ID', variant: 'primary', disabled: !ready, onPress: () => openEditor(session) }),
+        const today = new Date(Date.now());
+        today.setHours(0, 0, 0, 0);
+        const year = today.getFullYear();
+        const records = Object.entries(session?.data?.accounts?.[session.account] ?? {}).map(([userId, date]) => {
+            const thisYear = birthdayIn(year, date);
+            const next = thisYear < today ? birthdayIn(year + 1, date) : thisYear;
+            return { userId, date, name: person(session, userId), next: next.getTime() };
+        }).sort((a, b) => a.next - b.next || a.name.localeCompare(b.name));
+
+        return h(RN.ScrollView, { contentContainerStyle: { paddingHorizontal: 16, paddingBottom: 24, gap: 8 }, keyboardShouldPersistTaps: 'handled' },
+            h(RN.View, { style: { minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 } },
+                h(Design.Text, {
+                    accessibilityRole: 'header', color: 'text-default', variant: 'text-md/semibold', style: { flex: 1 },
+                }, 'Saved birthdays'),
+                ready ? h(RN.Pressable, {
+                    accessibilityRole: 'button', accessibilityLabel: 'Add birthday by user ID', onPress: () => openEditor(session),
+                    style: { minHeight: 44, minWidth: 64, alignItems: 'center', justifyContent: 'center' },
+                }, h(Design.Text, {
+                    color: 'text-default', variant: 'text-sm/semibold',
+                    style: { backgroundColor: colors.surface, borderRadius: 14, paddingHorizontal: 10, paddingVertical: 5 },
+                }, '+ Add')) : null),
             session?.storageError ? h(Design.Text, { color: 'text-feedback-critical' }, 'Saved birthdays could not be loaded. Reopen Discord to try again.') : null,
-            ready && records.length ? h(Design.TableRowGroup, { title: 'Saved birthdays' },
-                records.map(([userId, date]) => h(Design.TableRow, {
-                    key: userId, label: person(session, userId), subLabel: dateLabel(date),
-                    onPress: () => openEditor(session, userId),
-                }))) : null,
+            ready && !records.length ? h(Design.Text, { color: 'text-muted', variant: 'text-sm/medium' }, 'No birthdays saved yet.') : null,
+            records.length ? h(RN.View, { style: { backgroundColor: colors.surface, borderRadius: 12, overflow: 'hidden' } },
+                records.map(({ userId, date, name }, index) => h(RN.Pressable, {
+                    key: userId, accessibilityRole: 'button', accessibilityLabel: name + ', ' + dateLabel(date),
+                    accessibilityHint: 'Edit birthday', onPress: () => openEditor(session, userId),
+                    style: ({ pressed }) => ({
+                        minHeight: 48, paddingVertical: 8, paddingHorizontal: 12, gap: 10,
+                        flexDirection: 'row', alignItems: 'center',
+                        borderTopColor: colors.surface, borderTopWidth: index ? RN.StyleSheet.hairlineWidth ?? 1 : 0,
+                        backgroundColor: pressed ? colors.surface : 'transparent',
+                    }),
+                }, h(Design.Text, {
+                    color: 'text-default', variant: 'text-sm/semibold', numberOfLines: 1, style: { flex: 1 },
+                }, name), h(Design.Text, { color: 'text-muted', variant: 'text-sm/medium' }, dateLabel(date, 'short')),
+                h(Design.Text, { color: 'text-muted', variant: 'text-md/medium' }, '›')))) : null,
         );
     }
 

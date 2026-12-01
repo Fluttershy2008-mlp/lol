@@ -416,11 +416,24 @@
               "version": "*"
             }
           }
+        },
+        "1.0.0-beta3": {
+          "url": "https://raw.githubusercontent.com/Fluttershy2008-mlp/lol/main/valenced/pool/dev.fluttershy2008.birthday-badge@1.0.0-beta3.zip",
+          "sha256": "7c9c61d93c16910c5758420de6baa4a6024a291cb9e7a6c3f27835725ade0f77",
+          "size": 9539,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
         }
       },
       "channels": {
-        "latest": "1.0.0-beta2",
-        "beta": "1.0.0-beta2"
+        "latest": "1.0.0-beta3",
+        "beta": "1.0.0-beta3"
       },
       "name": "Birthday Badge",
       "description": "Save someone's birthday and see a cake countdown beside their profile badges.",
