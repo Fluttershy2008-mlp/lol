@@ -1,0 +1,10 @@
+Friend Tags for Valenced
+Copyright (c) 2026 Fluttershy2008-mlp
+Distributed under the MIT License.
+
+Feature inspiration:
+BetterFriendList by DevilBro
+https://github.com/mwittrien/BetterDiscordAddons/tree/368d78c137e8d6b65eb035330146ab3c8edf8d55/Plugins/BetterFriendList
+
+UserTags by Nyx
+https://github.com/SrS2225a/BetterDiscord/tree/415a84b535ae33f5ac706f647cc54a90bd2db24f/plugins/UserTags

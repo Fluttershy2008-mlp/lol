@@ -80,6 +80,13 @@
         "icon": "GiftIcon"
       }
     },
+    "friend-tags": {
+      "path": "valenced/plugins/friend-tags",
+      "settingsShortcut": {
+        "title": "Friend Tags",
+        "icon": "FriendsIcon"
+      }
+    },
     "long-video-share": {
       "path": "valenced/plugins/long-video-share",
       "settingsShortcut": {
