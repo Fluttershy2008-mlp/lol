@@ -121,6 +121,60 @@ def write(path, value, check):
         path.write_bytes(data)
 
 
+def adapt_relationship_notifier(source, mobile, version):
+    deliver_start = source.index("  function deliver(events, options) {")
+    deliver_end = source.index("  function currentUserId() {", deliver_start)
+    schedule_start = source.index("  function schedule(delay = 750) {", deliver_end)
+    schedule_end = source.index("  function subscribeEvent(", schedule_start)
+    source = source[:deliver_start] + mobile + "\n" + source[deliver_end:schedule_start] + source[schedule_end:]
+    for old, new in (
+        ("    if (String(owner) !== activeAccount) {\n"
+         "      activeAccount = owner ? String(owner) : null;\n"
+         "      tracker.select(activeAccount);\n"
+         "      offlinePending = new Set(['friends', 'requests', 'guilds', 'groups']);\n"
+         "      readyAfter = Math.max(readyAfter, clock.now() + 5000);\n"
+         "      unavailable.clear();\n"
+         "      setStatus('Waiting for Discord to connect…');\n"
+         "    }",
+         "    syncAccount(owner);"),
+        ("        const onUserChange = () => { if (String(currentUserId() || '') !== String(activeAccount || '')) schedule(0); };",
+         "        const onUserChange = () => {\n"
+         "          const previous = activeAccount;\n"
+         "          syncAccount(currentUserId());\n"
+         "          if (activeAccount !== previous) schedule(0);\n"
+         "        };"),
+        ("'ConnectionStore', 'GuildAvailabilityStore'].map", "'ConnectionStore', 'GuildAvailabilityStore', 'GuildMemberStore'].map"),
+        ("    const guilds = readFirst(stores.GuildStore, ['getGuilds']);",
+         "    const previousGuilds = V.plugin.storage.accounts?.[result.accountId]?.snapshots?.guilds ?? {};\n"
+         "    const guilds = readFirst(stores.GuildStore, ['getGuilds']);"),
+        ("if (!guild || typeof guild !== 'object' || guild.isMember === false) continue;",
+         "if (!guild || typeof guild !== 'object' || !observedGuildMembership(guild, id, accountId, previousGuilds[id])) continue;"),
+        ("    const knownGuildIds = Object.keys(V.plugin.storage.accounts?.[result.accountId]?.snapshots?.guilds ?? {});\n"
+         "    for (const id of knownGuildIds) {", "    for (const id of Object.keys(previousGuilds)) {"),
+        ("        if (guild.unavailable && guild.id) unavailable.add(String(guild.id));",
+         "        const id = guild.id ?? guild.guildId ?? guild.guild_id;\n"
+         "        if (id) {\n"
+         "          if (guild.unavailable) unavailable.add(String(id));\n"
+         "          else unavailable.delete(String(id));\n"
+         "        }"),
+        ("typeof relation === 'object' ? relation.type : relation", "typeof relation === 'object' ? relation?.type : relation"),
+        ("const api = byProps('getAPIBaseURL', 'get');", "const api = findHttpActions();"),
+        ("if (result && typeof result.then === 'function') result.then(complete, cancel);",
+         "if (result && typeof result.then === 'function') result.then(value => {\n"
+         "            if (value?.ok === false || value?.status >= 400) cancel();\n"
+         "            else complete();\n"
+         "          }, cancel);"),
+        (r"const guild = /\/users\/@me\/guilds\/([0-9]+)$/.exec(path);",
+         r"const guild = /\/(?:users\/@me\/)?guilds\/([0-9]+)$/.exec(path);"),
+        ("Keep an alert visible until you dismiss it.", "Keep alerts open with shortcuts to history and profiles."),
+        ("Version 1.2.1 · Adapted from Vencord", f"Version {version} · Adapted from Vencord"),
+    ):
+        if source.count(old) != 1:
+            raise RuntimeError(f"Relationship Notifier mobile adapter needs updating: {old}")
+        source = source.replace(old, new)
+    return source
+
+
 def build(check=False, release=False):
     config = json.loads((HERE / "repo.config.json").read_text())
     runtime = (HERE / "runtime.cjs").read_text().split("module.exports =")[0]
@@ -188,6 +242,12 @@ def build(check=False, release=False):
         metadata = {"id": manifest["id"], "legacyManifest": legacy,
                     "repository": config["repositoryUrl"], "host": "valenced", "version": version}
         transformed = adapted_source.rstrip().rstrip(";")
+        if slug == "relationship-notifier":
+            mobile_path = HERE / "plugins" / slug / "mobile.js"
+            mobile_source = mobile_path.read_text()
+            transformed = adapt_relationship_notifier(transformed, mobile_source, version)
+            manifest["description"] = ("Get in-app alerts for lost friends, cancelled incoming requests, and server or group removals. "
+                                       "Includes reconnect checks and searchable notification history.")
         # These legacy plugins announce every onLoad, including app restarts.
         # Remove only the enabled notification from their Valenced packages;
         # action results and unsupported-menu errors must still reach the user.
@@ -203,6 +263,13 @@ def build(check=False, release=False):
             if count != 1:
                 raise RuntimeError(f"{slug} startup notification bridge needs updating")
         plugin_runtime = runtime
+        factory_args = "vendetta, setTimeout, clearTimeout, setInterval, clearInterval"
+        if slug == "relationship-notifier":
+            factory_args += ", valencedApi"
+            invocation = "factory(bridge.adapter, ...bridge.timers)"
+            if plugin_runtime.count(invocation) != 1:
+                raise RuntimeError("Relationship Notifier factory needs updating")
+            plugin_runtime = plugin_runtime.replace(invocation, "factory(bridge.adapter, ...bridge.timers, api)")
         if slug == "hide-blocked-and-ignored-messages":
             manifest["name"] = "Hide Blocked & Ignored Messages (Valenced)"
             manifest["description"] = (
@@ -392,7 +459,7 @@ def build(check=False, release=False):
                 if transformed.count(old) != 1:
                     raise RuntimeError("ValidUser mention label integration needs updating")
                 transformed = transformed.replace(old, new)
-        factory = "function(vendetta, setTimeout, clearTimeout, setInterval, clearInterval) { return (\n" + transformed + "\n); }"
+        factory = f"function({factory_args}) {{ return (\n" + transformed + "\n); }"
         script = "(() => {\n" + plugin_runtime + "\nreturn { default: createValencedPlugin(" + factory + ", " + json.dumps(metadata, ensure_ascii=False) + ") };\n})()\n"
         if shortcut:
             shortcut_meta = {"id": manifest["id"], "title": shortcut["title"], "icon": shortcut["icon"]}
@@ -423,6 +490,13 @@ def build(check=False, release=False):
                 "path": labels_path.relative_to(ROOT).as_posix(),
                 "sha256": hashlib.sha256(labels_source.encode()).hexdigest(),
             }
+        if slug == "relationship-notifier":
+            source_info[manifest["id"]]["mobile"] = {
+                "path": mobile_path.relative_to(ROOT).as_posix(),
+                "sha256": hashlib.sha256(mobile_source.encode()).hexdigest(),
+            }
+            files["NOTICE.txt"] += ("Valenced mobile source: https://github.com/Fluttershy2008-mlp/lol/tree/main/valenced/plugins/relationship-notifier\n"
+                                    "Valenced build recipe: https://github.com/Fluttershy2008-mlp/lol/blob/main/valenced/build.py\n")
         if slug == "hide-blocked-and-ignored-messages":
             for name, path, content in (("settings", settings_path, settings_source), ("previews", previews_path, previews_source)):
                 source_info[manifest["id"]][name] = {

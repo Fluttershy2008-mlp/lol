@@ -2538,14 +2538,27 @@
               "version": "*"
             }
           }
+        },
+        "1.0.0-beta6": {
+          "url": "https://raw.githubusercontent.com/Fluttershy2008-mlp/lol/main/valenced/pool/dev.fluttershy2008.relationship-notifier@1.0.0-beta6.zip",
+          "sha256": "5d5888976d591590adc90a2aa6fb8acfad49a226913755328d7f8b77585b49ba",
+          "size": 41971,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
         }
       },
       "channels": {
-        "latest": "1.0.0-beta5",
-        "beta": "1.0.0-beta5"
+        "latest": "1.0.0-beta6",
+        "beta": "1.0.0-beta6"
       },
       "name": "RelationshipNotifier (Valenced)",
-      "description": "Valenced preview. Alerts when friends, incoming requests, servers or group chats disappear. Includes reconnect checks and notification history. Adapted from Vencord.",
+      "description": "Get in-app alerts for lost friends, cancelled incoming requests, and server or group removals. Includes reconnect checks and searchable notification history.",
       "author": "Fluttershy2008-mlp <753962426407452713>",
       "icon": "FriendsIcon",
       "contributors": [

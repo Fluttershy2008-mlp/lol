@@ -124,6 +124,10 @@
       "sha256": "9095b4c032f226fa41bcd0f1d912ac36275cde8485d9868559af58e0c4fe6fa3",
       "originalVersion": "1.2.1",
       "kind": "compatibility-preview",
+      "mobile": {
+        "path": "valenced/plugins/relationship-notifier/mobile.js",
+        "sha256": "89e4d7d41ace3c4e95621640a2c6c98b97d97d413eb6666c1d1b13cad707cb85"
+      },
       "sourceRef": "main",
       "settingsShortcut": {
         "path": "valenced/settings-shortcut.cjs",

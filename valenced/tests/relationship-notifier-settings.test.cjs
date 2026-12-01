@@ -2,7 +2,7 @@
 process.env.PLUGIN_TEST_TARGET = 'valenced';
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { createWorld, Renderer, ACCOUNT, FRIEND } = require('../../revenge-next/tests/next-harness.cjs');
+const { createWorld, Renderer, ACCOUNT, FRIEND, GUILD } = require('../../revenge-next/tests/next-harness.cjs');
 const { installSettingsSection } = require('./settings-fixture.cjs');
 
 const categories = ['friends', 'requests', 'guilds', 'groups'];
@@ -87,9 +87,10 @@ test('switching accounts shows that account history and resets search; old clear
     await press(ui, 'Clear notification history');
     const oldConfirm = w.alerts.at(-1)[2].find(action => action.text === 'Clear');
     const other = '200000000000000099'; w.users[other] = { id: other, username: 'Other' };
-    await Renderer.act(async () => { w.setAccount(other); await w.advance(6000); });
+    await Renderer.act(async () => w.setAccount(other));
     assert.equal(search(ui).props.value, '');
     assert.equal(profiles(ui).length, 0);
+    await Renderer.act(async () => w.advance(6000));
     await Renderer.act(async () => oldConfirm.onPress());
     assert.equal(item.api.jsonStorage.cache.accounts[ACCOUNT].history.length, 47);
     assert.equal(item.api.jsonStorage.cache.accounts[other].history.length, 0);
@@ -106,4 +107,119 @@ test('new removals update an open history screen and preserve Vencord avatar inf
     assert.equal(entry.id, FRIEND);
     assert.equal(entry.icon, `https://cdn.discordapp.com/avatars/${FRIEND}/sample-avatar.png?size=64`);
     assert.ok(nodes(ui).some(node => node.type === 'Image' && node.props.source.uri === entry.icon));
+});
+
+async function startMonitoring(t, w, options = {}) {
+    const item = await w.start('relationship-notifier', { options });
+    t.after(async () => {
+        await w.stop(item);
+        assert.equal(w.timers.size, 0);
+        assert.deepEqual(w.errors, []);
+    });
+    await w.advance(5000);
+    return () => item.api.jsonStorage.cache.accounts[ACCOUNT];
+}
+
+async function removeFriend(w) {
+    delete w.relationships[FRIEND];
+    await w.dispatcher.dispatch({ type: 'RELATIONSHIP_REMOVE', relationship: { id: FRIEND, type: 1 } });
+    await w.advance(750);
+    await new Promise(setImmediate);
+}
+
+test('modern Valenced shows the saved avatar and persistent popup actions open the profile and history', async t => {
+    const w = createWorld(), native = [];
+    w.users[FRIEND].avatar = 'friend-avatar';
+    w.U.discord.actions.ToastActionCreators = { open: (key, options) => native.push({ key, options }) };
+    const account = await startMonitoring(t, w, { notices: true });
+    await removeFriend(w);
+    assert.equal(w.toasts.length, 0);
+    assert.equal(native.length, 1);
+    const entry = account().history[0];
+    assert.equal(entry.id, FRIEND);
+    assert.match(native[0].options.text, new RegExp(FRIEND));
+    assert.deepEqual({ ...native[0].options.icon }, { type: 'avatar', alt: entry.name, src: entry.icon });
+    const actions = w.alerts[0][2];
+    assert.deepEqual(Array.from(actions, action => action.text), ['Close', 'View History', 'View Profile']);
+    await actions[2].onPress();
+    actions[1].onPress();
+    assert.ok(w.calls.some(call => call[0] === 'showProfileSheet' && call[1].userId === FRIEND));
+    assert.ok(w.calls.some(call => call[0] === 'navigate' && call[1] === 'dev.fluttershy2008.relationship-notifier'));
+    const callCount = w.calls.length;
+    w.setAccount('200000000000000099');
+    await actions[2].onPress();
+    actions[1].onPress();
+    assert.equal(w.calls.length, callCount);
+});
+
+test('legacy Discord uses its one-argument toast and failed toast rendering falls back to a popup', async t => {
+    const w = createWorld(), native = [];
+    w.U.discord.actions.ToastActionCreators = { open: options => native.push(options) };
+    await startMonitoring(t, w);
+    await removeFriend(w);
+    assert.equal(native.length, 1);
+    assert.match(native[0].content, new RegExp(FRIEND));
+    assert.equal(w.alerts.length, 0);
+    w.relationships[FRIEND] = 1;
+    await w.dispatcher.dispatch({ type: 'RELATIONSHIP_ADD' });
+    await w.advance(750);
+    w.U.discord.actions.ToastActionCreators = { open() { throw new Error('Unavailable'); } };
+    delete w.RN.ToastAndroid;
+    await removeFriend(w);
+    assert.match(w.alerts[0][1], new RegExp(FRIEND));
+    assert.ok(w.alerts[0][2].some(action => action.text === 'View Profile'));
+});
+
+test('busy Discord events cannot postpone a pending removal check', async t => {
+    const w = createWorld();
+    const account = await startMonitoring(t, w);
+    delete w.relationships[FRIEND];
+    await w.dispatcher.dispatch({ type: 'RELATIONSHIP_REMOVE' });
+    for (let i = 0; i < 2; i++) {
+        await w.advance(300);
+        await w.dispatcher.dispatch({ type: 'CHANNEL_UPDATE' });
+    }
+    assert.equal(account().history.length, 0);
+    await w.advance(150);
+    assert.equal(account().history.length, 1);
+    assert.equal(account().history[0].id, FRIEND);
+});
+
+test('server previews stay out of history and a confirmed removal clears an earlier outage', async t => {
+    const w = createWorld(), preview = '400000000000000099';
+    w.guilds[preview] = { id: preview, name: 'Server Preview' };
+    w.stores.GuildMemberStore.isMember = id => id !== preview;
+    const account = await startMonitoring(t, w);
+    assert.equal(account().snapshots.guilds[preview], undefined);
+    assert.ok(account().snapshots.guilds[GUILD]);
+    delete w.guilds[preview];
+    delete w.guilds[GUILD];
+    await w.dispatcher.dispatch({ type: 'GUILD_DELETE', guild: { id: GUILD, unavailable: true } });
+    await w.advance(750);
+    assert.ok(account().snapshots.guilds[GUILD]);
+    assert.equal(account().history.length, 0);
+    await w.dispatcher.dispatch({ type: 'GUILD_DELETE', guild: { id: GUILD, unavailable: false } });
+    await w.advance(750);
+    assert.deepEqual(Array.from(account().history, entry => entry.id), [GUILD]);
+});
+
+test('local actions through split HTTP are suppressed and HTTP failures release their marker', async t => {
+    let fail = false;
+    const w = createWorld({ splitHTTP: true, http: () => fail ? { status: 403, ok: false } : { status: 204, ok: true } });
+    const http = w.modules.find(module => module.HTTP).HTTP;
+    const original = http.del;
+    const account = await startMonitoring(t, w);
+    assert.notEqual(http.del, original);
+    const url = '/users/@me/relationships/' + FRIEND;
+    fail = true;
+    assert.equal((await http.del({ url })).status, 403);
+    await removeFriend(w);
+    assert.equal(account().history.length, 1);
+    w.relationships[FRIEND] = 1;
+    await w.dispatcher.dispatch({ type: 'RELATIONSHIP_ADD' });
+    await w.advance(750);
+    fail = false;
+    assert.equal((await http.del({ url })).status, 204);
+    await removeFriend(w);
+    assert.equal(account().history.length, 1);
 });

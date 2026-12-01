@@ -3,6 +3,14 @@
 Mobile adaptation of Vencord's **RelationshipNotifier**, originally by nick and
 the Vencord contributors. Built for Revenge's Vendetta-compatible plugin loader.
 
+## Valenced mobile alerts (1.0.0-beta6)
+
+Relationship Notifier uses Discord's in-app toasts with the saved avatar or
+community icon on supported builds. Enable **Persistent popup** for **View
+History** and, on a single friend or request alert, **View Profile**. The update
+also keeps busy Discord events from delaying checks, filters server previews,
+and improves recognition of your own removals and leaves on mobile.
+
 ## Valenced settings shortcut (1.0.0-beta5)
 
 Open **Discord Settings → Valenced → Relationship Notifier** to reach the same
