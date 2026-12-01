@@ -93,7 +93,18 @@
       "path": "message-logger/index.js",
       "sha256": "5f4758322362d1e87f397e32c80355ab172ea748e82b8d60a772c2647b1738f8",
       "originalVersion": "2.0.5",
-      "kind": "compatibility-preview"
+      "kind": "compatibility-preview",
+      "mobile": {
+        "path": "valenced/plugins/message-logger/bundle.js",
+        "sha256": "87bafb02a80c3433a79524881a5820716bac239f94b8fa0d4d3ea88d752b4a10"
+      },
+      "sourceRef": "main",
+      "settingsShortcut": {
+        "path": "valenced/settings-shortcut.cjs",
+        "sha256": "5cd712260bb17a62e4b8034bb685ea4017034f017e139b265ced61c37a52fca1",
+        "section": "VALENCED",
+        "title": "Message Logger"
+      }
     },
     "dev.fluttershy2008.nitro-auto-claim": {
       "path": "nitro-auto-claim/index.js",

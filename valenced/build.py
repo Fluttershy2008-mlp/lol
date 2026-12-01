@@ -242,6 +242,12 @@ def build(check=False, release=False):
         metadata = {"id": manifest["id"], "legacyManifest": legacy,
                     "repository": config["repositoryUrl"], "host": "valenced", "version": version}
         transformed = adapted_source.rstrip().rstrip(";")
+        if slug == "message-logger":
+            mobile_directory = HERE / "plugins" / slug
+            mobile_bundle = mobile_directory / "bundle.js"
+            transformed = mobile_bundle.read_text().strip()
+            manifest["description"] = ("View deleted messages, edit history and removed attachments. "
+                                       "Open from message actions, Valenced settings or /messagelogger.")
         if slug == "relationship-notifier":
             mobile_path = HERE / "plugins" / slug / "mobile.js"
             mobile_source = mobile_path.read_text()
@@ -497,6 +503,14 @@ def build(check=False, release=False):
             }
             files["NOTICE.txt"] += ("Valenced mobile source: https://github.com/Fluttershy2008-mlp/lol/tree/main/valenced/plugins/relationship-notifier\n"
                                     "Valenced build recipe: https://github.com/Fluttershy2008-mlp/lol/blob/main/valenced/build.py\n")
+        if slug == "message-logger":
+            source_info[manifest["id"]]["mobile"] = {
+                "path": mobile_bundle.relative_to(ROOT).as_posix(),
+                "sha256": hashlib.sha256(mobile_bundle.read_bytes()).hexdigest(),
+            }
+            files["README.md"] = (mobile_directory / "README.md").read_bytes()
+            files["NOTICE.txt"] += ("Valenced mobile source and build: https://github.com/Fluttershy2008-mlp/lol/tree/main/valenced/plugins/message-logger\n"
+                                    "Shared logger source: https://github.com/Fluttershy2008-mlp/lol/tree/main/vendetta-plugins/plugins/message-logger\n")
         if slug == "hide-blocked-and-ignored-messages":
             for name, path, content in (("settings", settings_path, settings_source), ("previews", previews_path, previews_source)):
                 source_info[manifest["id"]][name] = {

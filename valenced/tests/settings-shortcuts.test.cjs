@@ -10,6 +10,7 @@ const plugins = [
     ['more-alts', 'More Alts!'], ['server-leaver', 'Server Leaver'],
     ['blocked-user-list', 'Blocked User List'],
     ['relationship-notifier', 'Relationship Notifier'],
+    ['message-logger', 'Message Logger'],
     ['quick-delete', 'Quick Delete'],
     ['auto-quest', 'Auto Quest'],
     ['long-video-share', 'Long Video Share'],

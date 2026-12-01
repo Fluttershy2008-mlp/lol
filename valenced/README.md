@@ -1,3 +1,5 @@
+**Message Logger 1.0.0-beta3** adds message history to long-press actions, labels removed attachments in earlier versions, and opens directly from **Settings → Valenced → Message Logger**. Refresh this repository, update the plugin, and restart Discord. [Usage and source](plugins/message-logger/README.md).
+
 **More Alts! 1.2.2-beta1** moves token entry into a separate dialog, fixes clipboard paste, and keeps the save result visible. Refresh this repository, select the Beta channel for More Alts!, then restart Discord. [Usage and source](plugins/more-alts/README.md).
 
 **Better GIF Picker 1.0.0-beta3** adds custom categories for saved GIFs. **Delete category** sits above the GIF grid in the editor. Refresh the repository, install or update Better GIF Picker in Valenced, then restart Discord. [Usage and source](plugins/better-gif-picker/README.md).

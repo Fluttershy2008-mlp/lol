@@ -17,7 +17,7 @@ function Button({ label, onPress, color, background }: any) {
     <RN.Text style={{ color, fontSize: 15, fontWeight: "600" }}>{label}</RN.Text>
   </RN.Pressable>;
 }
-function confirmClear(label: string, action: () => void) {
+export function confirmClear(label: string, action: () => void) {
   RN.Alert.alert("Clear message history?", label, [
     { text: "Cancel", style: "cancel" }, { text: "Clear", style: "destructive", onPress: action },
   ]);
@@ -27,23 +27,30 @@ function openAttachment(url: string) {
   try { Promise.resolve(RN.Linking.openURL(url)).catch(() => RN.Alert.alert("Message Logger", "This attachment link could not be opened. It may have expired.")); }
   catch { RN.Alert.alert("Message Logger", "This attachment link could not be opened."); }
 }
-function VersionCard({ version, title, palette }: { version: Version; title: string; palette: any }) {
+function VersionCard({ version, next, title, palette }: { version: Version; next?: Version; title: string; palette: any }) {
   return <RN.View style={{ padding: 14, marginBottom: 12, borderRadius: 10, backgroundColor: palette.card }}>
     <RN.Text style={{ color: palette.accent, fontWeight: "700", marginBottom: 5 }}>{title}</RN.Text>
     <RN.Text style={{ color: palette.muted, fontSize: 12, marginBottom: 10 }}>{time(version.time)}</RN.Text>
     <RN.Text selectable style={{ color: palette.fg, fontSize: 16 }}>{version.content || "[No text]"}</RN.Text>
-    {version.attachments.map((a, i) => <RN.View key={a.id + ":" + i} style={{ marginTop: 8 }}>
-      <RN.Text selectable style={{ color: palette.muted }}>Attachment: {a.filename}</RN.Text>
-      {/^https?:\/\//i.test(a.url) && <Button label={"Open " + a.filename} color={palette.accent} onPress={() => openAttachment(a.url)} />}
-    </RN.View>)}
+    {version.attachments.map((attachment, index) => {
+      const removed = next && !next.attachments.some(candidate => attachment.id
+        ? candidate.id === attachment.id : candidate.filename === attachment.filename && candidate.url === attachment.url);
+      return <RN.View key={attachment.id + ":" + index} style={{ marginTop: 8 }}>
+        <RN.Text selectable style={{ color: removed ? palette.red : palette.muted }}>
+          {removed ? "Removed attachment: " : "Attachment: "}{attachment.filename}
+        </RN.Text>
+        {/^https?:\/\//i.test(attachment.url) && <Button label={"Open " + attachment.filename} color={palette.accent} onPress={() => openAttachment(attachment.url)} />}
+      </RN.View>;
+    })}
   </RN.View>;
 }
-export function HistoryView({ initialChannel, onBack }: { initialChannel?: string; onBack?: () => void }) {
+export function HistoryView({ initialChannel, initialMessage, onBack }: { initialChannel?: string; initialMessage?: string; onBack?: () => void }) {
   const palette = usePalette();
   const [query, setQuery] = React.useState("");
   const [channelOnly, setChannelOnly] = React.useState(Boolean(initialChannel));
   const [filter, setFilter] = React.useState("all");
-  const [selected, setSelected] = React.useState<{ id: string; channelId: string } | null>(null);
+  const [selected, setSelected] = React.useState<{ id: string; channelId: string } | null>(
+    initialChannel && initialMessage ? { id: initialMessage, channelId: initialChannel } : null);
   const [, refresh] = React.useState(0);
   React.useEffect(() => subscribeLogs(() => refresh((n: number) => n + 1)), []);
   const detail = selected && history.get(selected.channelId, selected.id);
@@ -65,7 +72,8 @@ export function HistoryView({ initialChannel, onBack }: { initialChannel?: strin
     <RN.Text selectable style={{ color: palette.muted, marginBottom: 8 }}>{detail.channelName + "\nUser: " + detail.authorId + "\nMessage: " + detail.id}</RN.Text>
     {detail.deletedAt && <RN.Text style={{ color: palette.red, marginBottom: 12 }}>Deleted {time(detail.deletedAt)}</RN.Text>}
     {(detail.earlierEditsMissing || detail.droppedEdits > 0) && <RN.Text style={{ color: palette.muted, marginBottom: 12 }}>Earlier versions are unavailable or exceeded the history limit.</RN.Text>}
-    {detail.edits.map((version, i) => <VersionCard key={i} version={version} title={i === 0 ? "Earlier version" : "Edit " + i} palette={palette} />)}
+    {detail.edits.map((version, i) => <VersionCard key={i} version={version} next={detail.edits[i + 1] ?? detail.current}
+      title={i === 0 ? "Earlier version" : "Edit " + i} palette={palette} />)}
     <VersionCard version={detail.current} title={detail.deletedAt ? "Last version before deletion" : "Latest recorded version"} palette={palette} />
     <Button label="Clear this message" color={palette.red} background={palette.card} onPress={() => confirmClear("Remove this message's saved history from this device.", () => { clearHistory(detail.channelId, detail.id); setSelected(null); })} />
     <Button label="Clear this channel" color={palette.red} onPress={() => confirmClear("Remove all saved history for this channel.", () => { clearHistory(detail.channelId); setSelected(null); })} />
@@ -94,13 +102,13 @@ export function HistoryView({ initialChannel, onBack }: { initialChannel?: strin
   </RN.View>;
 }
 
-export function openHistory(channelId?: string) {
+export function openHistory(channelId?: string, messageId?: string) {
   try {
     const navigation = findByProps("getRootNavigationRef")?.getRootNavigationRef?.();
     if (typeof navigation?.navigate !== "function") throw new Error("Navigation unavailable");
-    navigation.navigate("BUNNY_CUSTOM_PAGE", { title: "Message Logger", render: () => <HistoryView initialChannel={channelId} /> });
+    navigation.navigate("BUNNY_CUSTOM_PAGE", { title: "Message Logger", render: () => <HistoryView initialChannel={channelId} initialMessage={messageId} /> });
   } catch {
-    RN.Alert.alert("Message Logger", "Open Revenge Settings → Plugins → Message Logger → settings → Open message history.");
+    RN.Alert.alert("Message Logger", "Open Message Logger’s plugin settings and tap Open message history.");
   }
 }
 
@@ -114,7 +122,7 @@ export function openSettings() {
   }
 }
 
-export default function Settings() {
+export default function Settings({ host = "Revenge", version = "2.0.3" } = {}) {
   useProxy(storage);
   const palette = usePalette();
   const [showHistory, setShowHistory] = React.useState(false);
@@ -127,8 +135,8 @@ export default function Settings() {
     ["ignoreBots", "Ignore bots"], ["ignoreSelf", "Ignore my messages"], ["nopk", "Ignore PluralKit originals"],
   ];
   return <RN.ScrollView style={{ flex: 1, backgroundColor: palette.bg }} contentContainerStyle={{ padding: 20 }} keyboardShouldPersistTaps="handled">
-    <RN.Text style={{ color: palette.fg, fontSize: 23, fontWeight: "700", marginBottom: 12 }}>Message Logger 2.0.3</RN.Text>
-    <RN.Text style={{ color: palette.muted, marginBottom: 12 }}>Deleted messages and edit history for Revenge, adapted from Vencord. Use /messagelogger in any chat to open its history privately.</RN.Text>
+    <RN.Text style={{ color: palette.fg, fontSize: 23, fontWeight: "700", marginBottom: 12 }}>Message Logger {version}</RN.Text>
+    <RN.Text style={{ color: palette.muted, marginBottom: 12 }}>Deleted messages and edit history for {host}, adapted from Vencord. Use /messagelogger in any chat to open its history privately.</RN.Text>
     <Button label="Open message history" color={palette.accent} background={palette.card} onPress={() => setShowHistory(true)} />
     <RN.Text selectable style={{ color: palette.muted, marginVertical: 10 }}>{"Deletions seen: " + retentionStatus.seen + " · Kept in chat: " + retentionStatus.kept + "\nLast deletion: " + retentionStatus.last}</RN.Text>
     {retentionStatus.labelFailures > 0 && <RN.Text style={{ color: palette.muted, marginBottom: 10 }}>Your Discord build rejected the deleted label. Messages are kept with their original text for this session.</RN.Text>}

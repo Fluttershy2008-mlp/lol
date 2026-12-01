@@ -20,6 +20,7 @@
     "valid-user": "1.0.0-beta7",
     "hide-blocked-and-ignored-messages": "1.0.0-beta26",
     "auto-text": "1.0.0-beta4",
+    "message-logger": "1.0.0-beta3",
     "relationship-notifier": "1.0.0-beta6"
   },
   "sourceRefs": {
@@ -36,6 +37,7 @@
     "auto-text": "main",
     "valid-user": "main",
     "hide-blocked-and-ignored-messages": "main",
+    "message-logger": "main",
     "relationship-notifier": "main"
   },
   "settingsShortcuts": {
@@ -55,6 +57,10 @@
     "server-leaver": {
       "title": "Server Leaver",
       "icon": "PuzzlePieceIcon"
+    },
+    "message-logger": {
+      "title": "Message Logger",
+      "icon": "HistoryIcon"
     },
     "relationship-notifier": {
       "title": "Relationship Notifier",
