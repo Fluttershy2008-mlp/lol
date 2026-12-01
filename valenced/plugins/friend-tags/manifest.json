@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "id": "dev.fluttershy2008.friend-tags",
+  "name": "Friend Tags",
+  "description": "Organise your Discord friends with private profile tags, favourites, hidden entries, and search.",
+  "author": "Fluttershy2008-mlp",
+  "version": "1.1.0-beta1",
+  "dependencies": {
+    "valenced.api": { "version": ">=1 <2" },
+    "discord": { "version": "*" }
+  },
+  "dist": { "script": "index.js" }
+}
