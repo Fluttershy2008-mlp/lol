@@ -1,3 +1,5 @@
+**More Alts! 1.2.2-beta1** moves token entry into a separate dialog, fixes clipboard paste, and keeps the save result visible. Refresh this repository, select the Beta channel for More Alts!, then restart Discord. [Usage and source](plugins/more-alts/README.md).
+
 **Better GIF Picker 1.0.0-beta3** adds custom categories for saved GIFs. **Delete category** sits above the GIF grid in the editor. Refresh the repository, install or update Better GIF Picker in Valenced, then restart Discord. [Usage and source](plugins/better-gif-picker/README.md).
 
 **Silent Typing 1.0.0-beta1** hides your outgoing typing indicator. Use the keyboard button in the composer or **Chat Buttons → Silent Typing** to toggle it. [Usage and source](plugins/silent-typing/README.md).

@@ -2170,11 +2170,24 @@
               "version": "*"
             }
           }
+        },
+        "1.2.2-beta1": {
+          "url": "https://raw.githubusercontent.com/Fluttershy2008-mlp/lol/main/valenced/pool/dev.fluttershy2008.more-alts@1.2.2-beta1.zip",
+          "sha256": "08e562244a9a91cc4843da158c57fc8f470f89e247a279bcf445541ace8d3d28",
+          "size": 118769,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
         }
       },
       "channels": {
         "latest": "1.2.1",
-        "beta": "1.2.1",
+        "beta": "1.2.2-beta1",
         "stable": "1.2.1"
       },
       "name": "More Alts! (Valenced)",

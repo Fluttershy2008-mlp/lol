@@ -393,8 +393,8 @@
     },
     "dev.fluttershy2008.more-alts": {
       "path": "valenced/plugins/more-alts/index.js",
-      "sha256": "f6900266736d0449af039a1d7762f4fe86346d44e9a2ebf603eaca19e7efa1a2",
-      "originalVersion": "1.2.1",
+      "sha256": "a3649bb48df638a92cd5636af25b849c3493c497bd3e259a30134ffc3bd2f647",
+      "originalVersion": "1.2.2-beta1",
       "kind": "native-plugin",
       "upstream": "https://code.is-your.app/SheWhoReignsSupreme/Valenced-Plugins/src/commit/19b5f3267c05e24c12c65c59c5bcdaf3e21dc104/plugins/more-alts",
       "settingsShortcut": {

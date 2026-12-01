@@ -1107,6 +1107,163 @@
 
       // source/plugins/more-alts/js/ui/AddAccountSheet.tsx
       var sheetKey = "more-alts-add-account";
+      var tokenFormKey = "more-alts-add-account-token";
+      async function readTokenFormClipboard(rev) {
+        var sources = [() => rev.externals?.ReactNativeClipboard?.Clipboard, () => rev.discord?.common?.Clipboard, () => rev.react.ReactNative.Clipboard];
+        for (var getClipboard of sources) {
+          try {
+            var clipboard = getClipboard();
+            if (typeof clipboard?.getString !== "function") continue;
+            var value = await clipboard.getString();
+            if (typeof value === "string") return value.trim();
+          } catch {}
+        }
+        throw new Error("Clipboard unavailable");
+      }
+      function openTokenForm(rev, storage, onBack, onDone) {
+        var alerts = rev.discord?.actions?.AlertActionCreators;
+        var design = rev.discord?.design?.Design;
+        var {
+          React: React2,
+          ReactNative: native
+        } = rev.react;
+        var {
+          TextInput,
+          ScrollView: ScrollView2,
+          Text,
+          View: View2,
+          Keyboard
+        } = native;
+        if (typeof alerts?.openAlert !== "function" || typeof alerts.dismissAlert !== "function" || !design?.AlertModal || !design.Button || !TextInput) return false;
+        var h = React2.createElement;
+        function TokenForm() {
+          var [token, setToken] = React2.useState("");
+          var [status, setStatus] = React2.useState("");
+          var [saved, setSaved] = React2.useState(false);
+          var [operation, setOperation] = React2.useState("");
+          var inFlight = React2.useRef(false);
+          var mounted = React2.useRef(true);
+          var colors = usePalette();
+          React2.useEffect(() => {
+            mounted.current = true;
+            return () => {
+              mounted.current = false;
+            };
+          }, []);
+          function updateToken(text) {
+            setToken(text);
+            setStatus("");
+          }
+          async function run(operationName, action, fallback) {
+            if (inFlight.current || saved) return;
+            inFlight.current = true;
+            setOperation(operationName);
+            setStatus("");
+            try {
+              await action();
+            } catch {
+              if (mounted.current) setStatus(fallback);
+            } finally {
+              inFlight.current = false;
+              if (mounted.current) setOperation("");
+            }
+          }
+          function paste() {
+            return run("paste", async () => {
+              var contents = await readTokenFormClipboard(rev);
+              if (!mounted.current) return;
+              if (contents) updateToken(contents);else setStatus("Your clipboard is empty.");
+            }, "Couldn\u2019t read the clipboard. Press and hold the token field to paste.");
+          }
+          function submit() {
+            var value = token.trim();
+            if (!value) return;
+            return run("save", async () => {
+              var result = await addAccountWithToken(storage, value);
+              if (!mounted.current) return;
+              if (!result?.success) {
+                setStatus(result?.message || "Couldn\u2019t add this account.");
+                return;
+              }
+              setToken("");
+              setSaved(true);
+              setStatus(result.message || "Account saved.");
+              Keyboard?.dismiss?.();
+            }, "Couldn\u2019t add this account. Try again.");
+          }
+          function close() {
+            if (inFlight.current) return;
+            Keyboard?.dismiss?.();
+            alerts.dismissAlert(tokenFormKey);
+            if (saved) onDone?.();else onBack();
+          }
+          return h(design.AlertModal, {
+            title: "Add with Token",
+            extraContent: h(ScrollView2, {
+              keyboardShouldPersistTaps: "always",
+              keyboardDismissMode: "none",
+              style: {
+                maxHeight: 220
+              },
+              contentContainerStyle: {
+                gap: 10,
+                paddingVertical: 4
+              }
+            }, !saved && h(TextInput, {
+              accessibilityLabel: "Discord token",
+              placeholder: "Paste token",
+              placeholderTextColor: colors.muted,
+              value: token,
+              onChangeText: updateToken,
+              editable: operation !== "save",
+              secureTextEntry: true,
+              autoCapitalize: "none",
+              autoCorrect: false,
+              autoComplete: "off",
+              importantForAutofill: "no",
+              style: {
+                color: colors.text,
+                backgroundColor: colors.mutedPanel,
+                paddingHorizontal: 12,
+                minHeight: 48,
+                borderRadius: 8,
+                borderColor: colors.line,
+                borderWidth: 1
+              }
+            }), !saved && h(design.Button, {
+              text: operation === "paste" ? "Pasting\u2026" : "Paste from Clipboard",
+              variant: "secondary",
+              disabled: Boolean(operation),
+              onPress: paste
+            }), status && h(Text, {
+              accessibilityLiveRegion: "polite",
+              style: {
+                fontSize: 14,
+                color: saved ? colors.text : colors.danger
+              }
+            }, status)),
+            actions: h(View2, {
+              style: {
+                gap: 8
+              }
+            }, !saved && h(design.Button, {
+              text: operation === "save" ? "Adding\u2026" : "Add Account",
+              variant: "primary",
+              disabled: Boolean(operation) || !token.trim(),
+              onPress: submit
+            }), h(design.Button, {
+              text: saved ? "Done" : "Back",
+              variant: saved ? "primary" : "secondary",
+              disabled: Boolean(operation),
+              onPress: close
+            }))
+          });
+        }
+        alerts.openAlert(tokenFormKey, h(TokenForm), void 0, {
+          dismissable: false
+        });
+        return true;
+      }
       function openAddAccountSheet(storage, onDone) {
         var rev = getValenced3();
         var actions = rev?.discord?.actions?.ActionSheetActionCreators;
@@ -1132,7 +1289,6 @@
             var [mode, setMode] = React2.useState("choose");
             var [email, setEmail] = React2.useState("");
             var [password, setPassword] = React2.useState("");
-            var [token, setToken] = React2.useState("");
             var [statusMsg, setStatusMsg] = React2.useState(null);
             var [loading, setLoading] = React2.useState(false);
             var colors = usePalette();
@@ -1162,27 +1318,6 @@
               } else {
                 setStatusMsg(res.message);
               }
-            };
-            var handleAddToken = async () => {
-              setLoading(true);
-              setStatusMsg(null);
-              var res = await addAccountWithToken(storage, token);
-              setLoading(false);
-              if (res.success) {
-                onDone?.();
-                close();
-              } else {
-                setStatusMsg(res.message);
-              }
-            };
-            var handlePasteToken = async () => {
-              try {
-                var clip = rev.discord?.common?.Clipboard ?? rev.externals?.ReactNativeClipboard;
-                if (clip?.getString) {
-                  var text = await clip.getString();
-                  if (text) setToken(text.trim());
-                }
-              } catch {}
             };
             return /* @__PURE__ */valenced.react.React.createElement(ActionSheet, null, /* @__PURE__ */valenced.react.React.createElement(BottomSheetTitleHeader, {
               title: "Add Account",
@@ -1253,8 +1388,13 @@
               }),
               disabled: loading,
               onPress: () => {
-                setStatusMsg(null);
-                setMode("token");
+                try {
+                  if (openTokenForm(rev, storage, () => openAddAccountSheet(storage, onDone), onDone)) {
+                    close();
+                    return;
+                  }
+                } catch {}
+                setStatusMsg("Token entry is unavailable on this Discord build.");
               },
               arrow: true
             }))), mode === "credentials" && /* @__PURE__ */valenced.react.React.createElement(valenced.react.React.Fragment, null, /* @__PURE__ */valenced.react.React.createElement(TableRowGroup, {
@@ -1296,46 +1436,6 @@
               text: loading ? "Logging in..." : "Sign In",
               onPress: handleAddCredentials,
               disabled: loading || !email.trim() || !password.trim(),
-              style: {
-                flex: 2
-              }
-            }))), mode === "token" && /* @__PURE__ */valenced.react.React.createElement(valenced.react.React.Fragment, null, /* @__PURE__ */valenced.react.React.createElement(TableRowGroup, {
-              title: "Authentication token"
-            }, /* @__PURE__ */valenced.react.React.createElement(View2, {
-              style: {
-                paddingHorizontal: 16,
-                paddingVertical: 12,
-                gap: 10
-              }
-            }, /* @__PURE__ */valenced.react.React.createElement(TextInput, {
-              label: "Discord Token",
-              value: token,
-              onChange: t => setToken(t),
-              placeholder: "Paste user or bot token...",
-              secureTextEntry: true,
-              editable: !loading
-            }), /* @__PURE__ */valenced.react.React.createElement(Button, {
-              size: "sm",
-              variant: "secondary",
-              text: "Paste from Clipboard",
-              onPress: handlePasteToken
-            }))), /* @__PURE__ */valenced.react.React.createElement(View2, {
-              style: {
-                flexDirection: "row",
-                gap: 10
-              }
-            }, /* @__PURE__ */valenced.react.React.createElement(Button, {
-              variant: "secondary",
-              text: "Back",
-              onPress: () => setMode("choose"),
-              style: {
-                flex: 1
-              }
-            }), /* @__PURE__ */valenced.react.React.createElement(Button, {
-              variant: "primary",
-              text: loading ? "Adding..." : "Add Account",
-              onPress: handleAddToken,
-              disabled: loading || !token.trim(),
               style: {
                 flex: 2
               }

@@ -144,6 +144,43 @@ test('native account switching uses the account ID and vault preferences stop lo
     assert.equal(native.filter(([name]) => name === 'saveAccounts').length, writes);
 });
 
+test('token entry keeps the dialog open through clipboard paste and account save', async t => {
+    const addedId = '300000000000000004';
+    const { w } = fixture(t, {
+        fetch: async () => ({ ok: true, json: async () => ({ id: addedId, username: 'test-alt' }) }),
+    });
+    const addedToken = 'test-token-placeholder';
+    let clipboard = '';
+    w.U.externals.ReactNativeClipboard.Clipboard.getString = async () => clipboard;
+    w.U.discord.design.Design.AlertModal = props =>
+        React.createElement('AlertModal', props, props.extraContent, props.actions);
+    const { ui, item } = await w.open();
+    await Renderer.act(() => find(ui, 'Pressable', 'accessibilityLabel', 'Add account').props.onPress());
+    const sheet = await w.sheet('more-alts-add-account');
+    await Renderer.act(() => find(sheet, 'TableRow', 'label', 'Add with Token').props.onPress());
+    const [key, element] = w.alerts.at(-1);
+    assert.equal(key, 'more-alts-add-account-token');
+    assert.ok(w.calls.some(([action, name]) => action === 'hideSheet' && name === 'more-alts-add-account'));
+    const dialog = await w.mount(() => element);
+    const button = text => find(dialog, 'Button', 'text', text);
+    const input = () => find(dialog, 'TextInput', 'accessibilityLabel', 'Discord token');
+    assert.equal(input().props.secureTextEntry, true);
+    assert.equal(button('Add Account').props.disabled, true);
+    await Renderer.act(async () => button('Paste from Clipboard').props.onPress());
+    assert.ok(find(dialog, 'Text', 'children', 'Your clipboard is empty.'));
+    clipboard = `  ${addedToken}  `;
+    await Renderer.act(async () => button('Paste from Clipboard').props.onPress());
+    assert.equal(input().props.value, addedToken);
+    const dismissed = () => w.calls.some(([action, name]) => action === 'dismissAlert' && name === key);
+    assert.equal(dismissed(), false);
+    await Renderer.act(async () => button('Add Account').props.onPress());
+    assert.equal(item.api.jsonStorage.cache.accounts[addedId].username, 'test-alt');
+    assert.equal(input(), undefined);
+    assert.equal(dismissed(), false);
+    await Renderer.act(() => button('Done').props.onPress());
+    assert.equal(dismissed(), true);
+});
+
 test('account names use Discord’s theme text color in the dashboard and switcher', async t => {
     const { w } = fixture(t);
     w.RN.useColorScheme = () => 'light';
