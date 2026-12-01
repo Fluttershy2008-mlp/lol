@@ -144,6 +144,14 @@ def build(check=False, release=False):
         if slug == "view-icons":
             profile_path = HERE / "plugins" / slug / "profile-components.js"
             profile_source = profile_path.read_text()
+            images_path = HERE / "plugins" / slug / "profile-images.js"
+            images_source = images_path.read_text()
+            banner_start = adapted_source.index("    function getUserBannerUrl(")
+            decoration_start = adapted_source.index("    function getDecorationData(", banner_start)
+            targets_start = adapted_source.index("    function userTargets(", decoration_start)
+            guild_start = adapted_source.index("    function guildTargets(", targets_start)
+            adapted_source = (adapted_source[:banner_start] + adapted_source[decoration_start:targets_start]
+                              + images_source + "\n" + adapted_source[guild_start:])
             for old, new in (
                 ('    function resolveModules() {', profile_source + '\n    function resolveModules() {'),
                 ('ActionSheetRow = optional(() => findByProps("ActionSheetRow")?.ActionSheetRow);',
@@ -154,6 +162,15 @@ def build(check=False, release=False):
                  '            const Icon = componentExport(ActionSheetRow.Icon);\n'
                  '            if (Icon) {\n'
                  '                props.icon = React.createElement(Icon, { source: imageIcon });'),
+                ('?? safeString(displayProfile?.guildId) ?? safeString(props?.channel?.guild_id)\n'
+                 '            ?? safeString(props?.channel?.guildId);',
+                 '?? safeString(displayProfile?.guildId) ?? safeString(displayProfile?.guild_id)\n'
+                 '            ?? safeString(props?.channel?.guild_id) ?? safeString(props?.channel?.guildId)\n'
+                 '            ?? safeString(context?.channel?.guild_id) ?? safeString(context?.channel?.guildId);'),
+                ('        if (!rows?.push) return;\n',
+                 '        if (!rows?.push) return;\n        let index = Math.min(1, rows.length);\n'),
+                ('            if (row) rows.splice(Math.min(1, rows.length), 0, row);',
+                 '            if (row) rows.splice(index++, 0, row);'),
             ):
                 if adapted_source.count(old) != 1:
                     raise RuntimeError("ViewIcons profile component adapter needs updating")
@@ -162,6 +179,9 @@ def build(check=False, release=False):
         version = config.get("pluginVersions", {}).get(slug, config["portVersion"])
         source_ref = config.get("sourceRefs", {}).get(slug, config["sourceCommit"])
         manifest = manifest_for(slug, legacy, version)
+        if slug == "view-icons":
+            manifest["description"] = ("View main and per-server profile avatars, banners and avatar decorations, "
+                                       "plus server and group DM images.")
         shortcut = config.get("settingsShortcuts", {}).get(slug)
         if shortcut and shortcut.get("description"):
             manifest["description"] = "Valenced preview. " + shortcut["description"]
@@ -392,10 +412,12 @@ def build(check=False, release=False):
             "sha256": hashlib.sha256(source.encode()).hexdigest(), "originalVersion": legacy["version"],
             "kind": "compatibility-preview"}
         if slug == "view-icons":
-            source_info[manifest["id"]]["profileComponents"] = {
-                "path": profile_path.relative_to(ROOT).as_posix(),
-                "sha256": hashlib.sha256(profile_source.encode()).hexdigest(),
-            }
+            for name, path, content in (("profileComponents", profile_path, profile_source),
+                                        ("profileImages", images_path, images_source)):
+                source_info[manifest["id"]][name] = {
+                    "path": path.relative_to(ROOT).as_posix(),
+                    "sha256": hashlib.sha256(content.encode()).hexdigest(),
+                }
         if slug == "valid-user":
             source_info[manifest["id"]]["mentionLabels"] = {
                 "path": labels_path.relative_to(ROOT).as_posix(),

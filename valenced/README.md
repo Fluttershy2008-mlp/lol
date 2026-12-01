@@ -20,7 +20,9 @@
 
 **InfoCommands 1.0.0-beta8** adds Vencord-style Friends, Blocked and Ignored tabs, join date, language, verification level, copyable vanity invites, and tappable server images. Press and hold a server icon and tap **Server Info**. Refresh this repository, update **InfoCommands** and fully restart Discord. [Usage and source](../info-commands/README.md).
 
-**ViewIcons 1.0.0-beta6** unwraps profile sheet icon exports before rendering menu rows. This fixes a reproduced React component error in the Valenced profile sheet. Refresh the repository, update ViewIcons and fully restart Discord.
+**ViewIcons 1.0.0-beta7** shows separate main and server profile avatars, banners and avatar decorations in the user profile menu. Server profile actions appear when their images are available for that server. Refresh the repository, update ViewIcons and fully restart Discord.
+
+**ViewIcons 1.0.0-beta6** unwraps profile sheet icon exports before rendering menu rows. This fixes a reproduced React component error in the Valenced profile sheet.
 
 **ViewIcons 1.0.0-beta5** opens **View Server Icon** and **View Server Banner** after the server menu closes.
 

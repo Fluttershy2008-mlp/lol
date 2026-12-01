@@ -179,6 +179,10 @@
         "path": "valenced/plugins/view-icons/profile-components.js",
         "sha256": "d7a4ff58131c279bf6488b8fc973b2f469dc3bee0c7fa0ec8983ebf6f65e5ee5"
       },
+      "profileImages": {
+        "path": "valenced/plugins/view-icons/profile-images.js",
+        "sha256": "c0ff2e998b6cba4c8ad9512b6cde06fc90c5f87343aa238ae9ba0b0fb8112c46"
+      },
       "sourceRef": "main"
     },
     "dev.fluttershy2008.sunset-shimmer-theme": {

@@ -3291,14 +3291,27 @@
               "version": "*"
             }
           }
+        },
+        "1.0.0-beta7": {
+          "url": "https://raw.githubusercontent.com/Fluttershy2008-mlp/lol/main/valenced/pool/dev.fluttershy2008.view-icons@1.0.0-beta7.zip",
+          "sha256": "f7653c2fede126e20b85c8f1bbbe325465272b784a523967c4bff857483f3d92",
+          "size": 18467,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
         }
       },
       "channels": {
-        "latest": "1.0.0-beta6",
-        "beta": "1.0.0-beta6"
+        "latest": "1.0.0-beta7",
+        "beta": "1.0.0-beta7"
       },
       "name": "ViewIcons (Valenced)",
-      "description": "Valenced preview. View user avatars, banners, server avatars, avatar decorations, server icons/banners and group DM icons on Valenced mobile.",
+      "description": "View main and per-server profile avatars, banners and avatar decorations, plus server and group DM images.",
       "author": "Fluttershy2008-mlp <753962426407452713>",
       "icon": "ic_image"
     },

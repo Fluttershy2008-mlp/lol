@@ -47,6 +47,7 @@ test('ViewIcons attaches to the late-loaded, minified profile menu and opens eac
     const profile = profileModule(w, 'memo', groups);
     const unpatched = profile.default.type.render;
     w.users[FRIEND].avatar = 'a_user';
+    w.users[FRIEND].avatarDecorationData = { asset: 'main_decoration' };
     w.stores.GuildMemberStore.getMember = () => ({ avatar: 'member' });
     const plugin = await w.start('view-icons');
     await w.advance(120000);
@@ -56,26 +57,30 @@ test('ViewIcons attaches to the late-loaded, minified profile menu and opens eac
         guildId: GUILD,
         bannerUrl: `https://cdn.discordapp.com/guilds/${GUILD}/users/${FRIEND}/banners/a_member.png`,
         getBannerURL() { return this.bannerUrl; },
-        avatarDecorationData: { asset: 'decoration' },
+        _userProfile: { banner: 'main_banner' },
+        _guildMemberProfile: { avatarDecorationData: { asset: 'server_decoration' } },
     };
     const items = await w.openProfile(profile, { displayProfile });
     assert.deepEqual(Array.from(items[0], item => item.label), [
-        'Copy Username', 'Apps', 'View Avatar', 'View Banner', 'View Server Avatar', 'View Avatar Decoration',
+        'Copy Username', 'Apps', 'View Main Avatar', 'View Main Banner', 'View Main Avatar Decoration',
+        'View Server Profile Avatar', 'View Server Profile Banner', 'View Server Profile Avatar Decoration',
     ]);
     assert.equal(items[1], danger);
     assert.equal(main.length, 2);
     for (const item of items[0].slice(2)) item.action();
     assert.deepEqual(w.imagePaths(), [
         `/avatars/${FRIEND}/a_user.gif`,
-        `/guilds/${GUILD}/users/${FRIEND}/banners/a_member.gif`,
+        `/banners/${FRIEND}/main_banner.webp`,
+        '/avatar-decoration-presets/main_decoration.png',
         `/guilds/${GUILD}/users/${FRIEND}/avatars/member.webp`,
-        '/avatar-decoration-presets/decoration.png',
+        `/guilds/${GUILD}/users/${FRIEND}/banners/a_member.gif`,
+        '/avatar-decoration-presets/server_decoration.png',
     ]);
     assert.equal(w.calls.some(call => call[0] === 'hideSheet'), false);
     await w.stop(plugin);
     assert.equal(profile.default.type.render, unpatched);
-    action(items, 'View Avatar').action();
-    assert.equal(w.imagePaths().length, 4);
+    action(items, 'View Main Avatar').action();
+    assert.equal(w.imagePaths().length, 6);
 });
 
 test('ViewIcons handles a bot, default avatars, and native profile store objects', async t => {
@@ -94,12 +99,75 @@ test('ViewIcons handles a bot, default avatars, and native profile store objects
     action(botItems, 'View Avatar').action();
     action(botItems, 'View Banner').action();
     const userItems = await w.openProfile(profile, { userId: FRIEND, guildId: GUILD });
-    action(userItems, 'View Avatar').action();
-    action(userItems, 'View Banner').action();
+    action(userItems, 'View Main Avatar').action();
+    action(userItems, 'View Main Banner').action();
+    action(userItems, 'View Server Profile Banner').action();
     const defaultIndex = (BigInt(FRIEND) >> 22n) % 6n;
     assert.deepEqual(w.imagePaths(), [
         '/embed/avatars/3.png', `/banners/${ACCOUNT}/global.webp`,
-        `/embed/avatars/${defaultIndex}.png`, `/guilds/${GUILD}/users/${FRIEND}/banners/a_guild.gif`,
+        `/embed/avatars/${defaultIndex}.png`, `/banners/${FRIEND}/global.webp`,
+        `/guilds/${GUILD}/users/${FRIEND}/banners/a_guild.gif`,
+    ]);
+});
+
+test('ViewIcons skips server actions when the display profile inherits main images', async t => {
+    const w = scenario(t);
+    const profile = profileModule(w, 'function', groups);
+    w.addModule(profile, PROFILE);
+    const decoration = { asset: 'inherited' };
+    w.users[FRIEND].avatarDecorationData = decoration;
+    await w.start('view-icons');
+    const displayProfile = {
+        userId: FRIEND,
+        guildId: GUILD,
+        avatarURL: `https://cdn.discordapp.com/avatars/${FRIEND}/main_avatar.png`,
+        getBannerURL: () => `https://cdn.discordapp.com/banners/${FRIEND}/main_banner.png`,
+        avatarDecorationData: { ...decoration },
+    };
+    const items = await w.openProfile(profile, { displayProfile });
+    assert.deepEqual(Array.from(items[0].slice(2), item => item.label), [
+        'View Main Avatar', 'View Main Banner', 'View Main Avatar Decoration',
+    ]);
+    action(items, 'View Main Avatar').action();
+    action(items, 'View Main Banner').action();
+    assert.deepEqual(w.imagePaths(), [
+        `/avatars/${FRIEND}/main_avatar.webp`, `/banners/${FRIEND}/main_banner.webp`,
+    ]);
+});
+
+test('ViewIcons uses only the current server for server profile images', async t => {
+    const w = scenario(t);
+    const profile = profileModule(w, 'function', groups);
+    w.addModule(profile, PROFILE);
+    const otherGuild = '123456789000000000';
+    w.stores.GuildMemberStore.getMember = guildId => {
+        assert.equal(guildId, GUILD);
+        return { avatar: 'current_avatar' };
+    };
+    w.stores.UserProfileStore = {
+        getGuildMemberProfile: (userId, guildId) => {
+            assert.equal(userId, FRIEND);
+            assert.equal(guildId, GUILD);
+            return { banner: 'current_banner' };
+        },
+    };
+    await w.start('view-icons');
+    const items = await w.openProfile(profile, {
+        guildId: GUILD,
+        displayProfile: {
+            userId: FRIEND,
+            guildId: otherGuild,
+            banner: 'other_banner',
+            _guildMemberProfile: { banner: 'other_banner', avatarDecorationData: { asset: 'other_decoration' } },
+        },
+    });
+    assert.equal(action(items, 'View Main Banner'), undefined);
+    assert.equal(action(items, 'View Server Profile Avatar Decoration'), undefined);
+    action(items, 'View Server Profile Avatar').action();
+    action(items, 'View Server Profile Banner').action();
+    assert.deepEqual(w.imagePaths(), [
+        `/guilds/${GUILD}/users/${FRIEND}/avatars/current_avatar.webp`,
+        `/guilds/${GUILD}/users/${FRIEND}/banners/current_banner.webp`,
     ]);
 });
 
@@ -132,7 +200,7 @@ test('ViewIcons adds user actions to grouped context menus', async t => {
     const user = menus.showContextMenu(Object.freeze({ userId: FRIEND, guildId: GUILD, items: groups }));
     assert.equal(user.items[1], danger);
     assert.equal(action(user.items, 'View Server Icon'), undefined);
-    action(user.items, 'View Avatar').action();
+    action(user.items, 'View Main Avatar').action();
     assert.ok(w.calls.some(call => call[0] === 'hideContext'));
     assert.deepEqual(w.imagePaths(), [`/avatars/${FRIEND}/user.webp`]);
 });
