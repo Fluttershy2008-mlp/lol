@@ -70,6 +70,10 @@
     "sunset-background": "Replaced by the native Sunset Shimmer theme package."
   },
   "nativePlugins": {
+    "better-gif-picker": {
+      "path": "valenced/plugins/better-gif-picker",
+      "upstream": "https://github.com/Vendicated/Vencord/tree/main/src/plugins/betterGifPicker"
+    },
     "silent-typing": {
       "path": "valenced/plugins/silent-typing",
       "upstream": "https://github.com/Vendicated/Vencord/tree/main/src/plugins/silentTyping",

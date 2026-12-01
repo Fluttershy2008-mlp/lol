@@ -211,6 +211,13 @@
       "originalVersion": "1.1.0",
       "kind": "native-theme"
     },
+    "dev.fluttershy2008.better-gif-picker": {
+      "path": "valenced/plugins/better-gif-picker/index.js",
+      "sha256": "684f18f25971c353cf5aa7f46d82f12576af38be808714395d8523ee475fb287",
+      "originalVersion": "1.0.0-beta3",
+      "kind": "native-plugin",
+      "upstream": "https://github.com/Vendicated/Vencord/tree/main/src/plugins/betterGifPicker"
+    },
     "dev.fluttershy2008.silent-typing": {
       "path": "valenced/plugins/silent-typing/index.js",
       "sha256": "92c29109a82b95bd6d4c3fde2f7ce0375c810358fb9150021e259b85da8b8ddb",

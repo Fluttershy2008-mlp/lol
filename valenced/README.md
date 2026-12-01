@@ -1,3 +1,5 @@
+**Better GIF Picker 1.0.0-beta3** adds custom categories for saved GIFs. **Delete category** sits above the GIF grid in the editor. Refresh the repository, install or update Better GIF Picker in Valenced, then restart Discord. [Usage and source](plugins/better-gif-picker/README.md).
+
 **Silent Typing 1.0.0-beta1** hides your outgoing typing indicator. Use the keyboard button in the composer or **Chat Buttons → Silent Typing** to toggle it. [Usage and source](plugins/silent-typing/README.md).
 
 **Hide Nitro Gift Button 1.0.0-beta1** hides the gift button beside the message field. Refresh the repository, install and enable it from **Browse Plugins**, then restart Discord. [Usage and source](plugins/hide-nitro-gift-button/README.md).

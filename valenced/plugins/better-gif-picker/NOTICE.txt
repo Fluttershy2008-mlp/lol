@@ -1,0 +1,7 @@
+Better GIF Picker for Valenced is based on the behavior of Vencord's
+BetterGifPicker by Samwich and uses Discord mobile's native picker action.
+Vencord copyright (c) 2024 Vendicated and contributors.
+https://github.com/Vendicated/Vencord/tree/main/src/plugins/betterGifPicker
+
+This port is licensed under GPL-3.0-or-later. The distributed index.js is
+also the corresponding source. See LICENSE.

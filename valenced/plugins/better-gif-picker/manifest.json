@@ -1,0 +1,14 @@
+{
+  "format": 1,
+  "id": "dev.fluttershy2008.better-gif-picker",
+  "name": "Better GIF Picker",
+  "description": "Organize saved GIFs into custom categories in Discord mobile's GIF picker.",
+  "author": "Fluttershy2008-mlp <753962426407452713>",
+  "icon": "GifIcon",
+  "version": "1.0.0-beta3",
+  "dependencies": {
+    "valenced.api": { "version": ">=1 <2" },
+    "discord": { "version": "*" }
+  },
+  "dist": { "script": "index.js" }
+}

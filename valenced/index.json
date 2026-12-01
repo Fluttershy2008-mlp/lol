@@ -389,6 +389,31 @@
       ],
       "icon": "AccessibilityIcon"
     },
+    "dev.fluttershy2008.better-gif-picker": {
+      "versions": {
+        "1.0.0-beta3": {
+          "url": "https://raw.githubusercontent.com/Fluttershy2008-mlp/lol/main/valenced/pool/dev.fluttershy2008.better-gif-picker@1.0.0-beta3.zip",
+          "sha256": "93cbba32288f08d22da8ac42fbd202bfcc3513ee60a365a25abef4e841b6d1a2",
+          "size": 19761,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
+        }
+      },
+      "channels": {
+        "latest": "1.0.0-beta3",
+        "beta": "1.0.0-beta3"
+      },
+      "name": "Better GIF Picker",
+      "description": "Organize saved GIFs into custom categories in Discord mobile's GIF picker.",
+      "author": "Fluttershy2008-mlp <753962426407452713>",
+      "icon": "GifIcon"
+    },
     "dev.fluttershy2008.birthday-badge": {
       "versions": {
         "1.0.0-beta1": {
