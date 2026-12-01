@@ -1,0 +1,14 @@
+{
+  "format": 1,
+  "id": "dev.fluttershy2008.hide-nitro-gift-button",
+  "name": "Hide Nitro Gift Button",
+  "description": "Hides the Nitro gift button beside the message field in Discord mobile.",
+  "author": "Fluttershy2008-mlp <753962426407452713>",
+  "icon": "GiftIcon",
+  "version": "1.0.0-beta1",
+  "dependencies": {
+    "valenced.api": { "version": ">=1 <2" },
+    "discord": { "version": "*" }
+  },
+  "dist": { "script": "index.js" }
+}

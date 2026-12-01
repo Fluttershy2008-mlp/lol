@@ -211,6 +211,12 @@
       "originalVersion": "1.1.0",
       "kind": "native-theme"
     },
+    "dev.fluttershy2008.hide-nitro-gift-button": {
+      "path": "valenced/plugins/hide-nitro-gift-button/index.js",
+      "sha256": "ac7dbe5365976ff3f43b0e32e8117083814d3db90d459eb97e877406182ae35a",
+      "originalVersion": "1.0.0-beta1",
+      "kind": "native-plugin"
+    },
     "dev.fluttershy2008.message-load-retry": {
       "path": "valenced/plugins/message-load-retry/index.js",
       "sha256": "e83769e975c47ec83746b5008eb070b6956882c1fc81fcfdf827dbba84e84faf",

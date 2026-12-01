@@ -1,3 +1,5 @@
+**Hide Nitro Gift Button 1.0.0-beta1** hides the gift button beside the message field. Refresh the repository, install and enable it from **Browse Plugins**, then restart Discord. [Usage and source](plugins/hide-nitro-gift-button/README.md).
+
 **Message Load Retry 1.0.0-beta1** retries failed message loads in the open chat. Refresh the repository, install it from **Browse Plugins**, and fully restart Discord. [Usage and source](plugins/message-load-retry/README.md).
 
 **Birthday Badge 1.0.0-beta2** adds a row under **Settings → Valenced → Birthday Badge**. Open it to manage saved birthdays or add one by user ID. [Usage and source](plugins/birthday-badge/README.md).

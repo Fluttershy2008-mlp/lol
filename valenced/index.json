@@ -1261,6 +1261,31 @@
         "Fluttershy2008-mlp <753962426407452713>"
       ]
     },
+    "dev.fluttershy2008.hide-nitro-gift-button": {
+      "versions": {
+        "1.0.0-beta1": {
+          "url": "https://raw.githubusercontent.com/Fluttershy2008-mlp/lol/main/valenced/pool/dev.fluttershy2008.hide-nitro-gift-button@1.0.0-beta1.zip",
+          "sha256": "2afda0a44da4fda1ad21233708cd29a75f31b96c89e263abaf673769e47318ec",
+          "size": 3300,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
+        }
+      },
+      "channels": {
+        "latest": "1.0.0-beta1",
+        "beta": "1.0.0-beta1"
+      },
+      "name": "Hide Nitro Gift Button",
+      "description": "Hides the Nitro gift button beside the message field in Discord mobile.",
+      "author": "Fluttershy2008-mlp <753962426407452713>",
+      "icon": "GiftIcon"
+    },
     "dev.fluttershy2008.info-commands": {
       "versions": {
         "1.0.0-beta1": {

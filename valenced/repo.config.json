@@ -70,6 +70,9 @@
     "sunset-background": "Replaced by the native Sunset Shimmer theme package."
   },
   "nativePlugins": {
+    "hide-nitro-gift-button": {
+      "path": "valenced/plugins/hide-nitro-gift-button"
+    },
     "message-load-retry": {
       "path": "valenced/plugins/message-load-retry"
     },

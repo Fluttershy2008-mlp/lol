@@ -1,0 +1,4 @@
+Hide Nitro Gift Button for Valenced
+
+Original JavaScript implementation for Fluttershy's Valenced Repository.
+Uses the Valenced module and React APIs to hide the gift button in Discord's mobile chat input.
