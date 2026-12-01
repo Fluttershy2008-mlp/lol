@@ -1,0 +1,12 @@
+Silent Typing for Valenced
+
+Mobile port of Vencord's SilentTyping feature by Ven, Rini and ImBanana.
+Vencord copyright (c) 2022 Vendicated and contributors.
+https://github.com/Vendicated/Vencord/tree/main/src/plugins/silentTyping
+
+The outgoing Flux hook and composer module were verified against Valenced's
+community Silent Typing plugin by Palm.
+https://github.com/Valenced/valenced-community-plugins/tree/1acca380a3391253ef3a7da48a6d7ea94118ab93/plugins/silent-typing
+
+This port is licensed under GPL-3.0-or-later. The installable script is also
+the corresponding source. See LICENSE.

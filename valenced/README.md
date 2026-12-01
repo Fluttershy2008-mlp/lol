@@ -1,3 +1,5 @@
+**Silent Typing 1.0.0-beta1** hides your outgoing typing indicator. Use the keyboard button in the composer or **Chat Buttons → Silent Typing** to toggle it. [Usage and source](plugins/silent-typing/README.md).
+
 **Hide Nitro Gift Button 1.0.0-beta1** hides the gift button beside the message field. Refresh the repository, install and enable it from **Browse Plugins**, then restart Discord. [Usage and source](plugins/hide-nitro-gift-button/README.md).
 
 **Message Load Retry 1.0.0-beta1** retries failed message loads in the open chat. Refresh the repository, install it from **Browse Plugins**, and fully restart Discord. [Usage and source](plugins/message-load-retry/README.md).

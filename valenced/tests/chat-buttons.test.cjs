@@ -65,8 +65,59 @@ for (const order of ['first', 'last']) test('all ' + slugs.length + ' existing c
     const composer = await w.mountChat(), menu = await w.openMenu(composer);
     assert.ok(press(menu, 'Math AI'));
     assert.ok(press(menu, 'Auto Translate'));
+    const typing = { type: 'TYPING_START_LOCAL', channelId: '123456789012345678' };
+    await w.dispatcher.dispatch(typing);
+    assert.equal(w.calls.some(call => call[1] === typing), false);
+    assert.equal(press(menu, 'Silent Typing').props.accessibilityState.checked, true);
+    await Renderer.act(async () => press(menu, 'Silent Typing').props.onPress());
+    assert.equal(press(menu, 'Silent Typing').props.accessibilityState.checked, false);
+    await w.dispatcher.dispatch(typing);
+    assert.ok(w.calls.some(call => call[1] === typing));
     assert.ok(press(composer, 'Send'));
     assert.equal(w.loaded.size, slugs.length + 1);
+});
+
+test('Silent Typing preserves incoming events and uses exact, saved channel exceptions', async t => {
+    const { w, fixture } = scenario(t);
+    const item = await w.start('silent-typing');
+    const composer = await w.mountChat();
+    const settings = await w.mount(h(item.options.SettingsComponent, { api: item.api }));
+    const find = (type, prop, value) => settings.root.findAll(n => n.type === type && n.props[prop] === value)[0];
+    const input = () => find('TextInput', 'label', 'Always show typing in');
+    const exceptions = find('Button', 'text', 'Save exceptions');
+    const id = '123456789012345678';
+    async function delivered(type, channelId) {
+        const event = { type, channelId };
+        await w.dispatcher.dispatch(event);
+        return w.calls.some(call => call[0] === 'dispatch' && call[1] === event);
+    }
+
+    assert.equal(await delivered('TYPING_START', id), true);
+    assert.equal(await delivered('MESSAGE_CREATE', id), true);
+    assert.equal(await delivered('TYPING_START_LOCAL', id), false);
+    await Renderer.act(async () => input().props.onChange('invalid'));
+    await Renderer.act(async () => exceptions.props.onPress());
+    assert.equal(input().props.status, 'error');
+    assert.equal(item.writes.length, 0);
+    await Renderer.act(async () => input().props.onChange(`${id}, ${id}`));
+    await Renderer.act(async () => exceptions.props.onPress());
+    assert.deepEqual(item.api.jsonStorage.cache.channelIds, [id]);
+    assert.equal(await delivered('TYPING_START_LOCAL', id), true);
+    assert.equal(await delivered('TYPING_START_LOCAL', id.slice(1)), false);
+    assert.equal(await delivered('TYPING_START_LOCAL', id + '9'), false);
+
+    await Renderer.act(async () => find('TableSwitchRow', 'label', 'Show composer toggle').props.onValueChange(false));
+    assert.equal(composer.root.findAll(n => n.props.accessibilityLabel === 'Silent Typing').length, 0);
+    await Renderer.act(async () => find('TableSwitchRow', 'label', 'Show composer toggle').props.onValueChange(true));
+    assert.ok(press(composer, 'Silent Typing'));
+    assert.equal(fixture.fluxListeners.size, 1);
+    await Renderer.act(async () => w.stop(item));
+    assert.equal(fixture.fluxListeners.size, 0);
+    assert.equal(await delivered('TYPING_START_LOCAL', id + '9'), true);
+    const restarted = await w.start('silent-typing', item.api.jsonStorage.cache);
+    assert.ok(restarted);
+    assert.equal(await delivered('TYPING_START_LOCAL', id), true);
+    assert.equal(await delivered('TYPING_START_LOCAL', id + '9'), false);
 });
 
 for (const order of [ ['chat-buttons', 'math-ai', 'auto-text', 'translate-message'], ['translate-message', 'auto-text', 'math-ai', 'chat-buttons'] ]) {

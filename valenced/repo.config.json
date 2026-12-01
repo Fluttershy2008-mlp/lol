@@ -70,6 +70,14 @@
     "sunset-background": "Replaced by the native Sunset Shimmer theme package."
   },
   "nativePlugins": {
+    "silent-typing": {
+      "path": "valenced/plugins/silent-typing",
+      "upstream": "https://github.com/Vendicated/Vencord/tree/main/src/plugins/silentTyping",
+      "settingsShortcut": {
+        "title": "Silent Typing",
+        "icon": "KeyboardIcon"
+      }
+    },
     "hide-nitro-gift-button": {
       "path": "valenced/plugins/hide-nitro-gift-button"
     },

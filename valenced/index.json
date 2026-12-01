@@ -2772,6 +2772,31 @@
       "author": "fluttershy_simper",
       "icon": "ic_leave"
     },
+    "dev.fluttershy2008.silent-typing": {
+      "versions": {
+        "1.0.0-beta1": {
+          "url": "https://raw.githubusercontent.com/Fluttershy2008-mlp/lol/main/valenced/pool/dev.fluttershy2008.silent-typing@1.0.0-beta1.zip",
+          "sha256": "d8450d20ef6ec35410a5e4a0b1039c9346b4ff5d8ee638be7c27930bbebbba18",
+          "size": 17642,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
+        }
+      },
+      "channels": {
+        "latest": "1.0.0-beta1",
+        "beta": "1.0.0-beta1"
+      },
+      "name": "Silent Typing",
+      "description": "Hides your typing indicator in Discord mobile, with a composer toggle and channel exceptions.",
+      "author": "Fluttershy2008-mlp <753962426407452713>",
+      "icon": "KeyboardIcon"
+    },
     "dev.fluttershy2008.stealmoji": {
       "versions": {
         "1.0.0-beta1": {

@@ -6,8 +6,10 @@ function installChatButtonsHost(w) {
     w.importedPathFinders.getModuleWithImportedPath = w.importedPathFinders.getModuleWithImportedPath.bind(w.importedPathFinders);
     const fluxListeners = new Set(), dispatch = w.dispatcher.dispatch.bind(w.dispatcher);
     w.U.discord.flux.onAnyFluxEventDispatched = fn => { fluxListeners.add(fn); return () => fluxListeners.delete(fn); };
+    w.U.discord.flux.onFluxEventDispatched = (type, fn) =>
+        w.U.discord.flux.onAnyFluxEventDispatched(event => event.type === type ? fn(event) : event);
     w.dispatcher.dispatch = event => {
-        for (const fn of fluxListeners) { event = fn(event); if (!event) return; }
+        for (const fn of fluxListeners) { event = fn(event); if (!event) return Promise.resolve(); }
         return dispatch(event);
     };
     w.U.patcher.HookPriority = { HIGHEST: 1000 };

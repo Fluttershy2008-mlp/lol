@@ -1,0 +1,14 @@
+{
+  "format": 1,
+  "id": "dev.fluttershy2008.silent-typing",
+  "name": "Silent Typing",
+  "description": "Hides your typing indicator in Discord mobile, with a composer toggle and channel exceptions.",
+  "author": "Fluttershy2008-mlp <753962426407452713>",
+  "icon": "KeyboardIcon",
+  "version": "1.0.0-beta1",
+  "dependencies": {
+    "valenced.api": { "version": ">=1 <2" },
+    "discord": { "version": "*" }
+  },
+  "dist": { "script": "index.js" }
+}
