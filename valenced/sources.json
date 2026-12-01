@@ -229,6 +229,18 @@
         "title": "Birthday Badge"
       }
     },
+    "dev.fluttershy2008.friend-tags": {
+      "path": "valenced/plugins/friend-tags/index.js",
+      "sha256": "92231a20fe4d2bdbb47a651eaae71504f6cf91bb0a193b5a3dc032831ec2592c",
+      "originalVersion": "1.1.0-beta1",
+      "kind": "native-plugin",
+      "settingsShortcut": {
+        "path": "valenced/settings-shortcut.cjs",
+        "sha256": "5cd712260bb17a62e4b8034bb685ea4017034f017e139b265ced61c37a52fca1",
+        "section": "VALENCED",
+        "title": "Friend Tags"
+      }
+    },
     "dev.fluttershy2008.long-video-share": {
       "path": "valenced/plugins/long-video-share/index.js",
       "sha256": "a3b0a5f7a8191349f077ebab775896acb1394cab767e26bd080389a06610f034",

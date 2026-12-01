@@ -819,6 +819,30 @@
       "author": "Fluttershy2008",
       "icon": "PaintPaletteIcon"
     },
+    "dev.fluttershy2008.friend-tags": {
+      "versions": {
+        "1.1.0-beta1": {
+          "url": "https://raw.githubusercontent.com/Fluttershy2008-mlp/lol/main/valenced/pool/dev.fluttershy2008.friend-tags@1.1.0-beta1.zip",
+          "sha256": "da1968894cd3550bfeff1f269591770ac7213f598c0592d5088e12c0abc44fdf",
+          "size": 13106,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
+        }
+      },
+      "channels": {
+        "latest": "1.1.0-beta1",
+        "beta": "1.1.0-beta1"
+      },
+      "name": "Friend Tags",
+      "description": "Organise your Discord friends with private profile tags, favourites, hidden entries, and search.",
+      "author": "Fluttershy2008-mlp"
+    },
     "dev.fluttershy2008.friends-list": {
       "versions": {
         "1.0.0-beta1": {
