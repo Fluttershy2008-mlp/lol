@@ -1,6 +1,6 @@
 # Message Logger for Valenced
 
-Update to **1.0.0-beta3** from the Valenced repository and restart Discord. The update uses the same plugin ID and settings as beta2.
+Update to **1.0.0-beta4** from the Valenced repository and restart Discord. Beta4 fixes a startup and reload error on Android. It uses the same plugin ID and settings as previous versions.
 
 - **Settings → Valenced → Message Logger** opens the logging options and full history.
 - **`/messagelogger`** opens the history for the current chat. Switch to all channels to search across recorded messages.

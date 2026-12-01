@@ -7,7 +7,7 @@ const path = require('node:path');
 const { stripTypeScriptTypes } = require('node:module');
 const { execFileSync } = require('node:child_process');
 const { transformSync } = require('@babel/core');
-const { createWorld } = require('../../revenge-next/tests/next-harness.cjs');
+const { createWorld, Renderer } = require('../../revenge-next/tests/next-harness.cjs');
 const { installChatButtonsHost } = require('./chat-buttons-fixture.cjs');
 const root = path.resolve(__dirname, '..');
 
@@ -28,12 +28,53 @@ function realLoader(api) {
 
 function api() { const world = createWorld(); installChatButtonsHost(world); return world.U; }
 
+function archiveScript(filename) {
+    return execFileSync('python3', ['-c',
+        'import sys,zipfile; print(zipfile.ZipFile(sys.argv[1]).read("index.js").decode())',
+        path.join(root, 'pool', filename)], { encoding: 'utf8' });
+}
+
 test('regression fixture reproduces the 1.0.7 options error with Hermes loop bindings', () => {
-    const archive = path.join(root, 'pool/mlemception.chatbuttons@1.0.7.zip');
-    const legacyScript = execFileSync('python3', ['-c',
-        'import sys,zipfile; print(zipfile.ZipFile(sys.argv[1]).read("index.js").decode())', archive], { encoding: 'utf8' });
+    const legacyScript = archiveScript('mlemception.chatbuttons@1.0.7.zip');
     assert.equal(typeof realLoader(api())('regression-node', legacyScript)(), 'object');
     assert.throws(() => realLoader(api())('regression', hermesScopes(legacyScript))(), /Plugin options must be an object/);
+});
+
+test('Message Logger beta3 reproduces the Android lifecycle error with Hermes bindings', async () => {
+    const world = createWorld();
+    const script = hermesScopes(archiveScript('dev.fluttershy2008.message-logger@1.0.0-beta3.zip'));
+    const options = realLoader(world.U)('message-logger-beta3', script)();
+    const api = { unscoped: world.U, cleanup() {}, plugin: {}, jsonStorage: { loaded: true, cache: {} } };
+    await assert.rejects(options.start(api), error => error.name === 'TypeError' && /settings/.test(error.stack));
+    assert.equal(world.commands.getBuiltInCommands(1).some(command => command.name === 'messagelogger'), false);
+});
+
+test('Message Logger starts, opens settings, and reloads under Hermes bindings', async () => {
+    const world = createWorld();
+    const script = hermesScopes(fs.readFileSync(path.join(root, '.build/plugins/message-logger/index.js'), 'utf8'));
+    const options = realLoader(world.U)('message-logger', script)();
+    const cleanups = [];
+    const store = { loaded: true, cache: { ignoreBots: false }, async set() {} };
+    const api = { unscoped: world.U, cleanup: fn => cleanups.push(fn), plugin: {}, jsonStorage: store };
+    const commandRegistered = () => world.commands.getBuiltInCommands(1).some(command => command.name === 'messagelogger');
+    for (let run = 0; run < 2; run++) {
+        await options.start(api);
+        let settings;
+        try {
+            assert.ok(commandRegistered());
+            settings = await world.render({ options, api });
+            const heading = settings.root.findAllByType('Text').find(row =>
+                Array.isArray(row.props.children) && row.props.children.join('') === 'Message Logger 1.0.0-beta4');
+            assert.ok(heading);
+            const ignoreBots = settings.root.findAllByType('Switch').find(row => row.props.accessibilityLabel === 'Ignore bots');
+            assert.equal(ignoreBots?.props.value, false);
+        } finally {
+            if (settings) await Renderer.act(async () => settings.unmount());
+            await options.stop();
+            for (const cleanup of cleanups.splice(0).reverse()) await cleanup();
+        }
+        assert.equal(commandRegistered(), false);
+    }
 });
 
 test('every current catalogue package passes the actual options resolver with Hermes bindings', () => {

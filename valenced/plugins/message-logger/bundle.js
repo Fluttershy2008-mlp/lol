@@ -1,624 +1,998 @@
 (() => {
-var MessageLoggerPort = (() => {
-  var __create = Object.create;
-  var __defProp = Object.defineProperty;
-  var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
-  var __getOwnPropNames = Object.getOwnPropertyNames;
-  var __getProtoOf = Object.getPrototypeOf, __hasOwnProp = Object.prototype.hasOwnProperty;
-  var __commonJS = (cb, mod) => function() {
-    try {
-      return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
-    } catch (e) {
-      throw mod = 0, e;
-    }
-  };
-  var __export = (target, all) => {
-    for (var name in all)
-      __defProp(target, name, { get: all[name], enumerable: !0 });
-  }, __copyProps = (to, from, except, desc) => {
-    if (from && typeof from == "object" || typeof from == "function")
-      for (let key3 of __getOwnPropNames(from))
-        !__hasOwnProp.call(to, key3) && key3 !== except && __defProp(to, key3, { get: () => from[key3], enumerable: !(desc = __getOwnPropDesc(from, key3)) || desc.enumerable });
-    return to;
-  };
-  var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__getProtoOf(mod)) : {}, __copyProps(
-    // If the importer is in node compatibility mode or this is not an ESM
-    // file that has been converted to a CommonJS file using a Babel-
-    // compatible transform (i.e. "__esModule" has not been set), then set
-    // "default" to the CommonJS "module.exports" for node compatibility.
-    isNodeMode || !mod || !mod.__esModule ? __defProp(target, "default", { value: mod, enumerable: !0 }) : target,
-    mod
-  )), __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: !0 }), mod);
-
-  // adapter:@vendetta/metro
-  var require_metro = __commonJS({
-    "adapter:@vendetta/metro"(exports, module) {
-      module.exports = vendetta.metro;
-    }
-  });
-
-  // adapter:@vendetta/metro/common
-  var require_common = __commonJS({
-    "adapter:@vendetta/metro/common"(exports, module) {
-      module.exports = vendetta.metro.common;
-    }
-  });
-
-  // adapter:@vendetta/plugin
-  var require_plugin = __commonJS({
-    "adapter:@vendetta/plugin"(exports, module) {
-      module.exports = vendetta.plugin;
-    }
-  });
-
-  // adapter:@vendetta/patcher
-  var require_patcher = __commonJS({
-    "adapter:@vendetta/patcher"(exports, module) {
-      module.exports = vendetta.patcher;
-    }
-  });
-
-  // adapter:@vendetta/ui/assets
-  var require_assets = __commonJS({
-    "adapter:@vendetta/ui/assets"(exports, module) {
-      module.exports = vendetta.ui.assets;
-    }
-  });
-
-  // adapter:@vendetta/commands
-  var require_commands = __commonJS({
-    "adapter:@vendetta/commands"(exports, module) {
-      module.exports = vendetta.commands;
-    }
-  });
-
-  // adapter:@vendetta/storage
-  var require_storage = __commonJS({
-    "adapter:@vendetta/storage"(exports, module) {
-      module.exports = vendetta.storage;
-    }
-  });
-
-  // valenced/plugins/message-logger/mobile.ts
-  var mobile_exports = {};
-  __export(mobile_exports, {
-    onLoad: () => onLoad2,
-    onUnload: () => onUnload2,
-    settings: () => settings
-  });
-  var import_metro3 = __toESM(require_metro()), import_common3 = __toESM(require_common()), import_plugin4 = __toESM(require_plugin()), import_patcher2 = __toESM(require_patcher()), import_assets2 = __toESM(require_assets());
-
-  // vendetta-plugins/plugins/message-logger/src/index.ts
-  var import_metro2 = __toESM(require_metro()), import_common2 = __toESM(require_common()), import_patcher = __toESM(require_patcher()), import_assets = __toESM(require_assets()), import_plugin3 = __toESM(require_plugin()), commands = __toESM(require_commands());
-
-  // vendetta-plugins/plugins/message-logger/src/state.ts
-  var import_plugin = __toESM(require_plugin());
-
-  // vendetta-plugins/plugins/message-logger/src/history.ts
-  var defaults = {
-    logDeletes: !0,
-    logEdits: !0,
-    logDeletedAttachments: !0,
-    keepDeletedInChat: !0,
-    ignoreBots: !0,
-    ignoreSelf: !1,
-    ignoreUsers: "",
-    ignoreChannels: "",
-    ignoreGuilds: "",
-    nopk: !1
-  }, limits = { messages: 200, perChannel: 50, edits: 10, content: 4e3, attachments: 10, characters: 2e6 }, text = (v, max = 200) => typeof v == "string" ? v.slice(0, max) : "", date = (v) => {
-    var _a, _b;
-    try {
-      let d = new Date((_b = (_a = v == null ? void 0 : v.toDate) == null ? void 0 : _a.call(v)) != null ? _b : v);
-      return v != null && Number.isFinite(d.getTime()) ? d.toISOString() : null;
-    } catch (e) {
-      return null;
-    }
-  }, ids = (v) => new Set(text(v, 1e4).split(/[\s,;]+/).filter(Boolean)), key = (channelId, id) => channelId + ":" + id;
-  function attachments(value) {
-    return Array.isArray(value) ? value.slice(0, limits.attachments).filter((a) => a && typeof a == "object").map((a) => {
-      var _a, _b, _c;
-      return {
-        id: text(a.id),
-        filename: text((_a = a.filename) != null ? _a : a.name, 512) || "Attachment",
-        url: text((_c = (_b = a.url) != null ? _b : a.proxy_url) != null ? _c : a.proxyURL, 2048)
-      };
-    }) : [];
-  }
-  var attachmentKey = (items) => JSON.stringify(items.map((a) => [a.id, a.filename]));
-  function createHistory(deps) {
-    var _a;
-    let records = /* @__PURE__ */ new Map(), costs = /* @__PURE__ */ new Map(), characters = 0, now = (_a = deps.now) != null ? _a : Date.now, options = () => ({ ...defaults, ...deps.options() }), changed = () => {
-      var _a2;
-      return (_a2 = deps.changed) == null ? void 0 : _a2.call(deps);
-    };
-    function metadata(message) {
-      var _a2, _b;
-      let channel;
+  var MessageLoggerPort = (() => {
+    var __create = Object.create;
+    var __defProp = Object.defineProperty;
+    var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+    var __getOwnPropNames = Object.getOwnPropertyNames;
+    var __getProtoOf = Object.getPrototypeOf,
+      __hasOwnProp = Object.prototype.hasOwnProperty;
+    var __commonJS = (cb, mod) => function () {
       try {
-        channel = (_a2 = deps.channel) == null ? void 0 : _a2.call(deps, message.channel_id);
+        return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = {
+          exports: {}
+        }).exports, mod), mod.exports;
       } catch (e) {
+        throw mod = 0, e;
       }
-      return {
-        guildId: text((_b = message.guild_id) != null ? _b : channel == null ? void 0 : channel.guild_id),
-        channelName: text(channel == null ? void 0 : channel.name) || "DM / channel " + text(message.channel_id),
-        parentId: text(channel == null ? void 0 : channel.parent_id)
-      };
-    }
-    function ignoreReason(message, edit = !1) {
-      var _a2, _b, _c, _d, _e;
-      let o = options();
-      if (!message || typeof message.id != "string" || typeof message.channel_id != "string") return "Unsupported message data";
-      if (((_a2 = message.author) == null ? void 0 : _a2.id) === "1" || message.state === "SEND_FAILED" || Number(message.flags) & 64) return "System, failed or ephemeral message";
-      if (message.content != null && typeof message.content != "string") return "Unsupported message content";
-      if (edit ? !o.logEdits : !o.logDeletes) return "Logging is disabled";
-      if (o.ignoreBots && ((_b = message.author) != null && _b.bot)) return "Bot ignored \u2014 switch off Ignore bots to include it";
-      let self;
-      try {
-        self = (_c = deps.selfId) == null ? void 0 : _c.call(deps);
-      } catch (e) {
-      }
-      if (o.ignoreSelf && self && ((_d = message.author) == null ? void 0 : _d.id) === self) return "Your own message is ignored";
-      let channel = metadata(message);
-      return ids(o.ignoreUsers).has((_e = message.author) == null ? void 0 : _e.id) ? "User is in the ignore list" : ids(o.ignoreChannels).has(message.channel_id) || ids(o.ignoreChannels).has(channel.parentId) ? "Channel or category is in the ignore list" : ids(o.ignoreGuilds).has(channel.guildId) ? "Server is in the ignore list" : null;
-    }
-    let ignore = (message, edit = !1) => ignoreReason(message, edit) !== null;
-    function snapshot(message) {
-      var _a2, _b;
-      return {
-        content: text(message.content, limits.content),
-        attachments: options().logDeletedAttachments ? attachments(message.attachments) : [],
-        time: date((_b = (_a2 = message.edited_timestamp) != null ? _a2 : message.editedTimestamp) != null ? _b : message.timestamp)
-      };
-    }
-    function make(message) {
-      var _a2, _b, _c, _d, _e, _f, _g, _h;
-      return {
-        id: message.id,
-        channelId: message.channel_id,
-        ...metadata(message),
-        authorId: text((_a2 = message.author) == null ? void 0 : _a2.id),
-        authorName: text((_f = (_d = (_b = message.author) == null ? void 0 : _b.globalName) != null ? _d : (_c = message.author) == null ? void 0 : _c.global_name) != null ? _f : (_e = message.author) == null ? void 0 : _e.username) || "Unknown user",
-        bot: !!((_g = message.author) != null && _g.bot),
-        current: snapshot(message),
-        edits: [],
-        deletedAt: null,
-        changedAt: now(),
-        earlierEditsMissing: !!((_h = message.edited_timestamp) != null ? _h : message.editedTimestamp),
-        droppedEdits: 0
-      };
-    }
-    function removeKey(k) {
-      var _a2;
-      characters -= (_a2 = costs.get(k)) != null ? _a2 : 0, costs.delete(k), records.delete(k);
-    }
-    function save(log) {
-      let k = key(log.channelId, log.id);
-      removeKey(k), records.set(k, log);
-      let size = JSON.stringify(log).length;
-      characters += size, costs.set(k, size);
-      let channel = [...records].filter(([, r]) => r.channelId === log.channelId);
-      for (; channel.length > limits.perChannel; ) removeKey(channel.shift()[0]);
-      for (; records.size > limits.messages || characters > limits.characters; ) removeKey(records.keys().next().value);
-      return changed(), log;
-    }
-    function recordEdit(old, patch) {
-      var _a2, _b;
-      if (ignore(old, !0) || !patch || old.id !== patch.id || old.channel_id !== patch.channel_id || Number(patch.flags) & 64) return;
-      let k = key(old.channel_id, old.id), existing = records.get(k), before3 = snapshot(old);
-      existing != null && existing.deletedAt && before3.content === "[deleted] " + existing.current.content && (before3.content = existing.current.content);
-      let after = {
-        content: typeof patch.content == "string" ? text(patch.content, limits.content) : before3.content,
-        attachments: Array.isArray(patch.attachments) && options().logDeletedAttachments ? attachments(patch.attachments) : before3.attachments,
-        time: (_b = date((_a2 = patch.edited_timestamp) != null ? _a2 : patch.editedTimestamp)) != null ? _b : new Date(now()).toISOString()
-      };
-      if (before3.content === after.content && attachmentKey(before3.attachments) === attachmentKey(after.attachments)) return;
-      let log = existing != null ? existing : make(old);
-      return log.edits.push(before3), log.edits.length > limits.edits && (log.edits.shift(), log.droppedEdits++), log.current = after, log.changedAt = now(), save(log);
-    }
-    function recordDelete(message) {
-      var _a2;
-      if (ignore(message)) return;
-      let k = key(message.channel_id, message.id), log = (_a2 = records.get(k)) != null ? _a2 : make(message);
-      return log.deletedAt ? log : (log.current = snapshot(message), log.deletedAt = new Date(now()).toISOString(), log.changedAt = now(), save(log));
-    }
-    function clear(channelId, id) {
-      for (let [k, record] of records) (!channelId || record.channelId === channelId) && (!id || record.id === id) && removeKey(k);
-      changed();
-    }
-    return {
-      ignore,
-      ignoreReason,
-      recordEdit,
-      recordDelete,
-      clear,
-      get: (channelId, id) => records.get(key(channelId, id)),
-      list: () => [...records.values()].reverse(),
-      size: () => records.size
     };
-  }
+    var __export = (target, all) => {
+        for (var name in all) __defProp(target, name, {
+          get: all[name],
+          enumerable: !0
+        });
+      },
+      __copyProps = (to, from, except, desc) => {
+        if (from && typeof from == "object" || typeof from == "function") {
+          var _loop = function (key3) {
+            !__hasOwnProp.call(to, key3) && key3 !== except && __defProp(to, key3, {
+              get: () => from[key3],
+              enumerable: !(desc = __getOwnPropDesc(from, key3)) || desc.enumerable
+            });
+          };
+          for (var key3 of __getOwnPropNames(from)) {
+            _loop(key3);
+          }
+        }
+        return to;
+      };
+    var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__getProtoOf(mod)) : {}, __copyProps(
+      // If the importer is in node compatibility mode or this is not an ESM
+      // file that has been converted to a CommonJS file using a Babel-
+      // compatible transform (i.e. "__esModule" has not been set), then set
+      // "default" to the CommonJS "module.exports" for node compatibility.
+      isNodeMode || !mod || !mod.__esModule ? __defProp(target, "default", {
+        value: mod,
+        enumerable: !0
+      }) : target, mod)),
+      __toCommonJS = mod => __copyProps(__defProp({}, "__esModule", {
+        value: !0
+      }), mod);
 
-  // vendetta-plugins/plugins/message-logger/src/state.ts
-  var listeners = /* @__PURE__ */ new Set(), timer, channelStore, userStore, clearRetained, retentionStatus = { seen: 0, kept: 0, labelFailures: 0, last: "Waiting for a deletion", hooks: "" };
-  function reportRetention(update) {
-    Object.assign(retentionStatus, update), notify();
-  }
-  function resetRetentionStatus() {
-    reportRetention({ seen: 0, kept: 0, labelFailures: 0, last: "Waiting for a deletion", hooks: "" });
-  }
-  function notify() {
-    !listeners.size || timer !== void 0 || (timer = setTimeout(() => {
-      timer = void 0;
-      for (let listener of listeners) try {
-        listener();
-      } catch (e) {
+    // adapter:@vendetta/metro
+    var require_metro = __commonJS({
+      "adapter:@vendetta/metro"(exports, module) {
+        module.exports = vendetta.metro;
       }
-    }, 32));
-  }
-  var history = createHistory({
-    options: () => import_plugin.storage,
-    channel: (id) => {
+    });
+
+    // adapter:@vendetta/metro/common
+    var require_common = __commonJS({
+      "adapter:@vendetta/metro/common"(exports, module) {
+        module.exports = vendetta.metro.common;
+      }
+    });
+
+    // adapter:@vendetta/plugin
+    var require_plugin = __commonJS({
+      "adapter:@vendetta/plugin"(exports, module) {
+        module.exports = vendetta.plugin;
+      }
+    });
+
+    // adapter:@vendetta/patcher
+    var require_patcher = __commonJS({
+      "adapter:@vendetta/patcher"(exports, module) {
+        module.exports = vendetta.patcher;
+      }
+    });
+
+    // adapter:@vendetta/ui/assets
+    var require_assets = __commonJS({
+      "adapter:@vendetta/ui/assets"(exports, module) {
+        module.exports = vendetta.ui.assets;
+      }
+    });
+
+    // adapter:@vendetta/commands
+    var require_commands = __commonJS({
+      "adapter:@vendetta/commands"(exports, module) {
+        module.exports = vendetta.commands;
+      }
+    });
+
+    // adapter:@vendetta/storage
+    var require_storage = __commonJS({
+      "adapter:@vendetta/storage"(exports, module) {
+        module.exports = vendetta.storage;
+      }
+    });
+
+    // valenced/plugins/message-logger/mobile.ts
+    var mobile_exports = {};
+    __export(mobile_exports, {
+      onLoad: () => onLoad2,
+      onUnload: () => onUnload2,
+      settings: () => settings
+    });
+    var import_metro3 = __toESM(require_metro()),
+      import_common3 = __toESM(require_common()),
+      import_plugin4 = __toESM(require_plugin()),
+      import_patcher2 = __toESM(require_patcher()),
+      import_assets2 = __toESM(require_assets());
+
+    // vendetta-plugins/plugins/message-logger/src/index.ts
+    var import_metro2 = __toESM(require_metro()),
+      import_common2 = __toESM(require_common()),
+      import_patcher = __toESM(require_patcher()),
+      import_assets = __toESM(require_assets()),
+      import_plugin3 = __toESM(require_plugin()),
+      commands = __toESM(require_commands());
+
+    // vendetta-plugins/plugins/message-logger/src/state.ts
+    var import_plugin = __toESM(require_plugin());
+
+    // vendetta-plugins/plugins/message-logger/src/history.ts
+    var defaults = {
+        logDeletes: !0,
+        logEdits: !0,
+        logDeletedAttachments: !0,
+        keepDeletedInChat: !0,
+        ignoreBots: !0,
+        ignoreSelf: !1,
+        ignoreUsers: "",
+        ignoreChannels: "",
+        ignoreGuilds: "",
+        nopk: !1
+      },
+      limits = {
+        messages: 200,
+        perChannel: 50,
+        edits: 10,
+        content: 4e3,
+        attachments: 10,
+        characters: 2e6
+      },
+      text = (v, max = 200) => typeof v == "string" ? v.slice(0, max) : "",
+      date = v => {
+        var _a, _b;
+        try {
+          var d = new Date((_b = (_a = v == null ? void 0 : v.toDate) == null ? void 0 : _a.call(v)) != null ? _b : v);
+          return v != null && Number.isFinite(d.getTime()) ? d.toISOString() : null;
+        } catch (e) {
+          return null;
+        }
+      },
+      ids = v => new Set(text(v, 1e4).split(/[\s,;]+/).filter(Boolean)),
+      key = (channelId, id) => channelId + ":" + id;
+    function attachments(value) {
+      return Array.isArray(value) ? value.slice(0, limits.attachments).filter(a => a && typeof a == "object").map(a => {
+        var _a, _b, _c;
+        return {
+          id: text(a.id),
+          filename: text((_a = a.filename) != null ? _a : a.name, 512) || "Attachment",
+          url: text((_c = (_b = a.url) != null ? _b : a.proxy_url) != null ? _c : a.proxyURL, 2048)
+        };
+      }) : [];
+    }
+    var attachmentKey = items => JSON.stringify(items.map(a => [a.id, a.filename]));
+    function createHistory(deps) {
       var _a;
-      return (_a = channelStore == null ? void 0 : channelStore.getChannel) == null ? void 0 : _a.call(channelStore, id);
-    },
-    selfId: () => {
-      var _a, _b;
-      return (_b = (_a = userStore == null ? void 0 : userStore.getCurrentUser) == null ? void 0 : _a.call(userStore)) == null ? void 0 : _b.id;
-    },
-    changed: notify
-  });
-  function configureHistory(channels, users, clear) {
-    channelStore = channels, userStore = users, clearRetained = clear;
-  }
-  function initOptions() {
-    for (let [k, v] of Object.entries(defaults)) import_plugin.storage[k] == null && (import_plugin.storage[k] = v);
-  }
-  function subscribeLogs(listener) {
-    return listeners.add(listener), () => {
-      listeners.delete(listener), !listeners.size && timer !== void 0 && (clearTimeout(timer), timer = void 0);
-    };
-  }
-  function clearHistory(channelId, id) {
-    clearRetained == null || clearRetained(channelId, id), history.clear(channelId, id);
-  }
-  function resetHistory() {
-    history.clear(), timer !== void 0 && clearTimeout(timer), timer = void 0, notify();
-  }
+      var records = /* @__PURE__ */new Map(),
+        costs = /* @__PURE__ */new Map(),
+        characters = 0,
+        now = (_a = deps.now) != null ? _a : Date.now,
+        options = () => ({
+          ...defaults,
+          ...deps.options()
+        }),
+        changed = () => {
+          var _a2;
+          return (_a2 = deps.changed) == null ? void 0 : _a2.call(deps);
+        };
+      function metadata(message) {
+        var _a2, _b;
+        var channel;
+        try {
+          channel = (_a2 = deps.channel) == null ? void 0 : _a2.call(deps, message.channel_id);
+        } catch (e) {}
+        return {
+          guildId: text((_b = message.guild_id) != null ? _b : channel == null ? void 0 : channel.guild_id),
+          channelName: text(channel == null ? void 0 : channel.name) || "DM / channel " + text(message.channel_id),
+          parentId: text(channel == null ? void 0 : channel.parent_id)
+        };
+      }
+      function ignoreReason(message, edit = !1) {
+        var _a2, _b, _c, _d, _e;
+        var o = options();
+        if (!message || typeof message.id != "string" || typeof message.channel_id != "string") return "Unsupported message data";
+        if (((_a2 = message.author) == null ? void 0 : _a2.id) === "1" || message.state === "SEND_FAILED" || Number(message.flags) & 64) return "System, failed or ephemeral message";
+        if (message.content != null && typeof message.content != "string") return "Unsupported message content";
+        if (edit ? !o.logEdits : !o.logDeletes) return "Logging is disabled";
+        if (o.ignoreBots && (_b = message.author) != null && _b.bot) return "Bot ignored \u2014 switch off Ignore bots to include it";
+        var self;
+        try {
+          self = (_c = deps.selfId) == null ? void 0 : _c.call(deps);
+        } catch (e) {}
+        if (o.ignoreSelf && self && ((_d = message.author) == null ? void 0 : _d.id) === self) return "Your own message is ignored";
+        var channel = metadata(message);
+        return ids(o.ignoreUsers).has((_e = message.author) == null ? void 0 : _e.id) ? "User is in the ignore list" : ids(o.ignoreChannels).has(message.channel_id) || ids(o.ignoreChannels).has(channel.parentId) ? "Channel or category is in the ignore list" : ids(o.ignoreGuilds).has(channel.guildId) ? "Server is in the ignore list" : null;
+      }
+      var ignore = (message, edit = !1) => ignoreReason(message, edit) !== null;
+      function snapshot(message) {
+        var _a2, _b;
+        return {
+          content: text(message.content, limits.content),
+          attachments: options().logDeletedAttachments ? attachments(message.attachments) : [],
+          time: date((_b = (_a2 = message.edited_timestamp) != null ? _a2 : message.editedTimestamp) != null ? _b : message.timestamp)
+        };
+      }
+      function make(message) {
+        var _a2, _b, _c, _d, _e, _f, _g, _h;
+        return {
+          id: message.id,
+          channelId: message.channel_id,
+          ...metadata(message),
+          authorId: text((_a2 = message.author) == null ? void 0 : _a2.id),
+          authorName: text((_f = (_d = (_b = message.author) == null ? void 0 : _b.globalName) != null ? _d : (_c = message.author) == null ? void 0 : _c.global_name) != null ? _f : (_e = message.author) == null ? void 0 : _e.username) || "Unknown user",
+          bot: !!((_g = message.author) != null && _g.bot),
+          current: snapshot(message),
+          edits: [],
+          deletedAt: null,
+          changedAt: now(),
+          earlierEditsMissing: !!((_h = message.edited_timestamp) != null ? _h : message.editedTimestamp),
+          droppedEdits: 0
+        };
+      }
+      function removeKey(k) {
+        var _a2;
+        characters -= (_a2 = costs.get(k)) != null ? _a2 : 0, costs.delete(k), records.delete(k);
+      }
+      function save(log) {
+        var k = key(log.channelId, log.id);
+        removeKey(k), records.set(k, log);
+        var size = JSON.stringify(log).length;
+        characters += size, costs.set(k, size);
+        var channel = [...records].filter(([, r]) => r.channelId === log.channelId);
+        for (; channel.length > limits.perChannel;) removeKey(channel.shift()[0]);
+        for (; records.size > limits.messages || characters > limits.characters;) removeKey(records.keys().next().value);
+        return changed(), log;
+      }
+      function recordEdit(old, patch) {
+        var _a2, _b;
+        if (ignore(old, !0) || !patch || old.id !== patch.id || old.channel_id !== patch.channel_id || Number(patch.flags) & 64) return;
+        var k = key(old.channel_id, old.id),
+          existing = records.get(k),
+          before3 = snapshot(old);
+        existing != null && existing.deletedAt && before3.content === "[deleted] " + existing.current.content && (before3.content = existing.current.content);
+        var after = {
+          content: typeof patch.content == "string" ? text(patch.content, limits.content) : before3.content,
+          attachments: Array.isArray(patch.attachments) && options().logDeletedAttachments ? attachments(patch.attachments) : before3.attachments,
+          time: (_b = date((_a2 = patch.edited_timestamp) != null ? _a2 : patch.editedTimestamp)) != null ? _b : new Date(now()).toISOString()
+        };
+        if (before3.content === after.content && attachmentKey(before3.attachments) === attachmentKey(after.attachments)) return;
+        var log = existing != null ? existing : make(old);
+        return log.edits.push(before3), log.edits.length > limits.edits && (log.edits.shift(), log.droppedEdits++), log.current = after, log.changedAt = now(), save(log);
+      }
+      function recordDelete(message) {
+        var _a2;
+        if (ignore(message)) return;
+        var k = key(message.channel_id, message.id),
+          log = (_a2 = records.get(k)) != null ? _a2 : make(message);
+        return log.deletedAt ? log : (log.current = snapshot(message), log.deletedAt = new Date(now()).toISOString(), log.changedAt = now(), save(log));
+      }
+      function clear(channelId, id) {
+        for (var [k, record] of records) (!channelId || record.channelId === channelId) && (!id || record.id === id) && removeKey(k);
+        changed();
+      }
+      return {
+        ignore,
+        ignoreReason,
+        recordEdit,
+        recordDelete,
+        clear,
+        get: (channelId, id) => records.get(key(channelId, id)),
+        list: () => [...records.values()].reverse(),
+        size: () => records.size
+      };
+    }
 
-  // vendetta-plugins/plugins/message-logger/src/settings.tsx
-  var import_common = __toESM(require_common()), import_metro = __toESM(require_metro()), import_plugin2 = __toESM(require_plugin()), import_storage = __toESM(require_storage());
-  function usePalette() {
-    var _a, _b;
-    let dark = ((_b = (_a = import_common.ReactNative).useColorScheme) == null ? void 0 : _b.call(_a)) !== "light";
-    return { bg: dark ? "#17191c" : "#ffffff", card: dark ? "#272a30" : "#f0f1f5", fg: dark ? "#f2f3f5" : "#202225", muted: dark ? "#b5bac1" : "#535865", red: dark ? "#ffa0a0" : "#a3162c", accent: dark ? "#c5c9ff" : "#343cab" };
-  }
-  var time = (value) => value ? new Date(value).toLocaleString() : "Time unavailable";
-  function Button({ label: label2, onPress, color, background }) {
-    return /* @__PURE__ */ import_common.React.createElement(
-      import_common.ReactNative.Pressable,
-      {
+    // vendetta-plugins/plugins/message-logger/src/state.ts
+    var listeners = /* @__PURE__ */new Set(),
+      timer,
+      channelStore,
+      userStore,
+      clearRetained,
+      retentionStatus = {
+        seen: 0,
+        kept: 0,
+        labelFailures: 0,
+        last: "Waiting for a deletion",
+        hooks: ""
+      };
+    function reportRetention(update) {
+      Object.assign(retentionStatus, update), notify();
+    }
+    function resetRetentionStatus() {
+      reportRetention({
+        seen: 0,
+        kept: 0,
+        labelFailures: 0,
+        last: "Waiting for a deletion",
+        hooks: ""
+      });
+    }
+    function notify() {
+      !listeners.size || timer !== void 0 || (timer = setTimeout(() => {
+        timer = void 0;
+        for (var listener of listeners) try {
+          listener();
+        } catch (e) {}
+      }, 32));
+    }
+    var history = createHistory({
+      options: () => import_plugin.storage,
+      channel: id => {
+        var _a;
+        return (_a = channelStore == null ? void 0 : channelStore.getChannel) == null ? void 0 : _a.call(channelStore, id);
+      },
+      selfId: () => {
+        var _a, _b;
+        return (_b = (_a = userStore == null ? void 0 : userStore.getCurrentUser) == null ? void 0 : _a.call(userStore)) == null ? void 0 : _b.id;
+      },
+      changed: notify
+    });
+    function configureHistory(channels, users, clear) {
+      channelStore = channels, userStore = users, clearRetained = clear;
+    }
+    function initOptions() {
+      for (var [k, v] of Object.entries(defaults)) import_plugin.storage[k] == null && (import_plugin.storage[k] = v);
+    }
+    function subscribeLogs(listener) {
+      return listeners.add(listener), () => {
+        listeners.delete(listener), !listeners.size && timer !== void 0 && (clearTimeout(timer), timer = void 0);
+      };
+    }
+    function clearHistory(channelId, id) {
+      clearRetained == null || clearRetained(channelId, id), history.clear(channelId, id);
+    }
+    function resetHistory() {
+      history.clear(), timer !== void 0 && clearTimeout(timer), timer = void 0, notify();
+    }
+
+    // vendetta-plugins/plugins/message-logger/src/settings.tsx
+    var import_common = __toESM(require_common()),
+      import_metro = __toESM(require_metro()),
+      import_plugin2 = __toESM(require_plugin()),
+      import_storage = __toESM(require_storage());
+    function usePalette() {
+      var _a, _b;
+      var dark = ((_b = (_a = import_common.ReactNative).useColorScheme) == null ? void 0 : _b.call(_a)) !== "light";
+      return {
+        bg: dark ? "#17191c" : "#ffffff",
+        card: dark ? "#272a30" : "#f0f1f5",
+        fg: dark ? "#f2f3f5" : "#202225",
+        muted: dark ? "#b5bac1" : "#535865",
+        red: dark ? "#ffa0a0" : "#a3162c",
+        accent: dark ? "#c5c9ff" : "#343cab"
+      };
+    }
+    var time = value => value ? new Date(value).toLocaleString() : "Time unavailable";
+    function Button({
+      label: label2,
+      onPress,
+      color,
+      background
+    }) {
+      return /* @__PURE__ */import_common.React.createElement(import_common.ReactNative.Pressable, {
         accessibilityRole: "button",
         accessibilityLabel: label2,
         onPress,
-        style: { padding: 12, borderRadius: 8, marginVertical: 4, backgroundColor: background }
-      },
-      /* @__PURE__ */ import_common.React.createElement(import_common.ReactNative.Text, { style: { color, fontSize: 15, fontWeight: "600" } }, label2)
-    );
-  }
-  function confirmClear(label2, action) {
-    import_common.ReactNative.Alert.alert("Clear message history?", label2, [
-      { text: "Cancel", style: "cancel" },
-      { text: "Clear", style: "destructive", onPress: action }
-    ]);
-  }
-  function openAttachment(url) {
-    if (/^https?:\/\//i.test(url))
-      try {
+        style: {
+          padding: 12,
+          borderRadius: 8,
+          marginVertical: 4,
+          backgroundColor: background
+        }
+      }, /* @__PURE__ */import_common.React.createElement(import_common.ReactNative.Text, {
+        style: {
+          color,
+          fontSize: 15,
+          fontWeight: "600"
+        }
+      }, label2));
+    }
+    function confirmClear(label2, action) {
+      import_common.ReactNative.Alert.alert("Clear message history?", label2, [{
+        text: "Cancel",
+        style: "cancel"
+      }, {
+        text: "Clear",
+        style: "destructive",
+        onPress: action
+      }]);
+    }
+    function openAttachment(url) {
+      if (/^https?:\/\//i.test(url)) try {
         Promise.resolve(import_common.ReactNative.Linking.openURL(url)).catch(() => import_common.ReactNative.Alert.alert("Message Logger", "This attachment link could not be opened. It may have expired."));
       } catch (e) {
         import_common.ReactNative.Alert.alert("Message Logger", "This attachment link could not be opened.");
       }
-  }
-  function VersionCard({ version: version2, next, title, palette }) {
-    return /* @__PURE__ */ import_common.React.createElement(import_common.ReactNative.View, { style: { padding: 14, marginBottom: 12, borderRadius: 10, backgroundColor: palette.card } }, /* @__PURE__ */ import_common.React.createElement(import_common.ReactNative.Text, { style: { color: palette.accent, fontWeight: "700", marginBottom: 5 } }, title), /* @__PURE__ */ import_common.React.createElement(import_common.ReactNative.Text, { style: { color: palette.muted, fontSize: 12, marginBottom: 10 } }, time(version2.time)), /* @__PURE__ */ import_common.React.createElement(import_common.ReactNative.Text, { selectable: !0, style: { color: palette.fg, fontSize: 16 } }, version2.content || "[No text]"), version2.attachments.map((attachment, index) => {
-      let removed = next && !next.attachments.some((candidate) => attachment.id ? candidate.id === attachment.id : candidate.filename === attachment.filename && candidate.url === attachment.url);
-      return /* @__PURE__ */ import_common.React.createElement(import_common.ReactNative.View, { key: attachment.id + ":" + index, style: { marginTop: 8 } }, /* @__PURE__ */ import_common.React.createElement(import_common.ReactNative.Text, { selectable: !0, style: { color: removed ? palette.red : palette.muted } }, removed ? "Removed attachment: " : "Attachment: ", attachment.filename), /^https?:\/\//i.test(attachment.url) && /* @__PURE__ */ import_common.React.createElement(Button, { label: "Open " + attachment.filename, color: palette.accent, onPress: () => openAttachment(attachment.url) }));
-    }));
-  }
-  function HistoryView({ initialChannel, initialMessage, onBack }) {
-    let palette = usePalette(), [query, setQuery] = import_common.React.useState(""), [channelOnly, setChannelOnly] = import_common.React.useState(!!initialChannel), [filter, setFilter] = import_common.React.useState("all"), [selected, setSelected] = import_common.React.useState(
-      initialChannel && initialMessage ? { id: initialMessage, channelId: initialChannel } : null
-    ), [, refresh] = import_common.React.useState(0);
-    import_common.React.useEffect(() => subscribeLogs(() => refresh((n) => n + 1)), []);
-    let detail = selected && history.get(selected.channelId, selected.id), needle = query.trim().toLowerCase(), logs = history.list().filter((log) => channelOnly && initialChannel && log.channelId !== initialChannel || filter === "deleted" && !log.deletedAt || filter === "edited" && !log.edits.length ? !1 : needle ? [
-      log.authorName,
-      log.authorId,
-      log.channelName,
-      log.channelId,
-      log.id,
-      ...[...log.edits, log.current].map((v) => v.content + " " + v.attachments.map((a) => a.filename).join(" "))
-    ].join(" ").toLowerCase().includes(needle) : !0), label2 = (log) => (log.deletedAt ? "DELETED" : "EDITED") + (log.edits.length ? " \xB7 " + log.edits.length + " saved edits" : ""), heading = (value) => /* @__PURE__ */ import_common.React.createElement(import_common.ReactNative.Text, { style: { color: palette.fg, fontSize: 21, fontWeight: "700", marginVertical: 12 } }, value);
-    return detail ? /* @__PURE__ */ import_common.React.createElement(import_common.ReactNative.ScrollView, { style: { flex: 1, backgroundColor: palette.bg }, contentContainerStyle: { padding: 18 } }, /* @__PURE__ */ import_common.React.createElement(Button, { label: "Back to history", color: palette.accent, onPress: () => setSelected(null) }), heading(detail.authorName), /* @__PURE__ */ import_common.React.createElement(import_common.ReactNative.Text, { selectable: !0, style: { color: palette.muted, marginBottom: 8 } }, detail.channelName + `
+    }
+    function VersionCard({
+      version: version2,
+      next,
+      title,
+      palette
+    }) {
+      return /* @__PURE__ */import_common.React.createElement(import_common.ReactNative.View, {
+        style: {
+          padding: 14,
+          marginBottom: 12,
+          borderRadius: 10,
+          backgroundColor: palette.card
+        }
+      }, /* @__PURE__ */import_common.React.createElement(import_common.ReactNative.Text, {
+        style: {
+          color: palette.accent,
+          fontWeight: "700",
+          marginBottom: 5
+        }
+      }, title), /* @__PURE__ */import_common.React.createElement(import_common.ReactNative.Text, {
+        style: {
+          color: palette.muted,
+          fontSize: 12,
+          marginBottom: 10
+        }
+      }, time(version2.time)), /* @__PURE__ */import_common.React.createElement(import_common.ReactNative.Text, {
+        selectable: !0,
+        style: {
+          color: palette.fg,
+          fontSize: 16
+        }
+      }, version2.content || "[No text]"), version2.attachments.map((attachment, index) => {
+        var removed = next && !next.attachments.some(candidate => attachment.id ? candidate.id === attachment.id : candidate.filename === attachment.filename && candidate.url === attachment.url);
+        return /* @__PURE__ */import_common.React.createElement(import_common.ReactNative.View, {
+          key: attachment.id + ":" + index,
+          style: {
+            marginTop: 8
+          }
+        }, /* @__PURE__ */import_common.React.createElement(import_common.ReactNative.Text, {
+          selectable: !0,
+          style: {
+            color: removed ? palette.red : palette.muted
+          }
+        }, removed ? "Removed attachment: " : "Attachment: ", attachment.filename), /^https?:\/\//i.test(attachment.url) && /* @__PURE__ */import_common.React.createElement(Button, {
+          label: "Open " + attachment.filename,
+          color: palette.accent,
+          onPress: () => openAttachment(attachment.url)
+        }));
+      }));
+    }
+    function HistoryView({
+      initialChannel,
+      initialMessage,
+      onBack
+    }) {
+      var palette = usePalette(),
+        [query, setQuery] = import_common.React.useState(""),
+        [channelOnly, setChannelOnly] = import_common.React.useState(!!initialChannel),
+        [filter, setFilter] = import_common.React.useState("all"),
+        [selected, setSelected] = import_common.React.useState(initialChannel && initialMessage ? {
+          id: initialMessage,
+          channelId: initialChannel
+        } : null),
+        [, refresh] = import_common.React.useState(0);
+      import_common.React.useEffect(() => subscribeLogs(() => refresh(n => n + 1)), []);
+      var detail = selected && history.get(selected.channelId, selected.id),
+        needle = query.trim().toLowerCase(),
+        logs = history.list().filter(log => channelOnly && initialChannel && log.channelId !== initialChannel || filter === "deleted" && !log.deletedAt || filter === "edited" && !log.edits.length ? !1 : needle ? [log.authorName, log.authorId, log.channelName, log.channelId, log.id, ...[...log.edits, log.current].map(v => v.content + " " + v.attachments.map(a => a.filename).join(" "))].join(" ").toLowerCase().includes(needle) : !0),
+        label2 = log => (log.deletedAt ? "DELETED" : "EDITED") + (log.edits.length ? " \xB7 " + log.edits.length + " saved edits" : ""),
+        heading = value => /* @__PURE__ */import_common.React.createElement(import_common.ReactNative.Text, {
+          style: {
+            color: palette.fg,
+            fontSize: 21,
+            fontWeight: "700",
+            marginVertical: 12
+          }
+        }, value);
+      return detail ? /* @__PURE__ */import_common.React.createElement(import_common.ReactNative.ScrollView, {
+        style: {
+          flex: 1,
+          backgroundColor: palette.bg
+        },
+        contentContainerStyle: {
+          padding: 18
+        }
+      }, /* @__PURE__ */import_common.React.createElement(Button, {
+        label: "Back to history",
+        color: palette.accent,
+        onPress: () => setSelected(null)
+      }), heading(detail.authorName), /* @__PURE__ */import_common.React.createElement(import_common.ReactNative.Text, {
+        selectable: !0,
+        style: {
+          color: palette.muted,
+          marginBottom: 8
+        }
+      }, detail.channelName + `
 User: ` + detail.authorId + `
-Message: ` + detail.id), detail.deletedAt && /* @__PURE__ */ import_common.React.createElement(import_common.ReactNative.Text, { style: { color: palette.red, marginBottom: 12 } }, "Deleted ", time(detail.deletedAt)), (detail.earlierEditsMissing || detail.droppedEdits > 0) && /* @__PURE__ */ import_common.React.createElement(import_common.ReactNative.Text, { style: { color: palette.muted, marginBottom: 12 } }, "Earlier versions are unavailable or exceeded the history limit."), detail.edits.map((version2, i) => {
-      var _a;
-      return /* @__PURE__ */ import_common.React.createElement(
-        VersionCard,
-        {
+Message: ` + detail.id), detail.deletedAt && /* @__PURE__ */import_common.React.createElement(import_common.ReactNative.Text, {
+        style: {
+          color: palette.red,
+          marginBottom: 12
+        }
+      }, "Deleted ", time(detail.deletedAt)), (detail.earlierEditsMissing || detail.droppedEdits > 0) && /* @__PURE__ */import_common.React.createElement(import_common.ReactNative.Text, {
+        style: {
+          color: palette.muted,
+          marginBottom: 12
+        }
+      }, "Earlier versions are unavailable or exceeded the history limit."), detail.edits.map((version2, i) => {
+        var _a;
+        return /* @__PURE__ */import_common.React.createElement(VersionCard, {
           key: i,
           version: version2,
           next: (_a = detail.edits[i + 1]) != null ? _a : detail.current,
           title: i === 0 ? "Earlier version" : "Edit " + i,
           palette
+        });
+      }), /* @__PURE__ */import_common.React.createElement(VersionCard, {
+        version: detail.current,
+        title: detail.deletedAt ? "Last version before deletion" : "Latest recorded version",
+        palette
+      }), /* @__PURE__ */import_common.React.createElement(Button, {
+        label: "Clear this message",
+        color: palette.red,
+        background: palette.card,
+        onPress: () => confirmClear("Remove this message's saved history from this device.", () => {
+          clearHistory(detail.channelId, detail.id), setSelected(null);
+        })
+      }), /* @__PURE__ */import_common.React.createElement(Button, {
+        label: "Clear this channel",
+        color: palette.red,
+        onPress: () => confirmClear("Remove all saved history for this channel.", () => {
+          clearHistory(detail.channelId), setSelected(null);
+        })
+      })) : /* @__PURE__ */import_common.React.createElement(import_common.ReactNative.View, {
+        style: {
+          flex: 1,
+          backgroundColor: palette.bg,
+          padding: 16
         }
-      );
-    }), /* @__PURE__ */ import_common.React.createElement(VersionCard, { version: detail.current, title: detail.deletedAt ? "Last version before deletion" : "Latest recorded version", palette }), /* @__PURE__ */ import_common.React.createElement(Button, { label: "Clear this message", color: palette.red, background: palette.card, onPress: () => confirmClear("Remove this message's saved history from this device.", () => {
-      clearHistory(detail.channelId, detail.id), setSelected(null);
-    }) }), /* @__PURE__ */ import_common.React.createElement(Button, { label: "Clear this channel", color: palette.red, onPress: () => confirmClear("Remove all saved history for this channel.", () => {
-      clearHistory(detail.channelId), setSelected(null);
-    }) })) : /* @__PURE__ */ import_common.React.createElement(import_common.ReactNative.View, { style: { flex: 1, backgroundColor: palette.bg, padding: 16 } }, onBack && /* @__PURE__ */ import_common.React.createElement(Button, { label: "Back to settings", color: palette.accent, onPress: onBack }), heading("Message history \xB7 " + logs.length), /* @__PURE__ */ import_common.React.createElement(import_common.ReactNative.Text, { style: { color: palette.muted, marginBottom: 12 } }, "Local, temporary history. Tap a message to see its versions. Attachment links may expire."), /* @__PURE__ */ import_common.React.createElement(
-      import_common.ReactNative.TextInput,
-      {
+      }, onBack && /* @__PURE__ */import_common.React.createElement(Button, {
+        label: "Back to settings",
+        color: palette.accent,
+        onPress: onBack
+      }), heading("Message history \xB7 " + logs.length), /* @__PURE__ */import_common.React.createElement(import_common.ReactNative.Text, {
+        style: {
+          color: palette.muted,
+          marginBottom: 12
+        }
+      }, "Local, temporary history. Tap a message to see its versions. Attachment links may expire."), /* @__PURE__ */import_common.React.createElement(import_common.ReactNative.TextInput, {
         accessibilityLabel: "Search message history",
         value: query,
         onChangeText: setQuery,
         placeholder: "Search text, author, channel or ID",
         placeholderTextColor: palette.muted,
-        style: { color: palette.fg, backgroundColor: palette.card, borderRadius: 8, padding: 12, marginBottom: 8 }
-      }
-    ), /* @__PURE__ */ import_common.React.createElement(import_common.ReactNative.View, { style: { flexDirection: "row", flexWrap: "wrap" } }, [["all", "All"], ["deleted", "Deleted"], ["edited", "Edited"]].map(([id, name]) => /* @__PURE__ */ import_common.React.createElement(Button, { key: id, label: (filter === id ? "\u2713 " : "") + name, color: palette.accent, background: palette.card, onPress: () => setFilter(id) }))), initialChannel && /* @__PURE__ */ import_common.React.createElement(Button, { label: channelOnly ? "This channel \xB7 Show all channels" : "All channels \xB7 Show this channel", color: palette.accent, onPress: () => setChannelOnly(!channelOnly) }), /* @__PURE__ */ import_common.React.createElement(
-      import_common.ReactNative.FlatList,
-      {
+        style: {
+          color: palette.fg,
+          backgroundColor: palette.card,
+          borderRadius: 8,
+          padding: 12,
+          marginBottom: 8
+        }
+      }), /* @__PURE__ */import_common.React.createElement(import_common.ReactNative.View, {
+        style: {
+          flexDirection: "row",
+          flexWrap: "wrap"
+        }
+      }, [["all", "All"], ["deleted", "Deleted"], ["edited", "Edited"]].map(([id, name]) => /* @__PURE__ */import_common.React.createElement(Button, {
+        key: id,
+        label: (filter === id ? "\u2713 " : "") + name,
+        color: palette.accent,
+        background: palette.card,
+        onPress: () => setFilter(id)
+      }))), initialChannel && /* @__PURE__ */import_common.React.createElement(Button, {
+        label: channelOnly ? "This channel \xB7 Show all channels" : "All channels \xB7 Show this channel",
+        color: palette.accent,
+        onPress: () => setChannelOnly(!channelOnly)
+      }), /* @__PURE__ */import_common.React.createElement(import_common.ReactNative.FlatList, {
         data: logs,
-        keyExtractor: (log) => log.channelId + ":" + log.id,
+        keyExtractor: log => log.channelId + ":" + log.id,
         initialNumToRender: 10,
         maxToRenderPerBatch: 10,
         windowSize: 5,
         keyboardShouldPersistTaps: "handled",
-        ListEmptyComponent: /* @__PURE__ */ import_common.React.createElement(import_common.ReactNative.Text, { style: { color: palette.muted, paddingVertical: 24 } }, "No matching history yet. Only messages cached while this plugin is running can be recorded."),
-        renderItem: ({ item }) => /* @__PURE__ */ import_common.React.createElement(
-          import_common.ReactNative.Pressable,
-          {
-            accessibilityRole: "button",
-            accessibilityLabel: item.authorName + ", " + label2(item),
-            onPress: () => setSelected({ id: item.id, channelId: item.channelId }),
-            style: { backgroundColor: palette.card, borderRadius: 10, padding: 14, marginVertical: 5 }
-          },
-          /* @__PURE__ */ import_common.React.createElement(import_common.ReactNative.Text, { style: { color: item.deletedAt ? palette.red : palette.accent, fontSize: 12, fontWeight: "700" } }, label2(item)),
-          /* @__PURE__ */ import_common.React.createElement(import_common.ReactNative.Text, { numberOfLines: 1, style: { color: palette.fg, fontWeight: "600", marginTop: 6 } }, item.authorName + " \xB7 " + item.channelName),
-          /* @__PURE__ */ import_common.React.createElement(import_common.ReactNative.Text, { numberOfLines: 3, style: { color: palette.fg, marginTop: 6 } }, item.current.content || "[Attachment / no text]"),
-          /* @__PURE__ */ import_common.React.createElement(import_common.ReactNative.Text, { style: { color: palette.muted, fontSize: 11, marginTop: 6 } }, time(new Date(item.changedAt).toISOString()))
-        )
-      }
-    ), /* @__PURE__ */ import_common.React.createElement(
-      Button,
-      {
+        ListEmptyComponent: /* @__PURE__ */import_common.React.createElement(import_common.ReactNative.Text, {
+          style: {
+            color: palette.muted,
+            paddingVertical: 24
+          }
+        }, "No matching history yet. Only messages cached while this plugin is running can be recorded."),
+        renderItem: ({
+          item
+        }) => /* @__PURE__ */import_common.React.createElement(import_common.ReactNative.Pressable, {
+          accessibilityRole: "button",
+          accessibilityLabel: item.authorName + ", " + label2(item),
+          onPress: () => setSelected({
+            id: item.id,
+            channelId: item.channelId
+          }),
+          style: {
+            backgroundColor: palette.card,
+            borderRadius: 10,
+            padding: 14,
+            marginVertical: 5
+          }
+        }, /* @__PURE__ */import_common.React.createElement(import_common.ReactNative.Text, {
+          style: {
+            color: item.deletedAt ? palette.red : palette.accent,
+            fontSize: 12,
+            fontWeight: "700"
+          }
+        }, label2(item)), /* @__PURE__ */import_common.React.createElement(import_common.ReactNative.Text, {
+          numberOfLines: 1,
+          style: {
+            color: palette.fg,
+            fontWeight: "600",
+            marginTop: 6
+          }
+        }, item.authorName + " \xB7 " + item.channelName), /* @__PURE__ */import_common.React.createElement(import_common.ReactNative.Text, {
+          numberOfLines: 3,
+          style: {
+            color: palette.fg,
+            marginTop: 6
+          }
+        }, item.current.content || "[Attachment / no text]"), /* @__PURE__ */import_common.React.createElement(import_common.ReactNative.Text, {
+          style: {
+            color: palette.muted,
+            fontSize: 11,
+            marginTop: 6
+          }
+        }, time(new Date(item.changedAt).toISOString())))
+      }), /* @__PURE__ */import_common.React.createElement(Button, {
         label: channelOnly && initialChannel ? "Clear this channel's history" : "Clear all history",
         color: palette.red,
         onPress: () => confirmClear("This also removes retained deleted messages from your chat view. It does not delete any messages on Discord.", () => clearHistory(channelOnly ? initialChannel : void 0))
+      }));
+    }
+    function openHistory(channelId, messageId) {
+      var _a, _b;
+      try {
+        var navigation = (_b = (_a = (0, import_metro.findByProps)("getRootNavigationRef")) == null ? void 0 : _a.getRootNavigationRef) == null ? void 0 : _b.call(_a);
+        if (typeof (navigation == null ? void 0 : navigation.navigate) != "function") throw new Error("Navigation unavailable");
+        navigation.navigate("BUNNY_CUSTOM_PAGE", {
+          title: "Message Logger",
+          render: () => /* @__PURE__ */import_common.React.createElement(HistoryView, {
+            initialChannel: channelId,
+            initialMessage: messageId
+          })
+        });
+      } catch (e) {
+        import_common.ReactNative.Alert.alert("Message Logger", "Open Message Logger\u2019s plugin settings and tap Open message history.");
       }
-    ));
-  }
-  function openHistory(channelId, messageId) {
-    var _a, _b;
-    try {
-      let navigation = (_b = (_a = (0, import_metro.findByProps)("getRootNavigationRef")) == null ? void 0 : _a.getRootNavigationRef) == null ? void 0 : _b.call(_a);
-      if (typeof (navigation == null ? void 0 : navigation.navigate) != "function") throw new Error("Navigation unavailable");
-      navigation.navigate("BUNNY_CUSTOM_PAGE", { title: "Message Logger", render: () => /* @__PURE__ */ import_common.React.createElement(HistoryView, { initialChannel: channelId, initialMessage: messageId }) });
-    } catch (e) {
-      import_common.ReactNative.Alert.alert("Message Logger", "Open Message Logger\u2019s plugin settings and tap Open message history.");
     }
-  }
-  function openSettings() {
-    var _a, _b;
-    try {
-      let navigation = (_b = (_a = (0, import_metro.findByProps)("getRootNavigationRef")) == null ? void 0 : _a.getRootNavigationRef) == null ? void 0 : _b.call(_a);
-      if (typeof (navigation == null ? void 0 : navigation.navigate) != "function") throw new Error("Navigation unavailable");
-      navigation.navigate("BUNNY_CUSTOM_PAGE", { title: "Message Logger", render: () => /* @__PURE__ */ import_common.React.createElement(Settings, null) });
-    } catch (e) {
-      import_common.ReactNative.Alert.alert("Message Logger", "Open Revenge Settings \u2192 Plugins \u2192 Message Logger \u2192 settings.");
+    function openSettings() {
+      var _a, _b;
+      try {
+        var navigation = (_b = (_a = (0, import_metro.findByProps)("getRootNavigationRef")) == null ? void 0 : _a.getRootNavigationRef) == null ? void 0 : _b.call(_a);
+        if (typeof (navigation == null ? void 0 : navigation.navigate) != "function") throw new Error("Navigation unavailable");
+        navigation.navigate("BUNNY_CUSTOM_PAGE", {
+          title: "Message Logger",
+          render: () => /* @__PURE__ */import_common.React.createElement(Settings, null)
+        });
+      } catch (e) {
+        import_common.ReactNative.Alert.alert("Message Logger", "Open Revenge Settings \u2192 Plugins \u2192 Message Logger \u2192 settings.");
+      }
     }
-  }
-  function Settings({ host = "Revenge", version: version2 = "2.0.3" } = {}) {
-    (0, import_storage.useProxy)(import_plugin2.storage);
-    let palette = usePalette(), [showHistory, setShowHistory] = import_common.React.useState(!1), [, refresh] = import_common.React.useState(0);
-    if (import_common.React.useEffect(() => subscribeLogs(() => refresh((n) => n + 1)), []), showHistory) return /* @__PURE__ */ import_common.React.createElement(HistoryView, { onBack: () => setShowHistory(!1) });
-    let switches = [
-      ["logDeletes", "Log deleted messages"],
-      ["logEdits", "Log edits"],
-      ["logDeletedAttachments", "Save attachment details"],
-      ["keepDeletedInChat", "Keep deleted messages in chat"],
-      ["ignoreBots", "Ignore bots"],
-      ["ignoreSelf", "Ignore my messages"],
-      ["nopk", "Ignore PluralKit originals"]
-    ];
-    return /* @__PURE__ */ import_common.React.createElement(import_common.ReactNative.ScrollView, { style: { flex: 1, backgroundColor: palette.bg }, contentContainerStyle: { padding: 20 }, keyboardShouldPersistTaps: "handled" }, /* @__PURE__ */ import_common.React.createElement(import_common.ReactNative.Text, { style: { color: palette.fg, fontSize: 23, fontWeight: "700", marginBottom: 12 } }, "Message Logger ", version2), /* @__PURE__ */ import_common.React.createElement(import_common.ReactNative.Text, { style: { color: palette.muted, marginBottom: 12 } }, "Deleted messages and edit history for ", host, ", adapted from Vencord. Use /messagelogger in any chat to open its history privately."), /* @__PURE__ */ import_common.React.createElement(Button, { label: "Open message history", color: palette.accent, background: palette.card, onPress: () => setShowHistory(!0) }), /* @__PURE__ */ import_common.React.createElement(import_common.ReactNative.Text, { selectable: !0, style: { color: palette.muted, marginVertical: 10 } }, "Deletions seen: " + retentionStatus.seen + " \xB7 Kept in chat: " + retentionStatus.kept + `
-Last deletion: ` + retentionStatus.last), retentionStatus.labelFailures > 0 && /* @__PURE__ */ import_common.React.createElement(import_common.ReactNative.Text, { style: { color: palette.muted, marginBottom: 10 } }, "Your Discord build rejected the deleted label. Messages are kept with their original text for this session."), /* @__PURE__ */ import_common.React.createElement(import_common.ReactNative.Text, { style: { color: palette.muted, marginVertical: 14 } }, "History clears when you restart, disable the plugin or log out. Limits: 200 messages total, 50 per channel, 10 older versions per message, plus a total memory cap. Text is limited to 4,000 characters per version."), switches.map(([key3, label2]) => /* @__PURE__ */ import_common.React.createElement(import_common.ReactNative.View, { key: key3, style: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingVertical: 10 } }, /* @__PURE__ */ import_common.React.createElement(import_common.ReactNative.Text, { style: { color: palette.fg, fontSize: 16, flex: 1, paddingRight: 12 } }, label2), /* @__PURE__ */ import_common.React.createElement(import_common.ReactNative.Switch, { accessibilityLabel: label2, value: !!import_plugin2.storage[key3], onValueChange: (value) => {
-      import_plugin2.storage[key3] = value;
-    } }))), /* @__PURE__ */ import_common.React.createElement(import_common.ReactNative.Text, { style: { color: palette.muted, marginVertical: 10 } }, "PluralKit is optional and only checks IDs for messages retained in chat. It sends no message text or Discord credentials. Attachment records store names and links, not media files."), /* @__PURE__ */ import_common.React.createElement(import_common.ReactNative.Text, { style: { color: palette.fg, fontSize: 18, fontWeight: "600", marginTop: 16 } }, "Ignore lists"), /* @__PURE__ */ import_common.React.createElement(import_common.ReactNative.Text, { style: { color: palette.muted, marginVertical: 10 } }, "Separate IDs with commas or spaces. Channel IDs also support categories. Settings apply to future events; clear history to remove existing records."), [["ignoreUsers", "User IDs"], ["ignoreChannels", "Channel / category IDs"], ["ignoreGuilds", "Server IDs"]].map(([key3, label2]) => {
-      var _a;
-      return /* @__PURE__ */ import_common.React.createElement(import_common.ReactNative.View, { key: key3, style: { marginVertical: 8 } }, /* @__PURE__ */ import_common.React.createElement(import_common.ReactNative.Text, { style: { color: palette.fg, marginBottom: 5 } }, label2), /* @__PURE__ */ import_common.React.createElement(
-        import_common.ReactNative.TextInput,
-        {
+    function Settings({
+      host = "Revenge",
+      version: version2 = "2.0.3"
+    } = {}) {
+      (0, import_storage.useProxy)(import_plugin2.storage);
+      var palette = usePalette(),
+        [showHistory, setShowHistory] = import_common.React.useState(!1),
+        [, refresh] = import_common.React.useState(0);
+      if (import_common.React.useEffect(() => subscribeLogs(() => refresh(n => n + 1)), []), showHistory) return /* @__PURE__ */import_common.React.createElement(HistoryView, {
+        onBack: () => setShowHistory(!1)
+      });
+      var switches = [["logDeletes", "Log deleted messages"], ["logEdits", "Log edits"], ["logDeletedAttachments", "Save attachment details"], ["keepDeletedInChat", "Keep deleted messages in chat"], ["ignoreBots", "Ignore bots"], ["ignoreSelf", "Ignore my messages"], ["nopk", "Ignore PluralKit originals"]];
+      return /* @__PURE__ */import_common.React.createElement(import_common.ReactNative.ScrollView, {
+        style: {
+          flex: 1,
+          backgroundColor: palette.bg
+        },
+        contentContainerStyle: {
+          padding: 20
+        },
+        keyboardShouldPersistTaps: "handled"
+      }, /* @__PURE__ */import_common.React.createElement(import_common.ReactNative.Text, {
+        style: {
+          color: palette.fg,
+          fontSize: 23,
+          fontWeight: "700",
+          marginBottom: 12
+        }
+      }, "Message Logger ", version2), /* @__PURE__ */import_common.React.createElement(import_common.ReactNative.Text, {
+        style: {
+          color: palette.muted,
+          marginBottom: 12
+        }
+      }, "Deleted messages and edit history for ", host, ", adapted from Vencord. Use /messagelogger in any chat to open its history privately."), /* @__PURE__ */import_common.React.createElement(Button, {
+        label: "Open message history",
+        color: palette.accent,
+        background: palette.card,
+        onPress: () => setShowHistory(!0)
+      }), /* @__PURE__ */import_common.React.createElement(import_common.ReactNative.Text, {
+        selectable: !0,
+        style: {
+          color: palette.muted,
+          marginVertical: 10
+        }
+      }, "Deletions seen: " + retentionStatus.seen + " \xB7 Kept in chat: " + retentionStatus.kept + `
+Last deletion: ` + retentionStatus.last), retentionStatus.labelFailures > 0 && /* @__PURE__ */import_common.React.createElement(import_common.ReactNative.Text, {
+        style: {
+          color: palette.muted,
+          marginBottom: 10
+        }
+      }, "Your Discord build rejected the deleted label. Messages are kept with their original text for this session."), /* @__PURE__ */import_common.React.createElement(import_common.ReactNative.Text, {
+        style: {
+          color: palette.muted,
+          marginVertical: 14
+        }
+      }, "History clears when you restart, disable the plugin or log out. Limits: 200 messages total, 50 per channel, 10 older versions per message, plus a total memory cap. Text is limited to 4,000 characters per version."), switches.map(([key3, label2]) => /* @__PURE__ */import_common.React.createElement(import_common.ReactNative.View, {
+        key: key3,
+        style: {
+          flexDirection: "row",
+          alignItems: "center",
+          justifyContent: "space-between",
+          paddingVertical: 10
+        }
+      }, /* @__PURE__ */import_common.React.createElement(import_common.ReactNative.Text, {
+        style: {
+          color: palette.fg,
+          fontSize: 16,
+          flex: 1,
+          paddingRight: 12
+        }
+      }, label2), /* @__PURE__ */import_common.React.createElement(import_common.ReactNative.Switch, {
+        accessibilityLabel: label2,
+        value: !!import_plugin2.storage[key3],
+        onValueChange: value => {
+          import_plugin2.storage[key3] = value;
+        }
+      }))), /* @__PURE__ */import_common.React.createElement(import_common.ReactNative.Text, {
+        style: {
+          color: palette.muted,
+          marginVertical: 10
+        }
+      }, "PluralKit is optional and only checks IDs for messages retained in chat. It sends no message text or Discord credentials. Attachment records store names and links, not media files."), /* @__PURE__ */import_common.React.createElement(import_common.ReactNative.Text, {
+        style: {
+          color: palette.fg,
+          fontSize: 18,
+          fontWeight: "600",
+          marginTop: 16
+        }
+      }, "Ignore lists"), /* @__PURE__ */import_common.React.createElement(import_common.ReactNative.Text, {
+        style: {
+          color: palette.muted,
+          marginVertical: 10
+        }
+      }, "Separate IDs with commas or spaces. Channel IDs also support categories. Settings apply to future events; clear history to remove existing records."), [["ignoreUsers", "User IDs"], ["ignoreChannels", "Channel / category IDs"], ["ignoreGuilds", "Server IDs"]].map(([key3, label2]) => {
+        var _a;
+        return /* @__PURE__ */import_common.React.createElement(import_common.ReactNative.View, {
+          key: key3,
+          style: {
+            marginVertical: 8
+          }
+        }, /* @__PURE__ */import_common.React.createElement(import_common.ReactNative.Text, {
+          style: {
+            color: palette.fg,
+            marginBottom: 5
+          }
+        }, label2), /* @__PURE__ */import_common.React.createElement(import_common.ReactNative.TextInput, {
           accessibilityLabel: label2,
           multiline: !0,
           autoCorrect: !1,
           autoCapitalize: "none",
           maxLength: 1e4,
           value: String((_a = import_plugin2.storage[key3]) != null ? _a : ""),
-          onChangeText: (value) => {
+          onChangeText: value => {
             import_plugin2.storage[key3] = value;
           },
           placeholder: label2,
           placeholderTextColor: palette.muted,
-          style: { color: palette.fg, backgroundColor: palette.card, padding: 12, borderRadius: 8, minHeight: 48 }
-        }
-      ));
-    }), /* @__PURE__ */ import_common.React.createElement(Button, { label: "Clear all history", color: palette.red, onPress: () => confirmClear("Remove all locally saved history and retained deleted chat messages.", () => clearHistory()) }));
-  }
-
-  // vendetta-plugins/plugins/message-logger/src/shortcut.js
-  var SHORTCUT_KEY = "MESSAGE_LOGGER_FLUTTERSHY_SETTINGS", CONFIG = "SETTING_RENDERER_CONFIG", BRIDGE = /* @__PURE__ */ Symbol.for("message-logger.settings.renderer.v1"), HIDDEN_ROW = Object.freeze({
-    type: "pressable",
-    parent: null,
-    title: () => "Message Logger",
-    useTitle: () => "Message Logger",
-    usePredicate: () => !1,
-    onPress: () => {
-    },
-    withArrow: !0
-  });
-  function connectSettingsRenderer(constants, renderer) {
-    if (!constants) return;
-    let state;
-    try {
-      state = constants[BRIDGE], state || (state = { row: HIDDEN_ROW, getter: void 0 }, Object.defineProperty(constants, BRIDGE, { value: state, configurable: !0 }));
-    } catch (e) {
-      return;
-    }
-    function ensure() {
-      var _a, _b, _c;
-      try {
-        let previous = Object.getOwnPropertyDescriptor(constants, CONFIG);
-        if (((_a = constants[CONFIG]) == null ? void 0 : _a[SHORTCUT_KEY]) === state.row) return !0;
-        if ((previous == null ? void 0 : previous.configurable) === !1) return !1;
-        let assigned = !1, value = (_b = previous == null ? void 0 : previous.value) != null ? _b : constants[CONFIG], getter = () => ({
-          ...previous != null && previous.get && !assigned ? previous.get.call(constants) : value,
-          [SHORTCUT_KEY]: state.row
-        });
-        return Object.defineProperty(constants, CONFIG, {
-          configurable: !0,
-          enumerable: (_c = previous == null ? void 0 : previous.enumerable) != null ? _c : !0,
-          get: getter,
-          set(next) {
-            previous != null && previous.set ? previous.set.call(constants, next) : (assigned = !0, value = next);
+          style: {
+            color: palette.fg,
+            backgroundColor: palette.card,
+            padding: 12,
+            borderRadius: 8,
+            minHeight: 48
           }
-        }), state.getter = getter, constants[CONFIG][SHORTCUT_KEY] === state.row;
-      } catch (e) {
-        return !1;
-      }
+        }));
+      }), /* @__PURE__ */import_common.React.createElement(Button, {
+        label: "Clear all history",
+        color: palette.red,
+        onPress: () => confirmClear("Remove all locally saved history and retained deleted chat messages.", () => clearHistory())
+      }));
     }
-    if (state.row = renderer, !ensure()) {
-      state.row = HIDDEN_ROW;
-      return;
-    }
-    return {
-      ensure,
-      release() {
-        state.row === renderer && (state.row = HIDDEN_ROW);
-      }
-    };
-  }
-  function registerSettingsShortcut({
-    settingsAPI,
-    Settings: Settings2,
-    constants,
-    treeManager,
-    patcher,
-    openSettings: openSettings2,
-    renderIcon,
-    getAssetID,
-    log = () => {
-    }
-  }) {
-    let sections = settingsAPI == null ? void 0 : settingsAPI.registeredSections;
-    if (!sections || typeof sections != "object")
-      return log("Settings shortcut is unavailable on this Revenge version. Use the plugin settings button."), () => {
-      };
-    let rows = Object.values(sections).find((items) => Array.isArray(items) && items.some((item) => (item == null ? void 0 : item.key) === "BUNNY_PLUGINS"));
-    if (!rows || rows.some((item) => (item == null ? void 0 : item.key) === SHORTCUT_KEY)) return () => {
-    };
-    let icon;
-    for (let name of ["HistoryIcon", "ChatIcon", "WrenchIcon", "ic_audit_log_24px"])
+
+    // vendetta-plugins/plugins/message-logger/src/shortcut.js
+    var SHORTCUT_KEY = "MESSAGE_LOGGER_FLUTTERSHY_SETTINGS",
+      CONFIG = "SETTING_RENDERER_CONFIG",
+      BRIDGE = /* @__PURE__ */Symbol.for("message-logger.settings.renderer.v1"),
+      HIDDEN_ROW = Object.freeze({
+        type: "pressable",
+        parent: null,
+        title: () => "Message Logger",
+        useTitle: () => "Message Logger",
+        usePredicate: () => !1,
+        onPress: () => {},
+        withArrow: !0
+      });
+    function connectSettingsRenderer(constants, renderer) {
+      if (!constants) return;
+      var state;
       try {
-        let id = getAssetID == null ? void 0 : getAssetID(name);
+        state = constants[BRIDGE], state || (state = {
+          row: HIDDEN_ROW,
+          getter: void 0
+        }, Object.defineProperty(constants, BRIDGE, {
+          value: state,
+          configurable: !0
+        }));
+      } catch (e) {
+        return;
+      }
+      function ensure() {
+        var _a, _b, _c;
+        try {
+          var previous = Object.getOwnPropertyDescriptor(constants, CONFIG);
+          if (((_a = constants[CONFIG]) == null ? void 0 : _a[SHORTCUT_KEY]) === state.row) return !0;
+          if ((previous == null ? void 0 : previous.configurable) === !1) return !1;
+          var assigned = !1,
+            value = (_b = previous == null ? void 0 : previous.value) != null ? _b : constants[CONFIG],
+            getter = () => ({
+              ...(previous != null && previous.get && !assigned ? previous.get.call(constants) : value),
+              [SHORTCUT_KEY]: state.row
+            });
+          return Object.defineProperty(constants, CONFIG, {
+            configurable: !0,
+            enumerable: (_c = previous == null ? void 0 : previous.enumerable) != null ? _c : !0,
+            get: getter,
+            set(next) {
+              previous != null && previous.set ? previous.set.call(constants, next) : (assigned = !0, value = next);
+            }
+          }), state.getter = getter, constants[CONFIG][SHORTCUT_KEY] === state.row;
+        } catch (e) {
+          return !1;
+        }
+      }
+      if (state.row = renderer, !ensure()) {
+        state.row = HIDDEN_ROW;
+        return;
+      }
+      return {
+        ensure,
+        release() {
+          state.row === renderer && (state.row = HIDDEN_ROW);
+        }
+      };
+    }
+    function registerSettingsShortcut({
+      settingsAPI,
+      Settings: Settings2,
+      constants,
+      treeManager,
+      patcher,
+      openSettings: openSettings2,
+      renderIcon,
+      getAssetID,
+      log = () => {}
+    }) {
+      var sections = settingsAPI == null ? void 0 : settingsAPI.registeredSections;
+      if (!sections || typeof sections != "object") return log("Settings shortcut is unavailable on this Revenge version. Use the plugin settings button."), () => {};
+      var rows = Object.values(sections).find(items => Array.isArray(items) && items.some(item => (item == null ? void 0 : item.key) === "BUNNY_PLUGINS"));
+      if (!rows || rows.some(item => (item == null ? void 0 : item.key) === SHORTCUT_KEY)) return () => {};
+      var icon;
+      for (var name of ["HistoryIcon", "ChatIcon", "WrenchIcon", "ic_audit_log_24px"]) try {
+        var id = getAssetID == null ? void 0 : getAssetID(name);
         if (id != null) {
           icon = id;
           break;
         }
+      } catch (e) {}
+      var active2 = !0,
+        renderer = {
+          type: "pressable",
+          parent: null,
+          title: () => "Message Logger",
+          useTitle: () => "Message Logger",
+          icon,
+          IconComponent: icon != null && renderIcon ? () => renderIcon(icon) : void 0,
+          usePredicate: () => active2,
+          onPress: () => {
+            active2 && (openSettings2 == null || openSettings2());
+          },
+          withArrow: !0
+        },
+        bridge = connectSettingsRenderer(constants, renderer);
+      if (!bridge) return active2 = !1, log("Could not register a native settings row safely. Use the plugin settings button."), () => {};
+      var unpatch;
+      try {
+        typeof (treeManager == null ? void 0 : treeManager.getAncestors) == "function" && typeof (patcher == null ? void 0 : patcher.before) == "function" && (unpatch = patcher.before("getAncestors", treeManager, args => {
+          args[0] === SHORTCUT_KEY && bridge.ensure();
+        }));
+      } catch (e) {}
+      var row = {
+        key: SHORTCUT_KEY,
+        title: () => "Message Logger",
+        icon,
+        usePredicate: renderer.usePredicate,
+        rawTabsConfig: renderer,
+        // Revenge supplies the native screen header, navigation and back button.
+        render: async () => ({
+          default: Settings2
+        })
+      };
+      try {
+        var relationship = rows.findIndex(item => (item == null ? void 0 : item.key) === "RELATIONSHIP_NOTIFIER_FLUTTERSHY_SETTINGS"),
+          customRPC = rows.findIndex(item => (item == null ? void 0 : item.key) === "CUSTOMRPC_FLUTTERSHY_SETTINGS"),
+          anchor = relationship >= 0 ? relationship : customRPC >= 0 ? customRPC : rows.findIndex(item => (item == null ? void 0 : item.key) === "BUNNY_PLUGINS");
+        rows.splice(anchor + 1, 0, row);
       } catch (e) {
+        return active2 = !1, unpatch == null || unpatch(), bridge.release(), log("Could not add the settings shortcut. Use the plugin settings button."), () => {};
       }
-    let active2 = !0, renderer = {
-      type: "pressable",
-      parent: null,
-      title: () => "Message Logger",
-      useTitle: () => "Message Logger",
-      icon,
-      IconComponent: icon != null && renderIcon ? () => renderIcon(icon) : void 0,
-      usePredicate: () => active2,
-      onPress: () => {
-        active2 && (openSettings2 == null || openSettings2());
-      },
-      withArrow: !0
-    }, bridge = connectSettingsRenderer(constants, renderer);
-    if (!bridge)
-      return active2 = !1, log("Could not register a native settings row safely. Use the plugin settings button."), () => {
-      };
-    let unpatch;
-    try {
-      typeof (treeManager == null ? void 0 : treeManager.getAncestors) == "function" && typeof (patcher == null ? void 0 : patcher.before) == "function" && (unpatch = patcher.before("getAncestors", treeManager, (args) => {
-        args[0] === SHORTCUT_KEY && bridge.ensure();
-      }));
-    } catch (e) {
-    }
-    let row = {
-      key: SHORTCUT_KEY,
-      title: () => "Message Logger",
-      icon,
-      usePredicate: renderer.usePredicate,
-      rawTabsConfig: renderer,
-      // Revenge supplies the native screen header, navigation and back button.
-      render: async () => ({ default: Settings2 })
-    };
-    try {
-      let relationship = rows.findIndex((item) => (item == null ? void 0 : item.key) === "RELATIONSHIP_NOTIFIER_FLUTTERSHY_SETTINGS"), customRPC = rows.findIndex((item) => (item == null ? void 0 : item.key) === "CUSTOMRPC_FLUTTERSHY_SETTINGS"), anchor = relationship >= 0 ? relationship : customRPC >= 0 ? customRPC : rows.findIndex((item) => (item == null ? void 0 : item.key) === "BUNNY_PLUGINS");
-      rows.splice(anchor + 1, 0, row);
-    } catch (e) {
-      return active2 = !1, unpatch == null || unpatch(), bridge.release(), log("Could not add the settings shortcut. Use the plugin settings button."), () => {
-      };
-    }
-    return () => {
-      active2 = !1;
-      for (let items of /* @__PURE__ */ new Set([rows, ...Object.values(sections)])) {
-        if (!Array.isArray(items)) continue;
-        let index = items.indexOf(row);
-        if (index !== -1)
-          try {
+      return () => {
+        active2 = !1;
+        for (var items of /* @__PURE__ */new Set([rows, ...Object.values(sections)])) {
+          if (!Array.isArray(items)) continue;
+          var index = items.indexOf(row);
+          if (index !== -1) try {
             items.splice(index, 1);
-          } catch (e) {
-          }
-      }
-      unpatch == null || unpatch(), unpatch = void 0, bridge.release();
-    };
-  }
+          } catch (e) {}
+        }
+        unpatch == null || unpatch(), unpatch = void 0, bridge.release();
+      };
+    }
 
-  // vendetta-plugins/plugins/message-logger/src/index.ts
-  var PREFIX = "[deleted] ", MAX_RETAINED = 200, MAX_PER_CHANNEL = 50, MAX_PENDING = 400, WORK_PER_TICK = 10, MAX_IN_FLIGHT = 10, inFlight = /* @__PURE__ */ new Set(), deleted = /* @__PURE__ */ new Map(), pending = /* @__PURE__ */ new Map(), pkQueue = /* @__PURE__ */ new Map(), unloadEntries = /* @__PURE__ */ new Map(), requests = /* @__PURE__ */ new Set(), patches = [], MessageStore, ChannelMessages, active = !1, labelSupported = !0, transformedEvents = /* @__PURE__ */ new WeakMap(), generation = 0, workTimer, cleanupTimer, key2 = ({ channelId, id }) => channelId + ":" + id, current = (entry) => deleted.get(key2(entry)) === entry, label = (content) => content.startsWith(PREFIX) ? content : PREFIX + content;
-  function getMessage({ channelId, id }) {
-    for (let read of [
-      () => {
+    // vendetta-plugins/plugins/message-logger/src/index.ts
+    var PREFIX = "[deleted] ",
+      MAX_RETAINED = 200,
+      MAX_PER_CHANNEL = 50,
+      MAX_PENDING = 400,
+      WORK_PER_TICK = 10,
+      MAX_IN_FLIGHT = 10,
+      inFlight = /* @__PURE__ */new Set(),
+      deleted = /* @__PURE__ */new Map(),
+      pending = /* @__PURE__ */new Map(),
+      pkQueue = /* @__PURE__ */new Map(),
+      unloadEntries = /* @__PURE__ */new Map(),
+      requests = /* @__PURE__ */new Set(),
+      patches = [],
+      MessageStore,
+      ChannelMessages,
+      active = !1,
+      labelSupported = !0,
+      transformedEvents = /* @__PURE__ */new WeakMap(),
+      generation = 0,
+      workTimer,
+      cleanupTimer,
+      key2 = ({
+        channelId,
+        id
+      }) => channelId + ":" + id,
+      current = entry => deleted.get(key2(entry)) === entry,
+      label = content => content.startsWith(PREFIX) ? content : PREFIX + content;
+    function getMessage({
+      channelId,
+      id
+    }) {
+      for (var read of [() => {
         var _a;
         return (_a = MessageStore == null ? void 0 : MessageStore.getMessage) == null ? void 0 : _a.call(MessageStore, channelId, id);
-      },
-      () => {
+      }, () => {
         var _a, _b, _c;
         return (_c = (_b = (_a = MessageStore == null ? void 0 : MessageStore.getMessages) == null ? void 0 : _a.call(MessageStore, channelId)) == null ? void 0 : _b.get) == null ? void 0 : _c.call(_b, id);
-      },
-      () => {
+      }, () => {
         var _a, _b, _c;
         return (_c = (_b = (_a = ChannelMessages == null ? void 0 : ChannelMessages.get) == null ? void 0 : _a.call(ChannelMessages, channelId)) == null ? void 0 : _b.get) == null ? void 0 : _c.call(_b, id);
-      }
-    ])
-      try {
-        let message = read();
+      }]) try {
+        var message = read();
         if (message) return message;
-      } catch (e) {
-      }
-  }
-  function forHistory(message, entry) {
-    var _a, _b, _c, _d, _e;
-    if (message)
-      return {
+      } catch (e) {}
+    }
+    function forHistory(message, entry) {
+      var _a, _b, _c, _d, _e;
+      if (message) return {
         id: (_a = message.id) != null ? _a : entry.id,
         channel_id: (_c = (_b = message.channel_id) != null ? _b : message.channelId) != null ? _c : entry.channelId,
         guild_id: (_d = message.guild_id) != null ? _d : message.guildId,
@@ -630,237 +1004,296 @@ Last deletion: ` + retentionStatus.last), retentionStatus.labelFailures > 0 && /
         timestamp: message.timestamp,
         edited_timestamp: (_e = message.edited_timestamp) != null ? _e : message.editedTimestamp
       };
-  }
-  function dispatchSafely(event, onError = () => {
-  }, onSettled = () => {
-  }) {
-    let failed = () => {
+    }
+    function dispatchSafely(event, onError = () => {}, onSettled = () => {}) {
+      var failed = () => {
+          try {
+            onError();
+          } catch (e) {}
+        },
+        settled = () => {
+          try {
+            onSettled();
+          } catch (e) {}
+        };
       try {
-        onError();
+        var result = import_common2.FluxDispatcher.dispatch(event);
+        result && typeof result.then == "function" ? Promise.resolve(result).then(settled, () => {
+          failed(), settled();
+        }) : settled();
       } catch (e) {
-      }
-    }, settled = () => {
-      try {
-        onSettled();
-      } catch (e) {
-      }
-    };
-    try {
-      let result = import_common2.FluxDispatcher.dispatch(event);
-      result && typeof result.then == "function" ? Promise.resolve(result).then(settled, () => {
         failed(), settled();
-      }) : settled();
-    } catch (e) {
-      failed(), settled();
+      }
     }
-  }
-  function dispatchQueued(event, onError = () => {
-  }) {
-    let token = {}, epoch = generation;
-    inFlight.add(token), dispatchSafely(event, onError, () => {
-      inFlight.delete(token), active && epoch === generation && scheduleWork();
-    });
-  }
-  function forget(entry) {
-    let id = key2(entry);
-    deleted.delete(id), pending.delete(id), pkQueue.delete(id);
-  }
-  function release(entry) {
-    forget(entry), pending.set(key2(entry), { entry, remove: !0 }), scheduleWork();
-  }
-  function pumpPluralKit() {
-    if (!active || !import_plugin3.storage.nopk) {
-      pkQueue.clear();
-      return;
-    }
-    if (typeof AbortController != "function") {
-      pkQueue.clear();
-      return;
-    }
-    for (; requests.size < 2 && pkQueue.size; ) {
-      let entry = pkQueue.values().next().value;
-      if (pkQueue.delete(key2(entry)), !current(entry)) continue;
-      let epoch = generation, controller = new AbortController(), request = { controller, timer: setTimeout(() => {
-        try {
-          controller.abort();
-        } catch (e) {
-        }
-      }, 1e4) };
-      requests.add(request), Promise.resolve().then(() => {
-        if (!(!active || epoch !== generation || !import_plugin3.storage.nopk || !current(entry)))
-          return fetch("https://api.pluralkit.me/v2/messages/" + encodeURIComponent(entry.id), { signal: controller.signal });
-      }).then((res) => res != null && res.ok ? res.json() : void 0).then((data) => {
-        var _a;
-        !active || epoch !== generation || !import_plugin3.storage.nopk || !current(entry) || (data == null ? void 0 : data.original) === entry.id && !((_a = data.member) != null && _a.keep_proxy) && (history.clear(entry.channelId, entry.id), release(entry));
-      }).catch(() => {
-      }).finally(() => {
-        clearTimeout(request.timer), requests.delete(request), epoch === generation && pumpPluralKit();
-      }).catch(() => {
+    function dispatchQueued(event, onError = () => {}) {
+      var token = {},
+        epoch = generation;
+      inFlight.add(token), dispatchSafely(event, onError, () => {
+        inFlight.delete(token), active && epoch === generation && scheduleWork();
       });
     }
-  }
-  function deleteEvent(entry) {
-    return { type: "MESSAGE_DELETE", id: entry.id, channelId: entry.channelId, __vml_cleanup: !0 };
-  }
-  function scheduleWork() {
-    if (!active || workTimer !== void 0 || !pending.size || inFlight.size >= MAX_IN_FLIGHT) return;
-    let epoch = generation;
-    workTimer = setTimeout(() => {
-      var _a, _b, _c;
-      if (workTimer = void 0, !(!active || epoch !== generation)) {
-        try {
-          if ((_b = (_a = import_common2.FluxDispatcher).isDispatching) != null && _b.call(_a)) {
-            scheduleWork();
-            return;
-          }
-          for (let i = 0; i < WORK_PER_TICK && pending.size && inFlight.size < MAX_IN_FLIGHT; i++) {
-            let [id, job] = pending.entries().next().value;
-            if (pending.delete(id), job.remove) {
-              dispatchQueued(deleteEvent(job.entry));
-              continue;
-            }
-            if (current(job.entry))
-              try {
-                let message = getMessage(job.entry);
-                if (!message) {
-                  forget(job.entry);
-                  continue;
-                }
-                let content = (_c = message.content) != null ? _c : "";
-                if (typeof content != "string") throw new Error("Unsupported message content");
-                labelSupported && dispatchQueued({
-                  type: "MESSAGE_UPDATE",
-                  __vml_synthetic: !0,
-                  message: { id: job.entry.id, channel_id: job.entry.channelId, content: label(content) }
-                }, () => {
-                  !active || epoch !== generation || !current(job.entry) || (labelSupported = !1, reportRetention({ labelFailures: retentionStatus.labelFailures + 1, last: "Message kept in chat; deleted label is unavailable on this Discord build" }));
-                }), import_plugin3.storage.nopk && current(job.entry) && pkQueue.set(id, job.entry);
-              } catch (e) {
-                reportRetention({ last: "Message kept in chat without a deleted label" });
-              }
-          }
-          pumpPluralKit();
-        } catch (e) {
-        }
-        scheduleWork();
-      }
-    }, 16);
-  }
-  function retain(entry) {
-    reportRetention({ seen: retentionStatus.seen + 1 });
-    let message = forHistory(getMessage(entry), entry);
-    if (!message)
-      return reportRetention({ last: "Message was not in Discord's local cache" }), !1;
-    if (message.channel_id !== entry.channelId || message.id !== entry.id) return !1;
-    let reason = history.ignoreReason(message);
-    if (reason)
-      return reportRetention({ last: reason }), !1;
-    if (deleted.has(key2(entry))) return !0;
-    if (history.recordDelete(message), !import_plugin3.storage.keepDeletedInChat)
-      return reportRetention({ last: "Saved to history only \u2014 Keep deleted messages in chat is off" }), !1;
-    if (pending.size >= MAX_PENDING - 1 || pending.has(key2(entry)))
-      return reportRetention({ last: "Saved to history only \u2014 chat retention queue is full" }), !1;
-    deleted.set(key2(entry), entry), reportRetention({ kept: retentionStatus.kept + 1, last: "Deleted message kept in chat" }), pending.set(key2(entry), { entry, remove: !1 });
-    let inChannel = 0, oldestInChannel;
-    for (let candidate of deleted.values())
-      candidate.channelId === entry.channelId && (oldestInChannel != null || (oldestInChannel = candidate), inChannel++);
-    return inChannel > MAX_PER_CHANNEL && oldestInChannel && release(oldestInChannel), deleted.size > MAX_RETAINED && release(deleted.values().next().value), scheduleWork(), !0;
-  }
-  function resetWork() {
-    generation++, transformedEvents = /* @__PURE__ */ new WeakMap(), inFlight.clear(), workTimer !== void 0 && clearTimeout(workTimer), cleanupTimer !== void 0 && clearTimeout(cleanupTimer), workTimer = cleanupTimer = void 0, deleted.clear(), pending.clear(), pkQueue.clear(), unloadEntries.clear();
-    for (let request of requests) {
-      clearTimeout(request.timer);
-      try {
-        request.controller.abort();
-      } catch (e) {
-      }
+    function forget(entry) {
+      var id = key2(entry);
+      deleted.delete(id), pending.delete(id), pkQueue.delete(id);
     }
-    requests.clear();
-  }
-  function onLoad() {
-    var _a, _b, _c, _d, _e, _f, _g;
-    if (active) return;
-    if (initOptions(), resetRetentionStatus(), labelSupported = !0, MessageStore = (0, import_metro2.findByProps)("getMessage", "getMessages"), ChannelMessages = (0, import_metro2.findByProps)("_channelMessages"), typeof ((_a = import_common2.FluxDispatcher) == null ? void 0 : _a.dispatch) != "function" || typeof (MessageStore == null ? void 0 : MessageStore.getMessage) != "function" && typeof (MessageStore == null ? void 0 : MessageStore.getMessages) != "function" && typeof (ChannelMessages == null ? void 0 : ChannelMessages.get) != "function")
-      throw new Error("Message Logger: unsupported message store. Include your Discord and Revenge versions when reporting this error.");
-    active = !0;
-    let optionalModule = (...props) => {
-      try {
-        return (0, import_metro2.findByProps)(...props);
-      } catch (e) {
+    function release(entry) {
+      forget(entry), pending.set(key2(entry), {
+        entry,
+        remove: !0
+      }), scheduleWork();
+    }
+    function pumpPluralKit() {
+      if (!active || !import_plugin3.storage.nopk) {
+        pkQueue.clear();
         return;
       }
-    };
-    configureHistory(optionalModule("getChannel", "getDMFromUserId"), optionalModule("getCurrentUser"), (channelId, id) => {
-      for (let entry of [...deleted.values()])
-        (!channelId || entry.channelId === channelId) && (!id || entry.id === id) && release(entry);
-    }), generation++, cleanupTimer !== void 0 && clearTimeout(cleanupTimer), cleanupTimer = void 0;
-    for (let [id, entry] of unloadEntries) pending.set(id, { entry, remove: !0 });
-    unloadEntries.clear();
-    try {
-      let transformEvent = (event) => {
-        var _a2, _b2, _c2, _d2, _e2, _f2, _g2, _h, _i, _j, _k, _l, _m, _n, _o, _p, _q, _r, _s, _t, _u;
-        if (!active || !event) return event;
-        if (event.type === "LOGOUT" || event.type === "LOGOUT_START" || event.type === "LOGIN_SUCCESS")
-          return resetHistory(), resetWork(), event;
-        if (event.type === "CHANNEL_DELETE") {
-          let channelId2 = (_c2 = (_b2 = (_a2 = event.channel) == null ? void 0 : _a2.id) != null ? _b2 : event.channelId) != null ? _c2 : event.channel_id;
-          for (let entry of [...deleted.values()]) entry.channelId === channelId2 && forget(entry);
-          for (let [id, job] of pending) job.entry.channelId === channelId2 && pending.delete(id);
-          return typeof channelId2 == "string" && history.clear(channelId2), event;
-        }
-        if (event.type === "GUILD_DELETE" && !event.unavailable && !((_d2 = event.guild) != null && _d2.unavailable)) {
-          let guildId = (_h = (_g2 = (_f2 = (_e2 = event.guild) == null ? void 0 : _e2.id) != null ? _f2 : event.guildId) != null ? _g2 : event.guild_id) != null ? _h : event.id;
-          if (typeof guildId == "string") {
-            for (let log of history.list()) if (log.guildId === guildId) {
-              history.clear(log.channelId, log.id);
-              let entry = deleted.get(key2({ channelId: log.channelId, id: log.id }));
-              entry && release(entry);
+      if (typeof AbortController != "function") {
+        pkQueue.clear();
+        return;
+      }
+      var _loop2 = function () {
+        var entry = pkQueue.values().next().value;
+        if (pkQueue.delete(key2(entry)), !current(entry)) return 1; // continue
+        var epoch = generation,
+          controller = new AbortController(),
+          request = {
+            controller,
+            timer: setTimeout(() => {
+              try {
+                controller.abort();
+              } catch (e) {}
+            }, 1e4)
+          };
+        requests.add(request), Promise.resolve().then(() => {
+          if (!(!active || epoch !== generation || !import_plugin3.storage.nopk || !current(entry))) return fetch("https://api.pluralkit.me/v2/messages/" + encodeURIComponent(entry.id), {
+            signal: controller.signal
+          });
+        }).then(res => res != null && res.ok ? res.json() : void 0).then(data => {
+          var _a;
+          !active || epoch !== generation || !import_plugin3.storage.nopk || !current(entry) || (data == null ? void 0 : data.original) === entry.id && !((_a = data.member) != null && _a.keep_proxy) && (history.clear(entry.channelId, entry.id), release(entry));
+        }).catch(() => {}).finally(() => {
+          clearTimeout(request.timer), requests.delete(request), epoch === generation && pumpPluralKit();
+        }).catch(() => {});
+      };
+      for (; requests.size < 2 && pkQueue.size;) {
+        if (_loop2()) continue;
+      }
+    }
+    function deleteEvent(entry) {
+      return {
+        type: "MESSAGE_DELETE",
+        id: entry.id,
+        channelId: entry.channelId,
+        __vml_cleanup: !0
+      };
+    }
+    function scheduleWork() {
+      if (!active || workTimer !== void 0 || !pending.size || inFlight.size >= MAX_IN_FLIGHT) return;
+      var epoch = generation;
+      workTimer = setTimeout(() => {
+        var _a, _b, _c;
+        if (workTimer = void 0, !(!active || epoch !== generation)) {
+          try {
+            if ((_b = (_a = import_common2.FluxDispatcher).isDispatching) != null && _b.call(_a)) {
+              scheduleWork();
+              return;
             }
-          }
+            var _loop3 = function () {
+                var [id, job] = pending.entries().next().value;
+                if (pending.delete(id), job.remove) {
+                  dispatchQueued(deleteEvent(job.entry));
+                  return 0; // continue
+                }
+                if (current(job.entry)) try {
+                  var message = getMessage(job.entry);
+                  if (!message) {
+                    forget(job.entry);
+                    return 0; // continue
+                  }
+                  var content = (_c = message.content) != null ? _c : "";
+                  if (typeof content != "string") throw new Error("Unsupported message content");
+                  labelSupported && dispatchQueued({
+                    type: "MESSAGE_UPDATE",
+                    __vml_synthetic: !0,
+                    message: {
+                      id: job.entry.id,
+                      channel_id: job.entry.channelId,
+                      content: label(content)
+                    }
+                  }, () => {
+                    !active || epoch !== generation || !current(job.entry) || (labelSupported = !1, reportRetention({
+                      labelFailures: retentionStatus.labelFailures + 1,
+                      last: "Message kept in chat; deleted label is unavailable on this Discord build"
+                    }));
+                  }), import_plugin3.storage.nopk && current(job.entry) && pkQueue.set(id, job.entry);
+                } catch (e) {
+                  reportRetention({
+                    last: "Message kept in chat without a deleted label"
+                  });
+                }
+              },
+              _ret;
+            for (var i = 0; i < WORK_PER_TICK && pending.size && inFlight.size < MAX_IN_FLIGHT; i++) {
+              _ret = _loop3();
+              if (_ret === 0) continue;
+            }
+            pumpPluralKit();
+          } catch (e) {}
+          scheduleWork();
         }
-        if (event.type === "MESSAGE_UPDATE") {
-          let message = event.message, entry = { id: (_j = (_i = message == null ? void 0 : message.id) != null ? _i : event.id) != null ? _j : event.messageId, channelId: (_m = (_l = (_k = message == null ? void 0 : message.channel_id) != null ? _k : message == null ? void 0 : message.channelId) != null ? _l : event.channelId) != null ? _m : event.channel_id };
-          if (!event.__vml_synthetic && message && typeof entry.id == "string" && typeof entry.channelId == "string")
-            try {
-              history.recordEdit(forHistory(getMessage(entry), entry), forHistory(message, entry));
+      }, 16);
+    }
+    function retain(entry) {
+      reportRetention({
+        seen: retentionStatus.seen + 1
+      });
+      var message = forHistory(getMessage(entry), entry);
+      if (!message) return reportRetention({
+        last: "Message was not in Discord's local cache"
+      }), !1;
+      if (message.channel_id !== entry.channelId || message.id !== entry.id) return !1;
+      var reason = history.ignoreReason(message);
+      if (reason) return reportRetention({
+        last: reason
+      }), !1;
+      if (deleted.has(key2(entry))) return !0;
+      if (history.recordDelete(message), !import_plugin3.storage.keepDeletedInChat) return reportRetention({
+        last: "Saved to history only \u2014 Keep deleted messages in chat is off"
+      }), !1;
+      if (pending.size >= MAX_PENDING - 1 || pending.has(key2(entry))) return reportRetention({
+        last: "Saved to history only \u2014 chat retention queue is full"
+      }), !1;
+      deleted.set(key2(entry), entry), reportRetention({
+        kept: retentionStatus.kept + 1,
+        last: "Deleted message kept in chat"
+      }), pending.set(key2(entry), {
+        entry,
+        remove: !1
+      });
+      var inChannel = 0,
+        oldestInChannel;
+      for (var candidate of deleted.values()) candidate.channelId === entry.channelId && (oldestInChannel != null || (oldestInChannel = candidate), inChannel++);
+      return inChannel > MAX_PER_CHANNEL && oldestInChannel && release(oldestInChannel), deleted.size > MAX_RETAINED && release(deleted.values().next().value), scheduleWork(), !0;
+    }
+    function resetWork() {
+      generation++, transformedEvents = /* @__PURE__ */new WeakMap(), inFlight.clear(), workTimer !== void 0 && clearTimeout(workTimer), cleanupTimer !== void 0 && clearTimeout(cleanupTimer), workTimer = cleanupTimer = void 0, deleted.clear(), pending.clear(), pkQueue.clear(), unloadEntries.clear();
+      for (var request of requests) {
+        clearTimeout(request.timer);
+        try {
+          request.controller.abort();
+        } catch (e) {}
+      }
+      requests.clear();
+    }
+    function onLoad() {
+      var _a, _b, _c, _d, _e, _f, _g;
+      if (active) return;
+      if (initOptions(), resetRetentionStatus(), labelSupported = !0, MessageStore = (0, import_metro2.findByProps)("getMessage", "getMessages"), ChannelMessages = (0, import_metro2.findByProps)("_channelMessages"), typeof ((_a = import_common2.FluxDispatcher) == null ? void 0 : _a.dispatch) != "function" || typeof (MessageStore == null ? void 0 : MessageStore.getMessage) != "function" && typeof (MessageStore == null ? void 0 : MessageStore.getMessages) != "function" && typeof (ChannelMessages == null ? void 0 : ChannelMessages.get) != "function") throw new Error("Message Logger: unsupported message store. Include your Discord and Revenge versions when reporting this error.");
+      active = !0;
+      var optionalModule = (...props) => {
+        try {
+          return (0, import_metro2.findByProps)(...props);
+        } catch (e) {
+          return;
+        }
+      };
+      configureHistory(optionalModule("getChannel", "getDMFromUserId"), optionalModule("getCurrentUser"), (channelId, id) => {
+        for (var entry of [...deleted.values()]) (!channelId || entry.channelId === channelId) && (!id || entry.id === id) && release(entry);
+      }), generation++, cleanupTimer !== void 0 && clearTimeout(cleanupTimer), cleanupTimer = void 0;
+      for (var [id, entry] of unloadEntries) pending.set(id, {
+        entry,
+        remove: !0
+      });
+      unloadEntries.clear();
+      try {
+        var transformEvent = event => {
+            var _a2, _b2, _c2, _d2, _e2, _f2, _g2, _h, _i, _j, _k, _l, _m, _n, _o, _p, _q, _r, _s, _t, _u;
+            if (!active || !event) return event;
+            if (event.type === "LOGOUT" || event.type === "LOGOUT_START" || event.type === "LOGIN_SUCCESS") return resetHistory(), resetWork(), event;
+            if (event.type === "CHANNEL_DELETE") {
+              var channelId2 = (_c2 = (_b2 = (_a2 = event.channel) == null ? void 0 : _a2.id) != null ? _b2 : event.channelId) != null ? _c2 : event.channel_id;
+              for (var _entry of [...deleted.values()]) _entry.channelId === channelId2 && forget(_entry);
+              for (var [_id, job] of pending) job.entry.channelId === channelId2 && pending.delete(_id);
+              return typeof channelId2 == "string" && history.clear(channelId2), event;
+            }
+            if (event.type === "GUILD_DELETE" && !event.unavailable && !((_d2 = event.guild) != null && _d2.unavailable)) {
+              var guildId = (_h = (_g2 = (_f2 = (_e2 = event.guild) == null ? void 0 : _e2.id) != null ? _f2 : event.guildId) != null ? _g2 : event.guild_id) != null ? _h : event.id;
+              if (typeof guildId == "string") {
+                for (var log of history.list()) if (log.guildId === guildId) {
+                  history.clear(log.channelId, log.id);
+                  var _entry2 = deleted.get(key2({
+                    channelId: log.channelId,
+                    id: log.id
+                  }));
+                  _entry2 && release(_entry2);
+                }
+              }
+            }
+            if (event.type === "MESSAGE_UPDATE") {
+              var message = event.message,
+                _entry3 = {
+                  id: (_j = (_i = message == null ? void 0 : message.id) != null ? _i : event.id) != null ? _j : event.messageId,
+                  channelId: (_m = (_l = (_k = message == null ? void 0 : message.channel_id) != null ? _k : message == null ? void 0 : message.channelId) != null ? _l : event.channelId) != null ? _m : event.channel_id
+                };
+              if (!event.__vml_synthetic && message && typeof _entry3.id == "string" && typeof _entry3.channelId == "string") try {
+                history.recordEdit(forHistory(getMessage(_entry3), _entry3), forHistory(message, _entry3));
+              } catch (e) {}
+              return labelSupported && message && typeof message.content == "string" && deleted.has(key2(_entry3)) ? {
+                ...event,
+                message: {
+                  ...message,
+                  content: label(message.content)
+                }
+              } : event;
+            }
+            var bulk = event.type === "MESSAGE_DELETE_BULK";
+            if (!bulk && event.type !== "MESSAGE_DELETE") return event;
+            var channelId = (_r = (_p = (_n = event.channelId) != null ? _n : event.channel_id) != null ? _p : (_o = event.message) == null ? void 0 : _o.channel_id) != null ? _r : (_q = event.message) == null ? void 0 : _q.channelId,
+              ids2 = bulk ? event.ids : [(_u = (_s = event.id) != null ? _s : event.messageId) != null ? _u : (_t = event.message) == null ? void 0 : _t.id];
+            if (typeof channelId != "string" || !Array.isArray(ids2) || !ids2.length) return event;
+            if (event.__vml_cleanup) {
+              for (var _id2 of ids2) forget({
+                id: _id2,
+                channelId
+              });
+              return event;
+            }
+            var remaining = [];
+            for (var _id3 of ids2) try {
+              (typeof _id3 != "string" || !retain({
+                channelId,
+                id: _id3
+              })) && (typeof _id3 == "string" && forget({
+                channelId,
+                id: _id3
+              }), remaining.push(_id3));
             } catch (e) {
+              reportRetention({
+                last: "This deletion could not be retained"
+              }), remaining.push(_id3);
             }
-          return labelSupported && message && typeof message.content == "string" && deleted.has(key2(entry)) ? { ...event, message: { ...message, content: label(message.content) } } : event;
-        }
-        let bulk = event.type === "MESSAGE_DELETE_BULK";
-        if (!bulk && event.type !== "MESSAGE_DELETE") return event;
-        let channelId = (_r = (_p = (_n = event.channelId) != null ? _n : event.channel_id) != null ? _p : (_o = event.message) == null ? void 0 : _o.channel_id) != null ? _r : (_q = event.message) == null ? void 0 : _q.channelId, ids2 = bulk ? event.ids : [(_u = (_s = event.id) != null ? _s : event.messageId) != null ? _u : (_t = event.message) == null ? void 0 : _t.id];
-        if (typeof channelId != "string" || !Array.isArray(ids2) || !ids2.length) return event;
-        if (event.__vml_cleanup) {
-          for (let id of ids2) forget({ id, channelId });
-          return event;
-        }
-        let remaining = [];
-        for (let id of ids2)
-          try {
-            (typeof id != "string" || !retain({ channelId, id })) && (typeof id == "string" && forget({ channelId, id }), remaining.push(id));
-          } catch (e) {
-            reportRetention({ last: "This deletion could not be retained" }), remaining.push(id);
-          }
-        return remaining.length ? !bulk || remaining.length === ids2.length ? event : { ...event, ids: remaining } : null;
-      }, installed = [];
-      for (let method of ["dispatch", "dirtyDispatch", "maybeDispatch"])
-        if (typeof import_common2.FluxDispatcher[method] == "function")
-          try {
-            patches.push((0, import_patcher.instead)(method, import_common2.FluxDispatcher, function(args, original) {
-              let event = args[0];
+            return remaining.length ? !bulk || remaining.length === ids2.length ? event : {
+              ...event,
+              ids: remaining
+            } : null;
+          },
+          installed = [];
+        var _loop4 = function (method) {
+          if (typeof import_common2.FluxDispatcher[method] == "function") try {
+            patches.push((0, import_patcher.instead)(method, import_common2.FluxDispatcher, function (args, original) {
+              var event = args[0];
               if (!active || !event || typeof event != "object") return original.apply(this, args);
-              let next;
-              if (transformedEvents.has(event)) next = transformedEvents.get(event);
-              else {
+              var next;
+              if (transformedEvents.has(event)) next = transformedEvents.get(event);else {
                 try {
                   next = transformEvent(event);
                 } catch (e) {
                   next = event;
                   try {
-                    reportRetention({ last: "Skipped incompatible event data; Discord handled it normally" });
-                  } catch (e2) {
-                  }
+                    reportRetention({
+                      last: "Skipped incompatible event data; Discord handled it normally"
+                    });
+                  } catch (e2) {}
                 }
                 transformedEvents.set(event, next), next && next !== event && transformedEvents.set(next, next);
               }
@@ -869,215 +1302,263 @@ Last deletion: ` + retentionStatus.last), retentionStatus.labelFailures > 0 && /
           } catch (error) {
             if (method === "dispatch") throw error;
           }
-      reportRetention({ hooks: installed.join(", ") });
-      try {
-        typeof (commands == null ? void 0 : commands.registerCommand) == "function" && patches.push(commands.registerCommand({
-          name: "messagelogger",
-          description: "Open your local deleted messages and edit history",
-          options: [],
-          execute: (_args, context) => {
-            var _a2;
-            openHistory((_a2 = context == null ? void 0 : context.channel) == null ? void 0 : _a2.id);
-          }
-        }));
-      } catch (e) {
-      }
-      try {
-        let host = globalThis;
-        patches.push(registerSettingsShortcut({
-          settingsAPI: (_g = (_c = (_b = host.bunny) == null ? void 0 : _b.ui) == null ? void 0 : _c.settings) != null ? _g : (_f = (_e = (_d = host.window) == null ? void 0 : _d.bunny) == null ? void 0 : _e.ui) == null ? void 0 : _f.settings,
-          Settings,
-          constants: optionalModule("SETTING_RENDERER_CONFIG"),
-          treeManager: optionalModule("getAncestors", "isBlocked"),
-          patcher: { before: import_patcher.before },
-          openSettings,
-          getAssetID: import_assets.getAssetIDByName,
-          renderIcon: (asset) => {
-            var _a2;
-            let Icon = (_a2 = optionalModule("TableRowIcon")) == null ? void 0 : _a2.TableRowIcon;
-            return Icon ? import_common2.React.createElement(Icon, { source: asset }) : import_common2.React.createElement(import_common2.ReactNative.Image, { source: asset, style: { width: 24, height: 24 } });
-          }
-        }));
-      } catch (e) {
-      }
-      scheduleWork();
-    } catch (error) {
-      throw onUnload(), error;
-    }
-  }
-  function onUnload() {
-    if (!active && !patches.length) return;
-    let entries = new Map(deleted);
-    for (let [id, job] of pending) entries.set(id, job.entry);
-    active = !1, configureHistory(void 0, void 0), resetHistory(), resetWork();
-    for (let [id, entry] of entries) unloadEntries.set(id, entry);
-    for (let unpatch of patches.splice(0).reverse())
-      try {
-        unpatch();
-      } catch (e) {
-      }
-    let epoch = generation, cleanup = () => {
-      var _a, _b, _c;
-      if (cleanupTimer = void 0, !(active || epoch !== generation))
-        try {
-          if ((_b = (_a = import_common2.FluxDispatcher).isDispatching) != null && _b.call(_a)) {
-            cleanupTimer = setTimeout(cleanup, 16);
-            return;
-          }
-          let channels = /* @__PURE__ */ new Map();
-          for (let entry of entries.values()) {
-            let ids2 = (_c = channels.get(entry.channelId)) != null ? _c : [];
-            ids2.push(entry.id), channels.set(entry.channelId, ids2);
-          }
-          for (let [channelId, ids2] of channels)
-            dispatchSafely({ type: "MESSAGE_DELETE_BULK", channelId, ids: ids2, __vml_cleanup: !0 });
-          unloadEntries.clear();
-        } catch (e) {
+        };
+        for (var method of ["dispatch", "dirtyDispatch", "maybeDispatch"]) {
+          _loop4(method);
         }
-    };
-    cleanup(), MessageStore = ChannelMessages = void 0;
-  }
-
-  // valenced/plugins/message-logger/mobile.ts
-  var h = import_common3.React.createElement, sheetNames = /* @__PURE__ */ new Set(["MessageLongPressActionSheet", "MessageActionSheet", "MessageActionsSheet"]), rowKey = "message-logger-history", disposeMenu;
-  function messageRef(props) {
-    var _a, _b, _c, _d, _e, _f, _g;
-    let message = (_b = (_a = props == null ? void 0 : props.message) != null ? _a : props == null ? void 0 : props.messageRecord) != null ? _b : props == null ? void 0 : props.targetMessage, channelId = (_e = (_d = (_c = message == null ? void 0 : message.channel_id) != null ? _c : message == null ? void 0 : message.channelId) != null ? _d : props == null ? void 0 : props.channelId) != null ? _e : props == null ? void 0 : props.channel_id, id = (_g = (_f = message == null ? void 0 : message.id) != null ? _f : props == null ? void 0 : props.messageId) != null ? _g : props == null ? void 0 : props.message_id;
-    if (typeof channelId == "string" && typeof id == "string") return { channelId, id };
-  }
-  function insertRows(tree, Row, rows, depth = 0) {
-    var _a;
-    if (depth > 20) return tree;
-    if (Array.isArray(tree)) {
-      if (tree.some((child) => (child == null ? void 0 : child.key) === rowKey)) return tree;
-      if (tree.some((child) => (child == null ? void 0 : child.type) === Row)) return [...tree, ...rows];
-      for (let i = 0; i < tree.length; i++) {
-        let child = insertRows(tree[i], Row, rows, depth + 1);
-        if (child !== tree[i]) return [...tree.slice(0, i), child, ...tree.slice(i + 1)];
-      }
-      return tree;
-    }
-    if ((tree == null ? void 0 : tree.type) === Row) return [import_common3.React.cloneElement(tree, { key: (_a = tree.key) != null ? _a : "message-logger-original-row" }), ...rows];
-    if (!import_common3.React.isValidElement(tree) || tree.props.children == null) return tree;
-    let children = insertRows(tree.props.children, Row, rows, depth + 1);
-    return children === tree.props.children ? tree : import_common3.React.cloneElement(tree, { children });
-  }
-  function attachMenu() {
-    let active2 = !0, remove, retry, attempts = 0;
-    function connect() {
-      if (!(!active2 || remove)) {
+        reportRetention({
+          hooks: installed.join(", ")
+        });
         try {
-          let sheets = (0, import_metro3.findByProps)("openLazy", "hideActionSheet");
-          sheets != null && sheets.openLazy && (remove = (0, import_patcher2.before)("openLazy", sheets, (args) => {
-            let [lazy, key3, context] = args;
-            !sheetNames.has(key3) || typeof (lazy == null ? void 0 : lazy.then) != "function" || (args[0] = Promise.resolve(lazy).then((module) => {
-              var _a;
-              if (!active2 || !(module != null && module.default)) return module;
-              let Row;
-              try {
-                Row = (_a = (0, import_metro3.findByProps)("ActionSheetRow")) == null ? void 0 : _a.ActionSheetRow;
-              } catch (e) {
-                return module;
-              }
-              if (!Row) return module;
-              let target = messageRef(context), wrappers = Array.from({ length: 4 }, () => /* @__PURE__ */ new WeakMap()), nativeTypes = /* @__PURE__ */ new Set([Row, import_common3.ReactNative.View, import_common3.ReactNative.Text, import_common3.ReactNative.Image, import_common3.ReactNative.ScrollView, import_common3.ReactNative.Pressable]), liveLog = (props) => {
-                let ref = target != null ? target : messageRef(props);
-                return ref && history.get(ref.channelId, ref.id);
-              };
-              function transform(tree, props, level) {
-                var _a2;
-                if (!active2) return tree;
-                let log = liveLog(props);
-                if (target && !log) return tree;
-                if (log) {
-                  let stillCurrent = () => active2 && history.get(log.channelId, log.id) === log, afterClose = (action) => {
-                    if (stillCurrent()) {
-                      try {
-                        sheets.hideActionSheet(key3);
-                      } catch (e) {
-                      }
-                      setTimeout(() => {
-                        stillCurrent() && action();
-                      }, 150);
-                    }
-                  }, icon = (_a2 = (0, import_assets2.getAssetIDByName)("HistoryIcon")) != null ? _a2 : (0, import_assets2.getAssetIDByName)("ic_audit_log_24px"), withRows = insertRows(tree, Row, [
-                    h(Row, {
-                      key: rowKey,
-                      label: "View Message History",
-                      onPress: () => afterClose(() => openHistory(log.channelId, log.id)),
-                      icon: Row.Icon && icon != null ? h(Row.Icon, { source: icon }) : void 0
-                    }),
-                    h(Row, {
-                      key: "message-logger-clear",
-                      label: "Clear Message History",
-                      onPress: () => afterClose(() => confirmClear("Remove this message's saved history from this device.", () => {
-                        stillCurrent() && clearHistory(log.channelId, log.id);
-                      }))
-                    })
-                  ]);
-                  if (withRows !== tree) return withRows;
-                }
-                if (level >= wrappers.length - 1) return tree;
-                function walk(node, depth = 0) {
-                  if (depth > 20) return node;
-                  if (Array.isArray(node)) return node.map((child) => walk(child, depth + 1));
-                  if (!import_common3.React.isValidElement(node) || node.key === rowKey) return node;
-                  let children = walk(node.props.children, depth + 1), type = nativeTypes.has(node.type) ? node.type : wrap(node.type, level + 1);
-                  return type !== node.type ? h(type, { ...node.props, key: node.key, children }) : children === node.props.children ? node : import_common3.React.cloneElement(node, { children });
-                }
-                return walk(tree);
-              }
-              function render(tree, props, level) {
-                try {
-                  return transform(tree, props, level);
-                } catch (e) {
-                  return tree;
-                }
-              }
-              function wrap(component, level = 0) {
-                var _a2;
-                if (!component || !["object", "function"].includes(typeof component)) return component;
-                let cache = wrappers[level];
-                if (cache.has(component)) return cache.get(component);
-                let wrapped = component;
-                return component.$$typeof === /* @__PURE__ */ Symbol.for("react.memo") ? wrapped = import_common3.React.memo(wrap(component.type, level), component.compare) : component.$$typeof === /* @__PURE__ */ Symbol.for("react.forward_ref") ? wrapped = import_common3.React.forwardRef((props, ref) => render(component.render(props, ref), props, level)) : (_a2 = component.prototype) != null && _a2.isReactComponent ? wrapped = class extends component {
-                  render() {
-                    return render(super.render(), this.props, level);
-                  }
-                } : typeof component == "function" && (wrapped = function(...params) {
-                  return render(component.apply(this, params), params[0], level);
-                }), cache.set(component, wrapped), wrapped;
-              }
-              try {
-                return { ...module, default: wrap(module.default) };
-              } catch (e) {
-                return module;
-              }
-            }));
+          typeof (commands == null ? void 0 : commands.registerCommand) == "function" && patches.push(commands.registerCommand({
+            name: "messagelogger",
+            description: "Open your local deleted messages and edit history",
+            options: [],
+            execute: (_args, context) => {
+              var _a2;
+              openHistory((_a2 = context == null ? void 0 : context.channel) == null ? void 0 : _a2.id);
+            }
           }));
-        } catch (e) {
-        }
-        !remove && ++attempts < 20 && (retry = setTimeout(connect, 1500));
+        } catch (e) {}
+        try {
+          var host = globalThis;
+          patches.push(registerSettingsShortcut({
+            settingsAPI: (_g = (_c = (_b = host.bunny) == null ? void 0 : _b.ui) == null ? void 0 : _c.settings) != null ? _g : (_f = (_e = (_d = host.window) == null ? void 0 : _d.bunny) == null ? void 0 : _e.ui) == null ? void 0 : _f.settings,
+            Settings,
+            constants: optionalModule("SETTING_RENDERER_CONFIG"),
+            treeManager: optionalModule("getAncestors", "isBlocked"),
+            patcher: {
+              before: import_patcher.before
+            },
+            openSettings,
+            getAssetID: import_assets.getAssetIDByName,
+            renderIcon: asset => {
+              var _a2;
+              var Icon = (_a2 = optionalModule("TableRowIcon")) == null ? void 0 : _a2.TableRowIcon;
+              return Icon ? import_common2.React.createElement(Icon, {
+                source: asset
+              }) : import_common2.React.createElement(import_common2.ReactNative.Image, {
+                source: asset,
+                style: {
+                  width: 24,
+                  height: 24
+                }
+              });
+            }
+          }));
+        } catch (e) {}
+        scheduleWork();
+      } catch (error) {
+        throw onUnload(), error;
       }
     }
-    return connect(), () => {
-      active2 = !1, retry !== void 0 && clearTimeout(retry), remove == null || remove();
-    };
-  }
-  function onLoad2() {
-    onLoad(), disposeMenu != null || (disposeMenu = attachMenu());
-  }
-  function onUnload2() {
-    try {
-      disposeMenu == null || disposeMenu();
-    } finally {
-      disposeMenu = void 0, onUnload();
+    function onUnload() {
+      if (!active && !patches.length) return;
+      var entries = new Map(deleted);
+      for (var [id, job] of pending) entries.set(id, job.entry);
+      active = !1, configureHistory(void 0, void 0), resetHistory(), resetWork();
+      for (var [_id4, entry] of entries) unloadEntries.set(_id4, entry);
+      for (var unpatch of patches.splice(0).reverse()) try {
+        unpatch();
+      } catch (e) {}
+      var epoch = generation,
+        cleanup = () => {
+          var _a, _b, _c;
+          if (cleanupTimer = void 0, !(active || epoch !== generation)) try {
+            if ((_b = (_a = import_common2.FluxDispatcher).isDispatching) != null && _b.call(_a)) {
+              cleanupTimer = setTimeout(cleanup, 16);
+              return;
+            }
+            var channels = /* @__PURE__ */new Map();
+            for (var _entry4 of entries.values()) {
+              var ids2 = (_c = channels.get(_entry4.channelId)) != null ? _c : [];
+              ids2.push(_entry4.id), channels.set(_entry4.channelId, ids2);
+            }
+            for (var [channelId, _ids] of channels) dispatchSafely({
+              type: "MESSAGE_DELETE_BULK",
+              channelId,
+              ids: _ids,
+              __vml_cleanup: !0
+            });
+            unloadEntries.clear();
+          } catch (e) {}
+        };
+      cleanup(), MessageStore = ChannelMessages = void 0;
     }
-  }
-  function settings() {
-    return h(Settings, { host: "Valenced", version: import_plugin4.version });
-  }
-  return __toCommonJS(mobile_exports);
-})();
-return MessageLoggerPort;
+
+    // valenced/plugins/message-logger/mobile.ts
+    var h = import_common3.React.createElement,
+      sheetNames = /* @__PURE__ */new Set(["MessageLongPressActionSheet", "MessageActionSheet", "MessageActionsSheet"]),
+      rowKey = "message-logger-history",
+      disposeMenu;
+    function messageRef(props) {
+      var _a, _b, _c, _d, _e, _f, _g;
+      var message = (_b = (_a = props == null ? void 0 : props.message) != null ? _a : props == null ? void 0 : props.messageRecord) != null ? _b : props == null ? void 0 : props.targetMessage,
+        channelId = (_e = (_d = (_c = message == null ? void 0 : message.channel_id) != null ? _c : message == null ? void 0 : message.channelId) != null ? _d : props == null ? void 0 : props.channelId) != null ? _e : props == null ? void 0 : props.channel_id,
+        id = (_g = (_f = message == null ? void 0 : message.id) != null ? _f : props == null ? void 0 : props.messageId) != null ? _g : props == null ? void 0 : props.message_id;
+      if (typeof channelId == "string" && typeof id == "string") return {
+        channelId,
+        id
+      };
+    }
+    function insertRows(tree, Row, rows, depth = 0) {
+      var _a;
+      if (depth > 20) return tree;
+      if (Array.isArray(tree)) {
+        if (tree.some(child => (child == null ? void 0 : child.key) === rowKey)) return tree;
+        if (tree.some(child => (child == null ? void 0 : child.type) === Row)) return [...tree, ...rows];
+        for (var i = 0; i < tree.length; i++) {
+          var child = insertRows(tree[i], Row, rows, depth + 1);
+          if (child !== tree[i]) return [...tree.slice(0, i), child, ...tree.slice(i + 1)];
+        }
+        return tree;
+      }
+      if ((tree == null ? void 0 : tree.type) === Row) return [import_common3.React.cloneElement(tree, {
+        key: (_a = tree.key) != null ? _a : "message-logger-original-row"
+      }), ...rows];
+      if (!import_common3.React.isValidElement(tree) || tree.props.children == null) return tree;
+      var children = insertRows(tree.props.children, Row, rows, depth + 1);
+      return children === tree.props.children ? tree : import_common3.React.cloneElement(tree, {
+        children
+      });
+    }
+    function attachMenu() {
+      var active2 = !0,
+        remove,
+        retry,
+        attempts = 0;
+      function connect() {
+        if (!(!active2 || remove)) {
+          try {
+            var sheets = (0, import_metro3.findByProps)("openLazy", "hideActionSheet");
+            sheets != null && sheets.openLazy && (remove = (0, import_patcher2.before)("openLazy", sheets, args => {
+              var [lazy, key3, context] = args;
+              !sheetNames.has(key3) || typeof (lazy == null ? void 0 : lazy.then) != "function" || (args[0] = Promise.resolve(lazy).then(module => {
+                var _a;
+                if (!active2 || !(module != null && module.default)) return module;
+                var Row;
+                try {
+                  Row = (_a = (0, import_metro3.findByProps)("ActionSheetRow")) == null ? void 0 : _a.ActionSheetRow;
+                } catch (e) {
+                  return module;
+                }
+                if (!Row) return module;
+                var target = messageRef(context),
+                  wrappers = Array.from({
+                    length: 4
+                  }, () => /* @__PURE__ */new WeakMap()),
+                  nativeTypes = /* @__PURE__ */new Set([Row, import_common3.ReactNative.View, import_common3.ReactNative.Text, import_common3.ReactNative.Image, import_common3.ReactNative.ScrollView, import_common3.ReactNative.Pressable]),
+                  liveLog = props => {
+                    var ref = target != null ? target : messageRef(props);
+                    return ref && history.get(ref.channelId, ref.id);
+                  };
+                function transform(tree, props, level) {
+                  var _a2;
+                  if (!active2) return tree;
+                  var log = liveLog(props);
+                  if (target && !log) return tree;
+                  if (log) {
+                    var stillCurrent = () => active2 && history.get(log.channelId, log.id) === log,
+                      afterClose = action => {
+                        if (stillCurrent()) {
+                          try {
+                            sheets.hideActionSheet(key3);
+                          } catch (e) {}
+                          setTimeout(() => {
+                            stillCurrent() && action();
+                          }, 150);
+                        }
+                      },
+                      icon = (_a2 = (0, import_assets2.getAssetIDByName)("HistoryIcon")) != null ? _a2 : (0, import_assets2.getAssetIDByName)("ic_audit_log_24px"),
+                      withRows = insertRows(tree, Row, [h(Row, {
+                        key: rowKey,
+                        label: "View Message History",
+                        onPress: () => afterClose(() => openHistory(log.channelId, log.id)),
+                        icon: Row.Icon && icon != null ? h(Row.Icon, {
+                          source: icon
+                        }) : void 0
+                      }), h(Row, {
+                        key: "message-logger-clear",
+                        label: "Clear Message History",
+                        onPress: () => afterClose(() => confirmClear("Remove this message's saved history from this device.", () => {
+                          stillCurrent() && clearHistory(log.channelId, log.id);
+                        }))
+                      })]);
+                    if (withRows !== tree) return withRows;
+                  }
+                  if (level >= wrappers.length - 1) return tree;
+                  function walk(node, depth = 0) {
+                    if (depth > 20) return node;
+                    if (Array.isArray(node)) return node.map(child => walk(child, depth + 1));
+                    if (!import_common3.React.isValidElement(node) || node.key === rowKey) return node;
+                    var children = walk(node.props.children, depth + 1),
+                      type = nativeTypes.has(node.type) ? node.type : wrap(node.type, level + 1);
+                    return type !== node.type ? h(type, {
+                      ...node.props,
+                      key: node.key,
+                      children
+                    }) : children === node.props.children ? node : import_common3.React.cloneElement(node, {
+                      children
+                    });
+                  }
+                  return walk(tree);
+                }
+                function render(tree, props, level) {
+                  try {
+                    return transform(tree, props, level);
+                  } catch (e) {
+                    return tree;
+                  }
+                }
+                function wrap(component, level = 0) {
+                  var _a2;
+                  if (!component || !["object", "function"].includes(typeof component)) return component;
+                  var cache = wrappers[level];
+                  if (cache.has(component)) return cache.get(component);
+                  var wrapped = component;
+                  return component.$$typeof === /* @__PURE__ */Symbol.for("react.memo") ? wrapped = import_common3.React.memo(wrap(component.type, level), component.compare) : component.$$typeof === /* @__PURE__ */Symbol.for("react.forward_ref") ? wrapped = import_common3.React.forwardRef((props, ref) => render(component.render(props, ref), props, level)) : (_a2 = component.prototype) != null && _a2.isReactComponent ? wrapped = class extends component {
+                    render() {
+                      return render(super.render(), this.props, level);
+                    }
+                  } : typeof component == "function" && (wrapped = function (...params) {
+                    return render(component.apply(this, params), params[0], level);
+                  }), cache.set(component, wrapped), wrapped;
+                }
+                try {
+                  return {
+                    ...module,
+                    default: wrap(module.default)
+                  };
+                } catch (e) {
+                  return module;
+                }
+              }));
+            }));
+          } catch (e) {}
+          !remove && ++attempts < 20 && (retry = setTimeout(connect, 1500));
+        }
+      }
+      return connect(), () => {
+        active2 = !1, retry !== void 0 && clearTimeout(retry), remove == null || remove();
+      };
+    }
+    function onLoad2() {
+      onLoad(), disposeMenu != null || (disposeMenu = attachMenu());
+    }
+    function onUnload2() {
+      try {
+        disposeMenu == null || disposeMenu();
+      } finally {
+        disposeMenu = void 0, onUnload();
+      }
+    }
+    function settings() {
+      return h(Settings, {
+        host: "Valenced",
+        version: import_plugin4.version
+      });
+    }
+    return __toCommonJS(mobile_exports);
+  })();
+  return MessageLoggerPort;
 })()

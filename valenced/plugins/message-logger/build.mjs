@@ -1,6 +1,8 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
+import { transformSync } from '@babel/core';
+import transformBlockScoping from '@babel/plugin-transform-block-scoping';
 
 const result = await build({
     entryPoints: [fileURLToPath(new URL('mobile.ts', import.meta.url))],
@@ -23,7 +25,11 @@ const result = await build({
 });
 
 const output = new URL('bundle.js', import.meta.url);
-const script = '(() => {\n' + result.outputFiles[0].text + 'return MessageLoggerPort;\n})()\n';
+const wrapped = '(() => {\n' + result.outputFiles[0].text + 'return MessageLoggerPort;\n})()\n';
+// Lower captured loop bindings in esbuild's module helpers as well as the plugin source.
+const script = transformSync(wrapped, {
+    babelrc: false, configFile: false, sourceType: 'script', plugins: [transformBlockScoping],
+}).code.replace(/;$/, '') + '\n';
 if (process.argv.includes('--check')) {
     if (await readFile(output, 'utf8') !== script) throw new Error('Regenerate the Valenced Message Logger bundle.');
 } else {
