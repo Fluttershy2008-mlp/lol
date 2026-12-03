@@ -1830,14 +1830,27 @@
               "version": "*"
             }
           }
+        },
+        "1.0.0-beta8": {
+          "url": "https://raw.githubusercontent.com/Fluttershy2008-mlp/lol/main/valenced/pool/dev.fluttershy2008.message-logger@1.0.0-beta8.zip",
+          "sha256": "99f90d3f2fa342025f19fa8f9b74fdc9e03a02b0cbd81592168f7fec5e227712",
+          "size": 60291,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
         }
       },
       "channels": {
-        "latest": "1.0.0-beta7",
-        "beta": "1.0.0-beta7"
+        "latest": "1.0.0-beta8",
+        "beta": "1.0.0-beta8"
       },
       "name": "Message Logger (Valenced)",
-      "description": "View deleted messages, edit history and removed attachments. Open from message actions, Valenced settings or /messagelogger.",
+      "description": "View deleted messages, edit history and Android notification previews. Open from message actions, Valenced settings or /messagelogger.",
       "author": "Fluttershy2008-mlp <753962426407452713>",
       "icon": "ic_audit_log_24px",
       "contributors": [
