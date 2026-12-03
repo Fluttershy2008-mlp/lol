@@ -51,7 +51,9 @@ test('Message Logger beta3 reproduces the Android lifecycle error with Hermes bi
 
 test('Message Logger starts, opens settings, and reloads under Hermes bindings', async () => {
     const world = createWorld();
-    const script = hermesScopes(fs.readFileSync(path.join(root, '.build/plugins/message-logger/index.js'), 'utf8'));
+    const directory = path.join(root, '.build/plugins/message-logger');
+    const { version } = JSON.parse(fs.readFileSync(path.join(directory, 'manifest.json'), 'utf8'));
+    const script = hermesScopes(fs.readFileSync(path.join(directory, 'index.js'), 'utf8'));
     const options = realLoader(world.U)('message-logger', script)();
     const cleanups = [];
     const store = { loaded: true, cache: { ignoreBots: false }, async set(value) { this.cache = value; } };
@@ -64,7 +66,7 @@ test('Message Logger starts, opens settings, and reloads under Hermes bindings',
             assert.equal(commandCount(), 1);
             settings = await world.render({ options, api });
             const heading = settings.root.findAllByType('Text').find(row =>
-                Array.isArray(row.props.children) && row.props.children.join('') === 'Message Logger 1.0.0-beta5');
+                Array.isArray(row.props.children) && row.props.children.join('') === 'Message Logger ' + version);
             assert.ok(heading);
             const ignoreBots = settings.root.findAllByType('Switch').find(row => row.props.accessibilityLabel === 'Ignore bots');
             assert.equal(ignoreBots?.props.value, Boolean(run % 2));

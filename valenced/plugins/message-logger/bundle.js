@@ -254,14 +254,14 @@
           existing = records.get(k),
           before3 = snapshot(old);
         existing != null && existing.deletedAt && before3.content === "[deleted] " + existing.current.content && (before3.content = existing.current.content);
-        var after = {
+        var after2 = {
           content: typeof patch.content == "string" ? text(patch.content, limits.content) : before3.content,
           attachments: Array.isArray(patch.attachments) && options().logDeletedAttachments ? attachments(patch.attachments) : before3.attachments,
           time: (_b = date((_a2 = patch.edited_timestamp) != null ? _a2 : patch.editedTimestamp)) != null ? _b : new Date(now()).toISOString()
         };
-        if (before3.content === after.content && attachmentKey(before3.attachments) === attachmentKey(after.attachments)) return;
+        if (before3.content === after2.content && attachmentKey(before3.attachments) === attachmentKey(after2.attachments)) return;
         var log = existing != null ? existing : make(old);
-        return log.edits.push(before3), log.edits.length > limits.edits && (log.edits.shift(), log.droppedEdits++), log.current = after, log.changedAt = now(), save(log);
+        return log.edits.push(before3), log.edits.length > limits.edits && (log.edits.shift(), log.droppedEdits++), log.current = after2, log.changedAt = now(), save(log);
       }
       function recordDelete(message) {
         var _a2;
@@ -972,6 +972,12 @@ Last deletion: ` + retentionStatus.last), retentionStatus.labelFailures > 0 && /
       }) => channelId + ":" + id,
       current = entry => deleted.get(key2(entry)) === entry,
       label = content => content.startsWith(PREFIX) ? content : PREFIX + content;
+    function isRetainedDeletion(channelId, id) {
+      return active && deleted.has(key2({
+        channelId,
+        id
+      }));
+    }
     function getMessage({
       channelId,
       id
@@ -1392,7 +1398,7 @@ Last deletion: ` + retentionStatus.last), retentionStatus.labelFailures > 0 && /
     var h = import_common3.React.createElement,
       sheetNames = /* @__PURE__ */new Set(["MessageLongPressActionSheet", "MessageActionSheet", "MessageActionsSheet"]),
       rowKey = "message-logger-history",
-      disposeMenu;
+      disposeChat;
     function messageRef(props) {
       var _a, _b, _c, _d, _e, _f, _g;
       var message = (_b = (_a = props == null ? void 0 : props.message) != null ? _a : props == null ? void 0 : props.messageRecord) != null ? _b : props == null ? void 0 : props.targetMessage,
@@ -1402,6 +1408,61 @@ Last deletion: ` + retentionStatus.last), retentionStatus.labelFailures > 0 && /
         channelId,
         id
       };
+    }
+    function deletedTextColor() {
+      var _a, _b, _c, _d, _e, _f, _g, _h, _i, _j;
+      var theme;
+      try {
+        theme = (_c = (_b = (_a = valenced.discord.flux) == null ? void 0 : _a.Stores) == null ? void 0 : _b.ThemeStore) == null ? void 0 : _c.theme;
+        var tokens = (_e = (_d = valenced.discord.common.tokens) == null ? void 0 : _d.Tokens) == null ? void 0 : _e.default,
+          critical = (_f = tokens == null ? void 0 : tokens.colors) == null ? void 0 : _f.TEXT_FEEDBACK_CRITICAL;
+        if (critical != null) {
+          var color = import_common3.ReactNative.processColor((_h = (_g = tokens.internal) == null ? void 0 : _g.resolveSemanticColor) == null ? void 0 : _h.call(_g, theme, critical));
+          if (typeof color == "number") return color;
+        }
+      } catch (e) {}
+      return import_common3.ReactNative.processColor((theme != null ? theme : (_j = (_i = import_common3.ReactNative.Appearance) == null ? void 0 : _i.getColorScheme) == null ? void 0 : _j.call(_i)) === "light" ? "#b42331" : "#ff8589");
+    }
+    function attachDeletedMessageStyle() {
+      try {
+        var finders = valenced.modules.finders;
+        if (typeof finders.getModules != "function" || typeof import_common3.ReactNative.processColor != "function") return;
+        var highlight = {
+            backgroundColor: import_common3.ReactNative.processColor("#ed424526"),
+            gutterColor: import_common3.ReactNative.processColor("#ed4245")
+          },
+          patches2 = /* @__PURE__ */new Map(),
+          unsubscribe = finders.getModules(finders.filters.withName("RowManager"), ({
+            prototype
+          }) => {
+            if (!(typeof (prototype == null ? void 0 : prototype.generate) != "function" || patches2.has(prototype))) try {
+              patches2.set(prototype, (0, import_patcher2.after)("generate", prototype, ([data], row) => {
+                var _a, _b, _c, _d;
+                if (((_b = (_a = row == null ? void 0 : row.type) != null ? _a : row == null ? void 0 : row.rowType) != null ? _b : data == null ? void 0 : data.rowType) !== 1 || !(row != null && row.message)) return row;
+                var ref = (_c = messageRef(data)) != null ? _c : messageRef(row);
+                return !ref || row.message.id !== ref.id || !isRetainedDeletion(ref.channelId, ref.id) ? row : {
+                  ...row,
+                  message: {
+                    ...row.message,
+                    textColor: deletedTextColor()
+                  },
+                  backgroundHighlight: (_d = row.backgroundHighlight) != null ? _d : {
+                    ...highlight
+                  }
+                };
+              }));
+            } catch (e) {}
+          }, {
+            initialize: !1
+          });
+        return () => {
+          try {
+            unsubscribe();
+          } finally {
+            for (var remove of patches2.values()) remove();
+          }
+        };
+      } catch (e) {}
     }
     function insertRows(tree, Row, rows, depth = 0) {
       var _a;
@@ -1545,13 +1606,22 @@ Last deletion: ` + retentionStatus.last), retentionStatus.labelFailures > 0 && /
       };
     }
     function onLoad2() {
-      onLoad(), disposeMenu != null || (disposeMenu = attachMenu());
+      if (onLoad(), disposeChat) return;
+      var removeMenu = attachMenu(),
+        removeStyle = attachDeletedMessageStyle();
+      disposeChat = () => {
+        try {
+          removeStyle == null || removeStyle();
+        } finally {
+          removeMenu();
+        }
+      };
     }
     function onUnload2() {
       try {
-        disposeMenu == null || disposeMenu();
+        disposeChat == null || disposeChat();
       } finally {
-        disposeMenu = void 0, onUnload(cleanup => {
+        disposeChat = void 0, onUnload(cleanup => {
           globalThis.setTimeout(cleanup, 16);
         });
       }

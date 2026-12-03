@@ -2,22 +2,69 @@
 import { findByProps } from '@vendetta/metro';
 import { React, ReactNative as RN } from '@vendetta/metro/common';
 import { version } from '@vendetta/plugin';
-import { before } from '@vendetta/patcher';
+import { after, before } from '@vendetta/patcher';
 import { getAssetIDByName } from '@vendetta/ui/assets';
-import { onLoad as startLogger, onUnload as stopLogger } from '../../../vendetta-plugins/plugins/message-logger/src/index';
+import { isRetainedDeletion, onLoad as startLogger, onUnload as stopLogger } from '../../../vendetta-plugins/plugins/message-logger/src/index';
 import Settings, { confirmClear, openHistory } from '../../../vendetta-plugins/plugins/message-logger/src/settings';
 import { clearHistory, history } from '../../../vendetta-plugins/plugins/message-logger/src/state';
+
+declare const valenced: any;
 
 const h = React.createElement;
 const sheetNames = new Set(['MessageLongPressActionSheet', 'MessageActionSheet', 'MessageActionsSheet']);
 const rowKey = 'message-logger-history';
-let disposeMenu: (() => void) | undefined;
+let disposeChat: (() => void) | undefined;
 
 function messageRef(props: any) {
     const message = props?.message ?? props?.messageRecord ?? props?.targetMessage;
     const channelId = message?.channel_id ?? message?.channelId ?? props?.channelId ?? props?.channel_id;
     const id = message?.id ?? props?.messageId ?? props?.message_id;
     if (typeof channelId === 'string' && typeof id === 'string') return { channelId, id };
+}
+
+function deletedTextColor() {
+    let theme: string | undefined;
+    try {
+        theme = valenced.discord.flux?.Stores?.ThemeStore?.theme;
+        const tokens = valenced.discord.common.tokens?.Tokens?.default;
+        const critical = tokens?.colors?.TEXT_FEEDBACK_CRITICAL;
+        if (critical != null) {
+            const color = RN.processColor(tokens.internal?.resolveSemanticColor?.(theme, critical));
+            if (typeof color === 'number') return color;
+        }
+    } catch { /* Fall back to a red suited to the active theme. */ }
+    return RN.processColor((theme ?? RN.Appearance?.getColorScheme?.()) === 'light' ? '#b42331' : '#ff8589');
+}
+
+function attachDeletedMessageStyle() {
+    try {
+        const finders = valenced.modules.finders;
+        if (typeof finders.getModules !== 'function' || typeof RN.processColor !== 'function') return;
+        const highlight = {
+            backgroundColor: RN.processColor('#ed424526'),
+            gutterColor: RN.processColor('#ed4245'),
+        };
+        const patches = new Map<object, () => void>();
+        const unsubscribe = finders.getModules(finders.filters.withName('RowManager'), ({ prototype }: any) => {
+            if (typeof prototype?.generate !== 'function' || patches.has(prototype)) return;
+            try {
+                patches.set(prototype, after('generate', prototype, ([data]: any[], row: any) => {
+                    if ((row?.type ?? row?.rowType ?? data?.rowType) !== 1 || !row?.message) return row;
+                    const ref = messageRef(data) ?? messageRef(row);
+                    if (!ref || row.message.id !== ref.id || !isRetainedDeletion(ref.channelId, ref.id)) return row;
+                    return {
+                        ...row,
+                        message: { ...row.message, textColor: deletedTextColor() },
+                        backgroundHighlight: row.backgroundHighlight ?? { ...highlight },
+                    };
+                }));
+            } catch { /* Check other RowManager exports if this one cannot be patched. */ }
+        }, { initialize: false });
+        return () => {
+            try { unsubscribe(); }
+            finally { for (const remove of patches.values()) remove(); }
+        };
+    } catch { /* Keep logging available when the native renderer changes. */ }
 }
 
 function insertRows(tree: any, Row: any, rows: any[], depth = 0): any {
@@ -140,13 +187,19 @@ function attachMenu() {
 
 export function onLoad() {
     startLogger();
-    disposeMenu ??= attachMenu();
+    if (disposeChat) return;
+    const removeMenu = attachMenu();
+    const removeStyle = attachDeletedMessageStyle();
+    disposeChat = () => {
+        try { removeStyle?.(); }
+        finally { removeMenu(); }
+    };
 }
 
 export function onUnload() {
-    try { disposeMenu?.(); }
+    try { disposeChat?.(); }
     finally {
-        disposeMenu = undefined;
+        disposeChat = undefined;
         // Only retained-row cleanup may outlive the adapter's scoped timers.
         // The shared logger bounds retries and rejects stale generations.
         stopLogger(cleanup => { globalThis.setTimeout(cleanup, 16); });

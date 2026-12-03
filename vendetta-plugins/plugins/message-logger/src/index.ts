@@ -36,6 +36,10 @@ const key = ({ channelId, id }: Entry) => channelId + ":" + id;
 const current = (entry: Entry) => deleted.get(key(entry)) === entry;
 const label = (content: string) => content.startsWith(PREFIX) ? content : PREFIX + content;
 
+export function isRetainedDeletion(channelId: string, id: string) {
+  return active && deleted.has(key({ channelId, id }));
+}
+
 function getMessage({ channelId, id }: Entry) {
   // One unavailable store must not prevent the other cache from being read.
   for (const read of [

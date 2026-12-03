@@ -1,6 +1,6 @@
 # Message Logger for Valenced
 
-Update to **1.0.0-beta5** from the Valenced repository and restart Discord. Beta5 retains the Android Hermes startup fix and hardens deferred retained-message cleanup when the plugin stops during Flux dispatch. It uses the same plugin ID and settings as previous versions.
+Update to **1.0.0-beta6** from the Valenced repository and restart Discord. Retained deletions appear in red in chat with a subtle tint and the `[deleted]` label. The plugin uses the same ID and settings as previous versions.
 
 - **Settings → Valenced → Message Logger** opens the logging options and full history.
 - **`/messagelogger`** opens the history for the current chat. Switch to all channels to search across recorded messages.
