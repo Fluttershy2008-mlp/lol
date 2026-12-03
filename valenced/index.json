@@ -1804,11 +1804,24 @@
               "version": "*"
             }
           }
+        },
+        "1.0.0-beta6": {
+          "url": "https://raw.githubusercontent.com/Fluttershy2008-mlp/lol/main/valenced/pool/dev.fluttershy2008.message-logger@1.0.0-beta6.zip",
+          "sha256": "c52484eb4169cb3aac95b9ebe35ec43b0341a8a8f61582061198eb40ba5faa28",
+          "size": 41793,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
         }
       },
       "channels": {
-        "latest": "1.0.0-beta5",
-        "beta": "1.0.0-beta5"
+        "latest": "1.0.0-beta6",
+        "beta": "1.0.0-beta6"
       },
       "name": "Message Logger (Valenced)",
       "description": "View deleted messages, edit history and removed attachments. Open from message actions, Valenced settings or /messagelogger.",
