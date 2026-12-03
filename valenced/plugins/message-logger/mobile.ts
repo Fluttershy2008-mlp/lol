@@ -145,7 +145,12 @@ export function onLoad() {
 
 export function onUnload() {
     try { disposeMenu?.(); }
-    finally { disposeMenu = undefined; stopLogger(); }
+    finally {
+        disposeMenu = undefined;
+        // Only retained-row cleanup may outlive the adapter's scoped timers.
+        // The shared logger bounds retries and rejects stale generations.
+        stopLogger(cleanup => { globalThis.setTimeout(cleanup, 16); });
+    }
 }
 
 export function settings() {

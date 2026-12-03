@@ -1352,7 +1352,7 @@ Last deletion: ` + retentionStatus.last), retentionStatus.labelFailures > 0 && /
         throw onUnload(), error;
       }
     }
-    function onUnload() {
+    function onUnload(deferCleanup) {
       if (!active && !patches.length) return;
       var entries = new Map(deleted);
       for (var [id, job] of pending) entries.set(id, job.entry);
@@ -1362,11 +1362,13 @@ Last deletion: ` + retentionStatus.last), retentionStatus.labelFailures > 0 && /
         unpatch();
       } catch (e) {}
       var epoch = generation,
+        retries = 0,
         cleanup = () => {
           var _a, _b, _c;
-          if (cleanupTimer = void 0, !(active || epoch !== generation)) try {
+          if (cleanupTimer = void 0, !(active || epoch !== generation || !entries.size)) try {
             if ((_b = (_a = import_common2.FluxDispatcher).isDispatching) != null && _b.call(_a)) {
-              cleanupTimer = setTimeout(cleanup, 16);
+              if (++retries > 60) return;
+              deferCleanup ? deferCleanup(cleanup) : cleanupTimer = setTimeout(cleanup, 16);
               return;
             }
             var channels = /* @__PURE__ */new Map();
@@ -1549,7 +1551,7 @@ Last deletion: ` + retentionStatus.last), retentionStatus.labelFailures > 0 && /
       try {
         disposeMenu == null || disposeMenu();
       } finally {
-        disposeMenu = void 0, onUnload();
+        disposeMenu = void 0, onUnload(cleanup => { globalThis.setTimeout(cleanup, 16); });
       }
     }
     function settings() {

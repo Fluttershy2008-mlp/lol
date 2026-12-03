@@ -382,7 +382,9 @@ export function onLoad() {
   }
 }
 
-export function onUnload() {
+// Valenced disposes scoped timers immediately after onUnload returns. Its
+// mobile wrapper supplies a bounded host-timer retry for retained-row cleanup.
+export function onUnload(deferCleanup?: (fn: () => void) => void) {
   if (!active && !patches.length) return;
   // Include evictions waiting for cleanup, not just currently retained messages.
   const entries = new Map<string, Entry>(deleted);
@@ -396,11 +398,17 @@ export function onUnload() {
     try { unpatch(); } catch { /* Continue removing hooks. */ }
   }
   const epoch = generation;
+  let retries = 0;
   const cleanup = () => {
     cleanupTimer = undefined;
-    if (active || epoch !== generation) return;
+    if (active || epoch !== generation || !entries.size) return;
     try {
-      if (FluxDispatcher.isDispatching?.()) { cleanupTimer = setTimeout(cleanup, 16); return; }
+      if (FluxDispatcher.isDispatching?.()) {
+        if (++retries > 60) return;
+        if (deferCleanup) deferCleanup(cleanup);
+        else cleanupTimer = setTimeout(cleanup, 16);
+        return;
+      }
       const channels = new Map<string, string[]>();
       for (const entry of entries.values()) {
         const ids = channels.get(entry.channelId) ?? [];

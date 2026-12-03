@@ -54,26 +54,60 @@ test('Message Logger starts, opens settings, and reloads under Hermes bindings',
     const script = hermesScopes(fs.readFileSync(path.join(root, '.build/plugins/message-logger/index.js'), 'utf8'));
     const options = realLoader(world.U)('message-logger', script)();
     const cleanups = [];
-    const store = { loaded: true, cache: { ignoreBots: false }, async set() {} };
+    const store = { loaded: true, cache: { ignoreBots: false }, async set(value) { this.cache = value; } };
     const api = { unscoped: world.U, cleanup: fn => cleanups.push(fn), plugin: {}, jsonStorage: store };
-    const commandRegistered = () => world.commands.getBuiltInCommands(1).some(command => command.name === 'messagelogger');
-    for (let run = 0; run < 2; run++) {
+    const commandCount = () => world.commands.getBuiltInCommands(1).filter(command => command.name === 'messagelogger').length;
+    for (let run = 0; run < 5; run++) {
         await options.start(api);
         let settings;
         try {
-            assert.ok(commandRegistered());
+            assert.equal(commandCount(), 1);
             settings = await world.render({ options, api });
             const heading = settings.root.findAllByType('Text').find(row =>
-                Array.isArray(row.props.children) && row.props.children.join('') === 'Message Logger 1.0.0-beta4');
+                Array.isArray(row.props.children) && row.props.children.join('') === 'Message Logger 1.0.0-beta5');
             assert.ok(heading);
             const ignoreBots = settings.root.findAllByType('Switch').find(row => row.props.accessibilityLabel === 'Ignore bots');
-            assert.equal(ignoreBots?.props.value, false);
+            assert.equal(ignoreBots?.props.value, Boolean(run % 2));
+            await Renderer.act(async () => ignoreBots.props.onValueChange(!Boolean(run % 2)));
         } finally {
             if (settings) await Renderer.act(async () => settings.unmount());
             await options.stop();
             for (const cleanup of cleanups.splice(0).reverse()) await cleanup();
         }
-        assert.equal(commandRegistered(), false);
+        assert.equal(commandCount(), 0);
+        await options.stop();
+        assert.equal(commandCount(), 0);
+        assert.equal(store.cache.ignoreBots, !Boolean(run % 2));
+    }
+});
+
+test('Message Logger removes retained rows after stopping during Flux dispatch', async () => {
+    const world = createWorld();
+    const script = hermesScopes(fs.readFileSync(path.join(root, '.build/plugins/message-logger/index.js'), 'utf8'));
+    const options = realLoader(world.U)('message-logger-cleanup', script)();
+    const cleanups = [];
+    const api = { unscoped: world.U, cleanup: fn => cleanups.push(fn), plugin: {},
+        jsonStorage: { loaded: true, cache: { ignoreBots: false, ignoreSelf: false, keepDeletedInChat: true }, async set() {} } };
+    const message = world.messages[0];
+    const count = () => world.calls.filter(([kind, event]) => kind === 'dispatch' &&
+        event?.type === 'MESSAGE_DELETE_BULK' && event.__vml_cleanup && event.ids.includes(message.id)).length;
+    await options.start(api);
+    try {
+        await world.dispatcher.dispatch({ type: 'MESSAGE_DELETE', channelId: message.channel_id, id: message.id });
+        assert.equal(world.calls.some(([kind, event]) => kind === 'dispatch' && event?.type === 'MESSAGE_DELETE' && event.id === message.id), false);
+        world.dispatcher.isDispatching = () => true;
+        await options.stop();
+        for (const cleanup of cleanups.splice(0).reverse()) await cleanup();
+        assert.equal(count(), 0);
+        world.dispatcher.isDispatching = () => false;
+        // The Valenced adapter has already cancelled its scoped timers.
+        for (let attempt = 0; attempt < 20 && !count(); attempt++) await new Promise(resolve => setTimeout(resolve, 16));
+        assert.equal(count(), 1);
+        assert.equal(world.commands.getBuiltInCommands(1).filter(command => command.name === 'messagelogger').length, 0);
+    } finally {
+        world.dispatcher.isDispatching = () => false;
+        await options.stop();
+        for (const cleanup of cleanups.splice(0).reverse()) await cleanup();
     }
 });
 
