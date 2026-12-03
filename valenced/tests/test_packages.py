@@ -1,4 +1,5 @@
 import hashlib
+import io
 import importlib.util
 import json
 from pathlib import Path
@@ -157,6 +158,27 @@ class ValencedPackages(unittest.TestCase):
             self.assertEqual(hashlib.sha1(dex[32:]).digest(), dex[12:32])
             self.assertEqual(zlib.adler32(dex[12:]) & 0xffffffff, struct.unpack_from("<I", dex, 8)[0])
             self.assertIn(native["class"].replace(".", "/").encode(), dex)
+
+    def test_message_logger_ships_notification_bridge_matching_its_source(self):
+        plugin_id = "dev.fluttershy2008.message-logger"
+        directory = HERE / "plugins" / "message-logger"
+        index = json.loads((HERE / "index.json").read_text())["plugins"][plugin_id]
+        with zipfile.ZipFile(HERE / "pool" / f"{plugin_id}@{index['channels']['latest']}.zip") as package:
+            manifest = json.loads(package.read("manifest.json"))
+            native = manifest["dist"]["android"]
+            metadata = json.loads(package.read("native-source.json"))
+            payload = package.read(native["path"])
+            self.assertEqual(payload, (directory / "plugin.jar").read_bytes())
+            self.assertEqual(metadata["sha256"], hashlib.sha256(payload).hexdigest())
+            self.assertEqual(metadata["entryPoint"], native["class"])
+            for path, digest in metadata["sources"].items():
+                self.assertEqual(digest, hashlib.sha256(package.read(path)).hexdigest())
+            with zipfile.ZipFile(io.BytesIO(payload)) as jar:
+                self.assertEqual(jar.namelist(), ["classes.dex"])
+                dex = jar.read("classes.dex")
+                self.assertEqual(hashlib.sha1(dex[32:]).digest(), dex[12:32])
+                self.assertIn(native["class"].replace(".", "/").encode(), dex)
+                self.assertIn(b"receiving_user_id", dex)
 
 
 if __name__ == "__main__":

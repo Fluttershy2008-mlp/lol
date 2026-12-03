@@ -5,7 +5,7 @@ import { before, instead } from "@vendetta/patcher";
 import { getAssetIDByName } from "@vendetta/ui/assets";
 import { storage } from "@vendetta/plugin";
 import * as commands from "@vendetta/commands";
-import { history, configureHistory, forgetAccountHistory, initOptions, initSavedHistory, restoreAccountHistory,
+import { history, clearHistory, configureHistory, forgetAccountHistory, initOptions, initSavedHistory, restoreAccountHistory,
   resetHistory, retentionStatus, reportRetention, resetRetentionStatus } from "./state";
 import Settings, { openHistory, openSettings } from "./settings";
 import { registerSettingsShortcut } from "./shortcut";
@@ -330,16 +330,14 @@ export function onLoad(enableSavedHistory = false) {
         const channelId = event.channel?.id ?? event.channelId ?? event.channel_id;
         for (const entry of [...deleted.values()]) if (entry.channelId === channelId) forget(entry);
         for (const [id, job] of pending) if (job.entry.channelId === channelId) pending.delete(id);
-        if (typeof channelId === "string") history.clear(channelId);
+        if (typeof channelId === "string") clearHistory(channelId);
         return event;
       }
       if (event.type === "GUILD_DELETE" && !event.unavailable && !event.guild?.unavailable) {
         const guildId = event.guild?.id ?? event.guildId ?? event.guild_id ?? event.id;
         if (typeof guildId === "string") {
           for (const log of history.list()) if (log.guildId === guildId) {
-            history.clear(log.channelId, log.id);
-            const entry = deleted.get(key({ channelId: log.channelId, id: log.id }));
-            if (entry) release(entry);
+            clearHistory(log.channelId, log.id);
           }
         }
       }

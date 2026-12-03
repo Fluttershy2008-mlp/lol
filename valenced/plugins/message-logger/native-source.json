@@ -1,0 +1,8 @@
+{
+  "entryPoint": "dev.fluttershy2008.messagelogger.PushPreviews",
+  "minAndroidApi": 24,
+  "sources": {
+    "native/PushPreviews.java": "05a1f7eaa09db65edb56587a7314ac45c8b4adfd4e4682574141b7c7ccbab6d7"
+  },
+  "sha256": "fa11826e2cb74c4b3c880027668536bd9114bf2cd71eddcbcd08a0355bdf0221"
+}

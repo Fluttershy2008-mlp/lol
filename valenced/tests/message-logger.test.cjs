@@ -202,3 +202,61 @@ test('Message Logger archives a replayed deletion when its earlier copy reached 
     await w.advance(32);
     assert.equal(item.api.jsonStorage.cache.messageLoggerHistory, undefined);
 });
+
+test('Message Logger reopens Android push previews for the current account before chat has a message', async t => {
+    const w = createWorld({ curatedOnly: true });
+    w.messages.length = 0;
+    const preview = {
+        account: ACCOUNT, id: '900000000000000403', channelId: CHANNEL, authorId: FRIEND,
+        authorName: 'Notification sender', content: 'Hi hello', receivedAt: 1800000000000,
+    };
+    let notifications = [preview, { ...preview, account: FRIEND, id: '900000000000000404', content: 'Other account' }];
+    let rules;
+    w.U.modules.native.callNativeMethod = async (method, args) => {
+        if (method.endsWith('.notificationPreviews')) {
+            rules = JSON.parse(args[0]);
+            return JSON.stringify(notifications);
+        }
+        if (method.endsWith('.clearNotificationPreviews')) {
+            const [account, channel, id] = args;
+            notifications = notifications.filter(row => row.account !== account || (channel && row.channelId !== channel) || (id && row.id !== id));
+            return true;
+        }
+    };
+    const item = await w.start('message-logger');
+    const view = await w.render(item);
+    t.after(async () => {
+        await Renderer.act(async () => view.unmount());
+        await w.stop(item);
+        assert.equal(w.appListeners.size, 0);
+        assert.deepEqual(w.errors, []);
+    });
+    const press = label => view.root.findAllByType('Pressable').find(button => button.props.accessibilityLabel === label).props.onPress();
+    const records = () => view.root.findByType(w.RN.FlatList).props.data;
+    await Renderer.act(async () => { press('Open message history'); await w.advance(64); });
+    await Renderer.act(async () => { press('Notifications'); await w.advance(64); });
+    assert.equal(rules.account, ACCOUNT);
+    assert.equal(rules.enabled, true);
+    assert.equal(records().length, 1);
+    assert.equal(records()[0].current.content, 'Hi hello');
+    assert.equal(records()[0].fromNotification, true);
+    assert.equal(records()[0].deletedAt, null);
+    assert.equal(item.api.jsonStorage.cache.messageLoggerHistory, undefined);
+
+    await Renderer.act(async () => {
+        await w.dispatcher.dispatch({ type: 'MESSAGE_DELETE', channelId: CHANNEL, id: preview.id });
+        await w.advance(64);
+    });
+    assert.equal(records().length, 1);
+    assert.ok(records()[0].deletedAt);
+    assert.equal(item.api.jsonStorage.cache.messageLoggerHistory.accounts[0].records[0].current.content, 'Hi hello');
+    assert.equal(w.calls.some(([kind]) => ['receiveMessage', 'sendMessage', 'http'].includes(kind)), false);
+    await Renderer.act(async () => {
+        press('Clear all history');
+        w.alerts.at(-1)[2].find(button => button.text === 'Clear').onPress();
+        await w.advance(64);
+    });
+    assert.equal(records().length, 0);
+    assert.equal(notifications.length, 1);
+    assert.equal(notifications[0].account, FRIEND);
+});

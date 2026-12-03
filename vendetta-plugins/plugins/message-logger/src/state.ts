@@ -11,6 +11,10 @@ let channelStore: any, userStore: any;
 let clearRetained: ((channelId?: string, id?: string) => void) | undefined;
 let savedAccounts: SavedAccount[] = [];
 let archiveOwner: string | undefined;
+type PreviewBridge = (method: "notificationPreviews" | "clearNotificationPreviews", args: string[]) => Promise<unknown>;
+let previewBridge: PreviewBridge | undefined;
+let previewRevision = 0;
+let previewTasks = Promise.resolve();
 export const retentionStatus = { seen: 0, kept: 0, labelFailures: 0, last: "Waiting for a deletion", hooks: "" };
 export function reportRetention(update: Partial<typeof retentionStatus>) {
   Object.assign(retentionStatus, update);
@@ -31,10 +35,37 @@ export const history = createHistory({
   channel: id => channelStore?.getChannel?.(id),
   selfId: () => userStore?.getCurrentUser?.()?.id,
   changed: () => {
-    if (archiveOwner && storage.keepHistoryAfterRestart) saveAccount(archiveOwner, history.list());
+    if (archiveOwner && storage.keepHistoryAfterRestart) saveAccount(archiveOwner, history.savedList());
     notify();
   },
 });
+export function setNotificationPreviewBridge(bridge?: PreviewBridge) {
+  previewRevision++;
+  previewBridge = bridge;
+}
+export function hasNotificationPreviewBridge() { return Boolean(previewBridge); }
+function queuePreviewTask(task: () => Promise<void>) {
+  previewTasks = previewTasks.then(task).catch(() => { /* The Android bridge is optional for live history. */ });
+}
+export function refreshNotificationPreviews() {
+  const bridge = previewBridge;
+  const account = archiveOwner;
+  if (!bridge || !account) return;
+  const revision = ++previewRevision;
+  const ids = (value: unknown) => String(value ?? "").slice(0, 10_000).split(/[\s,;]+/).filter(id => /^\d{1,20}$/.test(id));
+  const rules = JSON.stringify({
+    account, enabled: Boolean(storage.keepHistoryAfterRestart && storage.logDeletes),
+    ignoreBots: Boolean(storage.ignoreBots), ignoreSelf: Boolean(storage.ignoreSelf),
+    users: ids(storage.ignoreUsers), channels: ids(storage.ignoreChannels), guilds: ids(storage.ignoreGuilds),
+  });
+  queuePreviewTask(async () => {
+    if (previewRevision !== revision) return;
+    const raw = await bridge("notificationPreviews", [rules]);
+    if (previewRevision !== revision || archiveOwner !== account || typeof raw !== "string") return;
+    history.setNotificationPreviews(account, JSON.parse(raw));
+    notify();
+  });
+}
 function saveAccount(id: string, records: Log[]) {
   const next = savedAccounts.filter(account => account.id !== id);
   if (records.length) next.unshift({ id, records });
@@ -57,17 +88,24 @@ export function restoreAccountHistory(id?: string) {
   const saved = id && storage.keepHistoryAfterRestart ? savedAccounts.find(account => account.id === id)?.records : undefined;
   history.restore(saved);
   archiveOwner = id;
+  refreshNotificationPreviews();
 }
 export function forgetAccountHistory(id?: string) {
   if (id && savedAccounts.some(account => account.id === id)) saveAccount(id, []);
+  const bridge = previewBridge;
+  if (id && bridge) {
+    previewRevision++;
+    queuePreviewTask(async () => { await bridge("notificationPreviews", [JSON.stringify({ account: id, enabled: false })]); });
+  }
 }
 export function setHistoryPersistence(enabled: boolean) {
   storage.keepHistoryAfterRestart = enabled;
-  if (enabled && archiveOwner) saveAccount(archiveOwner, history.list());
+  if (enabled && archiveOwner) saveAccount(archiveOwner, history.savedList());
   if (!enabled) {
     savedAccounts = [];
     delete storage.messageLoggerHistory;
   }
+  refreshNotificationPreviews();
 }
 export function configureHistory(channels: any, users: any, clear?: typeof clearRetained) {
   channelStore = channels; userStore = users; clearRetained = clear;
@@ -82,9 +120,16 @@ export function subscribeLogs(listener: () => void) {
 export function clearHistory(channelId?: string, id?: string) {
   clearRetained?.(channelId, id);
   history.clear(channelId, id);
+  const bridge = previewBridge;
+  const account = archiveOwner;
+  if (bridge && account) {
+    previewRevision++;
+    queuePreviewTask(async () => { await bridge("clearNotificationPreviews", [account, channelId ?? "", id ?? ""]); });
+  }
 }
 export function resetHistory() {
   archiveOwner = undefined;
+  previewRevision++;
   history.restore();
   if (timer !== undefined) clearTimeout(timer);
   timer = undefined;

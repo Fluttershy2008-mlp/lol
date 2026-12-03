@@ -1,4 +1,4 @@
-**Message Logger 1.0.0-beta7** keeps recorded deletions and edits in **Open message history** after a restart. Update from the Valenced repository and restart Discord. [Usage and source](plugins/message-logger/README.md).
+**Message Logger 1.0.0-beta8** saves Discord's Android notification previews. Open **Message Logger → Open message history → Notifications** after restarting Discord. [Usage and source](plugins/message-logger/README.md).
 
 **More Alts! 1.2.2-beta1** moves token entry into a separate dialog, fixes clipboard paste, and keeps the save result visible. Refresh this repository, select the Beta channel for More Alts!, then restart Discord. [Usage and source](plugins/more-alts/README.md).
 

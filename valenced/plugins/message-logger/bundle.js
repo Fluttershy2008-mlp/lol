@@ -192,12 +192,16 @@
         deletedAt,
         changedAt: value.changedAt,
         earlierEditsMissing: value.earlierEditsMissing === !0,
-        droppedEdits: Number.isSafeInteger(value.droppedEdits) && value.droppedEdits > 0 ? value.droppedEdits : 0
+        droppedEdits: Number.isSafeInteger(value.droppedEdits) && value.droppedEdits > 0 ? value.droppedEdits : 0,
+        ...(value.fromNotification === !0 ? {
+          fromNotification: !0
+        } : {})
       };
     }
     function createHistory(deps) {
       var _a;
       var records = /* @__PURE__ */new Map(),
+        previews = /* @__PURE__ */new Map(),
         costs = /* @__PURE__ */new Map(),
         received = /* @__PURE__ */new Map(),
         characters = 0,
@@ -212,14 +216,14 @@
           return (_a2 = deps.changed) == null ? void 0 : _a2.call(deps);
         };
       function metadata(message) {
-        var _a2, _b;
+        var _a2, _b, _c;
         var channel;
         try {
           channel = (_a2 = deps.channel) == null ? void 0 : _a2.call(deps, message.channel_id);
         } catch (e) {}
         return {
           guildId: text((_b = message.guild_id) != null ? _b : channel == null ? void 0 : channel.guild_id),
-          channelName: text(channel == null ? void 0 : channel.name) || "DM / channel " + text(message.channel_id),
+          channelName: text((_c = channel == null ? void 0 : channel.name) != null ? _c : message.channel_name) || "DM / channel " + text(message.channel_id),
           parentId: text(channel == null ? void 0 : channel.parent_id)
         };
       }
@@ -262,7 +266,10 @@
           deletedAt: null,
           changedAt: now(),
           earlierEditsMissing: !!((_h = message.edited_timestamp) != null ? _h : message.editedTimestamp),
-          droppedEdits: 0
+          droppedEdits: 0,
+          ...(message.fromNotification === !0 ? {
+            fromNotification: !0
+          } : {})
         };
       }
       function removeKey(k) {
@@ -301,7 +308,7 @@
           saved = records.get(k),
           recent = (_a2 = received.get(k)) == null ? void 0 : _a2.log;
         if (saved != null && saved.deletedAt) return;
-        var log = recent && (!saved || recent.changedAt > saved.changedAt) ? recent : saved;
+        var log = recent && (!saved || recent.changedAt > saved.changedAt) ? recent : saved != null ? saved : previews.get(k);
         if (log) return {
           id,
           channel_id: channelId,
@@ -313,7 +320,9 @@
           },
           content: log.current.content,
           attachments: log.current.attachments,
-          timestamp: log.current.time
+          timestamp: log.current.time,
+          channel_name: log.channelName,
+          fromNotification: log.fromNotification
         };
       }
       function recordEdit(old, patch) {
@@ -364,17 +373,43 @@
         });
       }
       function restore(saved) {
-        if (records.clear(), costs.clear(), received.clear(), characters = receivedCharacters = 0, Array.isArray(saved)) for (var value of saved.slice(0, limits.messages).reverse()) {
+        if (records.clear(), costs.clear(), received.clear(), previews.clear(), characters = receivedCharacters = 0, Array.isArray(saved)) for (var value of saved.slice(0, limits.messages).reverse()) {
           var log = savedLog(value);
           log && save(log, !1);
         }
         changed();
       }
+      function setNotificationPreviews(account, entries) {
+        if (previews.clear(), !!Array.isArray(entries)) for (var row of entries.slice(0, 80)) {
+          if ((row == null ? void 0 : row.account) !== account || typeof row.content != "string" || !row.content || typeof row.receivedAt != "number" || !date(row.receivedAt)) continue;
+          var message = {
+            id: row.id,
+            channel_id: row.channelId,
+            guild_id: row.guildId,
+            channel_name: row.channelName,
+            author: {
+              id: row.authorId,
+              globalName: row.authorName,
+              bot: row.bot === !0
+            },
+            content: row.content,
+            timestamp: row.receivedAt,
+            fromNotification: !0
+          };
+          if (ignore(message)) continue;
+          var log = make(message);
+          previews.set(key(log.channelId, log.id), {
+            ...log,
+            changedAt: row.receivedAt
+          });
+        }
+      }
       function clear(channelId, id) {
-        for (var [k, {
-          log
-        }] of received) (!channelId || log.channelId === channelId) && (!id || log.id === id) && forgetReceived(k);
-        for (var [_k2, record] of records) (!channelId || record.channelId === channelId) && (!id || record.id === id) && removeKey(_k2);
+        for (var [k, log] of previews) (!channelId || log.channelId === channelId) && (!id || log.id === id) && previews.delete(k);
+        for (var [_k2, {
+          log: _log
+        }] of received) (!channelId || _log.channelId === channelId) && (!id || _log.id === id) && forgetReceived(_k2);
+        for (var [_k3, record] of records) (!channelId || record.channelId === channelId) && (!id || record.id === id) && removeKey(_k3);
         changed();
       }
       return {
@@ -386,9 +421,14 @@
         restore,
         rememberReceived,
         previousMessage,
+        setNotificationPreviews,
         forgetMessage: (channelId, id) => forgetReceived(key(channelId, id)),
-        get: (channelId, id) => records.get(key(channelId, id)),
-        list: () => [...records.values()].reverse(),
+        get: (channelId, id) => {
+          var _a2;
+          return (_a2 = records.get(key(channelId, id))) != null ? _a2 : previews.get(key(channelId, id));
+        },
+        savedList: () => [...records.values()].reverse(),
+        list: () => [...[...records.values()].reverse(), ...[...previews].filter(([k]) => !records.has(k)).map(([, log]) => log)].sort((left, right) => right.changedAt - left.changedAt),
         size: () => records.size
       };
     }
@@ -402,6 +442,9 @@
       clearRetained,
       savedAccounts = [],
       archiveOwner,
+      previewBridge,
+      previewRevision = 0,
+      previewTasks = Promise.resolve(),
       retentionStatus = {
         seen: 0,
         kept: 0,
@@ -440,9 +483,39 @@
         return (_b = (_a = userStore == null ? void 0 : userStore.getCurrentUser) == null ? void 0 : _a.call(userStore)) == null ? void 0 : _b.id;
       },
       changed: () => {
-        archiveOwner && import_plugin.storage.keepHistoryAfterRestart && saveAccount(archiveOwner, history.list()), notify();
+        archiveOwner && import_plugin.storage.keepHistoryAfterRestart && saveAccount(archiveOwner, history.savedList()), notify();
       }
     });
+    function setNotificationPreviewBridge(bridge) {
+      previewRevision++, previewBridge = bridge;
+    }
+    function hasNotificationPreviewBridge() {
+      return !!previewBridge;
+    }
+    function queuePreviewTask(task) {
+      previewTasks = previewTasks.then(task).catch(() => {});
+    }
+    function refreshNotificationPreviews() {
+      var bridge = previewBridge,
+        account = archiveOwner;
+      if (!bridge || !account) return;
+      var revision = ++previewRevision,
+        ids2 = value => String(value != null ? value : "").slice(0, 1e4).split(/[\s,;]+/).filter(id => /^\d{1,20}$/.test(id)),
+        rules = JSON.stringify({
+          account,
+          enabled: !!(import_plugin.storage.keepHistoryAfterRestart && import_plugin.storage.logDeletes),
+          ignoreBots: !!import_plugin.storage.ignoreBots,
+          ignoreSelf: !!import_plugin.storage.ignoreSelf,
+          users: ids2(import_plugin.storage.ignoreUsers),
+          channels: ids2(import_plugin.storage.ignoreChannels),
+          guilds: ids2(import_plugin.storage.ignoreGuilds)
+        });
+      queuePreviewTask(async () => {
+        if (previewRevision !== revision) return;
+        var raw = await bridge("notificationPreviews", [rules]);
+        previewRevision !== revision || archiveOwner !== account || typeof raw != "string" || (history.setNotificationPreviews(account, JSON.parse(raw)), notify());
+      });
+    }
     function saveAccount(id, records) {
       var next = savedAccounts.filter(account => account.id !== id);
       records.length && next.unshift({
@@ -462,13 +535,20 @@
       var _a;
       archiveOwner = void 0;
       var saved = id && import_plugin.storage.keepHistoryAfterRestart ? (_a = savedAccounts.find(account => account.id === id)) == null ? void 0 : _a.records : void 0;
-      history.restore(saved), archiveOwner = id;
+      history.restore(saved), archiveOwner = id, refreshNotificationPreviews();
     }
     function forgetAccountHistory(id) {
       id && savedAccounts.some(account => account.id === id) && saveAccount(id, []);
+      var bridge = previewBridge;
+      id && bridge && (previewRevision++, queuePreviewTask(async () => {
+        await bridge("notificationPreviews", [JSON.stringify({
+          account: id,
+          enabled: !1
+        })]);
+      }));
     }
     function setHistoryPersistence(enabled) {
-      import_plugin.storage.keepHistoryAfterRestart = enabled, enabled && archiveOwner && saveAccount(archiveOwner, history.list()), enabled || (savedAccounts = [], delete import_plugin.storage.messageLoggerHistory);
+      import_plugin.storage.keepHistoryAfterRestart = enabled, enabled && archiveOwner && saveAccount(archiveOwner, history.savedList()), enabled || (savedAccounts = [], delete import_plugin.storage.messageLoggerHistory), refreshNotificationPreviews();
     }
     function configureHistory(channels, users, clear) {
       channelStore = channels, userStore = users, clearRetained = clear;
@@ -483,9 +563,14 @@
     }
     function clearHistory(channelId, id) {
       clearRetained == null || clearRetained(channelId, id), history.clear(channelId, id);
+      var bridge = previewBridge,
+        account = archiveOwner;
+      bridge && account && (previewRevision++, queuePreviewTask(async () => {
+        await bridge("clearNotificationPreviews", [account, channelId != null ? channelId : "", id != null ? id : ""]);
+      }));
     }
     function resetHistory() {
-      archiveOwner = void 0, history.restore(), timer !== void 0 && clearTimeout(timer), timer = void 0, notify();
+      archiveOwner = void 0, previewRevision++, history.restore(), timer !== void 0 && clearTimeout(timer), timer = void 0, notify();
     }
 
     // vendetta-plugins/plugins/message-logger/src/settings.tsx
@@ -611,19 +696,24 @@
           channelId: initialChannel
         } : null),
         [, refresh] = import_common.React.useState(0);
-      import_common.React.useEffect(() => subscribeLogs(() => refresh(n => n + 1)), []);
+      import_common.React.useEffect(() => {
+        var unsubscribe = subscribeLogs(() => refresh(n => n + 1));
+        return refreshNotificationPreviews(), unsubscribe;
+      }, []);
       var detail = selected && history.get(selected.channelId, selected.id),
         needle = query.trim().toLowerCase(),
-        logs = history.list().filter(log => channelOnly && initialChannel && log.channelId !== initialChannel || filter === "deleted" && !log.deletedAt || filter === "edited" && !log.edits.length ? !1 : needle ? [log.authorName, log.authorId, log.channelName, log.channelId, log.id, ...[...log.edits, log.current].map(v => v.content + " " + v.attachments.map(a => a.filename).join(" "))].join(" ").toLowerCase().includes(needle) : !0),
-        label2 = log => (log.deletedAt ? "DELETED" : "EDITED") + (log.edits.length ? " \xB7 " + log.edits.length + " saved edits" : ""),
-        heading = value => /* @__PURE__ */import_common.React.createElement(import_common.ReactNative.Text, {
-          style: {
-            color: palette.fg,
-            fontSize: 21,
-            fontWeight: "700",
-            marginVertical: 12
-          }
-        }, value);
+        logs = history.list().filter(log => channelOnly && initialChannel && log.channelId !== initialChannel || filter === "deleted" && !log.deletedAt || filter === "edited" && !log.edits.length || filter === "notifications" && !log.fromNotification ? !1 : needle ? [log.authorName, log.authorId, log.channelName, log.channelId, log.id, ...[...log.edits, log.current].map(v => v.content + " " + v.attachments.map(a => a.filename).join(" "))].join(" ").toLowerCase().includes(needle) : !0),
+        label2 = log => (log.deletedAt ? "DELETED" : log.edits.length ? "EDITED" : "NOTIFICATION") + (log.edits.length ? " \xB7 " + log.edits.length + " saved edits" : ""),
+        filters = [["all", "All"], ["deleted", "Deleted"], ["edited", "Edited"]];
+      hasNotificationPreviewBridge() && filters.push(["notifications", "Notifications"]);
+      var heading = value => /* @__PURE__ */import_common.React.createElement(import_common.ReactNative.Text, {
+        style: {
+          color: palette.fg,
+          fontSize: 21,
+          fontWeight: "700",
+          marginVertical: 12
+        }
+      }, value);
       return detail ? /* @__PURE__ */import_common.React.createElement(import_common.ReactNative.ScrollView, {
         style: {
           flex: 1,
@@ -649,7 +739,12 @@ Message: ` + detail.id), detail.deletedAt && /* @__PURE__ */import_common.React.
           color: palette.red,
           marginBottom: 12
         }
-      }, "Deleted ", time(detail.deletedAt)), (detail.earlierEditsMissing || detail.droppedEdits > 0) && /* @__PURE__ */import_common.React.createElement(import_common.ReactNative.Text, {
+      }, "Deleted ", time(detail.deletedAt)), detail.fromNotification && /* @__PURE__ */import_common.React.createElement(import_common.ReactNative.Text, {
+        style: {
+          color: palette.muted,
+          marginBottom: 12
+        }
+      }, "Saved from a Discord notification preview."), (detail.earlierEditsMissing || detail.droppedEdits > 0) && /* @__PURE__ */import_common.React.createElement(import_common.ReactNative.Text, {
         style: {
           color: palette.muted,
           marginBottom: 12
@@ -665,7 +760,7 @@ Message: ` + detail.id), detail.deletedAt && /* @__PURE__ */import_common.React.
         });
       }), /* @__PURE__ */import_common.React.createElement(VersionCard, {
         version: detail.current,
-        title: detail.deletedAt ? "Last recorded version before deletion" : "Latest recorded version",
+        title: detail.deletedAt ? "Last recorded version before deletion" : detail.edits.length ? "Latest recorded version" : "Notification preview",
         palette
       }), /* @__PURE__ */import_common.React.createElement(Button, {
         label: "Clear this message",
@@ -713,7 +808,7 @@ Message: ` + detail.id), detail.deletedAt && /* @__PURE__ */import_common.React.
           flexDirection: "row",
           flexWrap: "wrap"
         }
-      }, [["all", "All"], ["deleted", "Deleted"], ["edited", "Edited"]].map(([id, name]) => /* @__PURE__ */import_common.React.createElement(Button, {
+      }, filters.map(([id, name]) => /* @__PURE__ */import_common.React.createElement(Button, {
         key: id,
         label: (filter === id ? "\u2713 " : "") + name,
         color: palette.accent,
@@ -868,7 +963,7 @@ Last deletion: ` + retentionStatus.last), retentionStatus.labelFailures > 0 && /
           color: palette.muted,
           marginVertical: 14
         }
-      }, valenced2 ? "Saved deletions and edits are available in Open message history after a restart. Signing out clears the saved history for that account." : "History clears when you restart, disable the plugin or log out.", " Up to 200 messages, 50 per channel and 10 older versions per message. Text is limited to 4,000 characters per version."), switches.map(([key3, label2]) => /* @__PURE__ */import_common.React.createElement(import_common.ReactNative.View, {
+      }, valenced2 ? "Open message history shows saved deletions and edits after a restart. On Android, Notifications shows text saved from Discord pushes. Signing out clears this account\u2019s saved history." : "History clears when you restart, disable the plugin or log out.", " Up to 200 messages, 50 per channel and 10 older versions per message. Text is limited to 4,000 characters per version."), switches.map(([key3, label2]) => /* @__PURE__ */import_common.React.createElement(import_common.ReactNative.View, {
         key: key3,
         style: {
           flexDirection: "row",
@@ -887,7 +982,7 @@ Last deletion: ` + retentionStatus.last), retentionStatus.labelFailures > 0 && /
         accessibilityLabel: label2,
         value: !!import_plugin2.storage[key3],
         onValueChange: value => {
-          key3 === "keepHistoryAfterRestart" ? setHistoryPersistence(value) : import_plugin2.storage[key3] = value;
+          key3 === "keepHistoryAfterRestart" ? setHistoryPersistence(value) : (import_plugin2.storage[key3] = value, refreshNotificationPreviews());
         }
       }))), /* @__PURE__ */import_common.React.createElement(import_common.ReactNative.Text, {
         style: {
@@ -924,6 +1019,7 @@ Last deletion: ` + retentionStatus.last), retentionStatus.labelFailures > 0 && /
           autoCorrect: !1,
           autoCapitalize: "none",
           maxLength: 1e4,
+          onEndEditing: refreshNotificationPreviews,
           value: String((_a = import_plugin2.storage[key3]) != null ? _a : ""),
           onChangeText: value => {
             import_plugin2.storage[key3] = value;
@@ -1405,32 +1501,23 @@ Last deletion: ` + retentionStatus.last), retentionStatus.labelFailures > 0 && /
               var _channelId = (_h = (_g2 = (_f2 = event.channel) == null ? void 0 : _f2.id) != null ? _g2 : event.channelId) != null ? _h : event.channel_id;
               for (var _entry of [...deleted.values()]) _entry.channelId === _channelId && forget(_entry);
               for (var [_id, job] of pending) job.entry.channelId === _channelId && pending.delete(_id);
-              return typeof _channelId == "string" && history.clear(_channelId), event;
+              return typeof _channelId == "string" && clearHistory(_channelId), event;
             }
             if (event.type === "GUILD_DELETE" && !event.unavailable && !((_i = event.guild) != null && _i.unavailable)) {
               var guildId = (_m = (_l = (_k = (_j = event.guild) == null ? void 0 : _j.id) != null ? _k : event.guildId) != null ? _l : event.guild_id) != null ? _m : event.id;
-              if (typeof guildId == "string") {
-                for (var log of history.list()) if (log.guildId === guildId) {
-                  history.clear(log.channelId, log.id);
-                  var _entry2 = deleted.get(key2({
-                    channelId: log.channelId,
-                    id: log.id
-                  }));
-                  _entry2 && release(_entry2);
-                }
-              }
+              if (typeof guildId == "string") for (var log of history.list()) log.guildId === guildId && clearHistory(log.channelId, log.id);
             }
             if (event.type === "MESSAGE_UPDATE") {
               var _message = event.message,
-                _entry3 = {
+                _entry2 = {
                   id: (_o = (_n = _message == null ? void 0 : _message.id) != null ? _n : event.id) != null ? _o : event.messageId,
                   channelId: (_r = (_q = (_p = _message == null ? void 0 : _message.channel_id) != null ? _p : _message == null ? void 0 : _message.channelId) != null ? _q : event.channelId) != null ? _r : event.channel_id
                 };
-              if (!event.__vml_synthetic && _message && typeof _entry3.id == "string" && typeof _entry3.channelId == "string") try {
-                var previous = (_s = forHistory(getMessage(_entry3), _entry3)) != null ? _s : persistOnDevice ? history.previousMessage(_entry3.channelId, _entry3.id) : void 0;
-                history.recordEdit(previous, forHistory(_message, _entry3));
+              if (!event.__vml_synthetic && _message && typeof _entry2.id == "string" && typeof _entry2.channelId == "string") try {
+                var previous = (_s = forHistory(getMessage(_entry2), _entry2)) != null ? _s : persistOnDevice ? history.previousMessage(_entry2.channelId, _entry2.id) : void 0;
+                history.recordEdit(previous, forHistory(_message, _entry2));
               } catch (e) {}
-              return labelSupported && _message && typeof _message.content == "string" && deleted.has(key2(_entry3)) ? {
+              return labelSupported && _message && typeof _message.content == "string" && deleted.has(key2(_entry2)) ? {
                 ...event,
                 message: {
                   ..._message,
@@ -1564,9 +1651,9 @@ Last deletion: ` + retentionStatus.last), retentionStatus.labelFailures > 0 && /
               return;
             }
             var channels = /* @__PURE__ */new Map();
-            for (var _entry4 of entries.values()) {
-              var ids2 = (_c = channels.get(_entry4.channelId)) != null ? _c : [];
-              ids2.push(_entry4.id), channels.set(_entry4.channelId, ids2);
+            for (var _entry3 of entries.values()) {
+              var ids2 = (_c = channels.get(_entry3.channelId)) != null ? _c : [];
+              ids2.push(_entry3.id), channels.set(_entry3.channelId, ids2);
             }
             for (var [channelId, _ids] of channels) dispatchSafely({
               type: "MESSAGE_DELETE_BULK",
@@ -1792,10 +1879,20 @@ Last deletion: ` + retentionStatus.last), retentionStatus.labelFailures > 0 && /
       };
     }
     function onLoad2() {
-      if (onLoad(!0), disposeChat) return;
-      var removeMenu = attachMenu(),
+      var _a, _b, _c;
+      if (disposeChat) return;
+      var native = valenced.modules.native;
+      ((_a = import_common3.ReactNative.Platform) == null ? void 0 : _a.OS) === "android" && typeof (native == null ? void 0 : native.callNativeMethod) == "function" && setNotificationPreviewBridge(async (method, args) => {
+        var _a2;
+        var response = await native.callNativeMethod("dev.fluttershy2008.message-logger." + method, args);
+        return (_a2 = response == null ? void 0 : response.result) != null ? _a2 : response;
+      }), onLoad(!0);
+      var appState = (_c = (_b = import_common3.ReactNative.AppState) == null ? void 0 : _b.addEventListener) == null ? void 0 : _c.call(_b, "change", refreshNotificationPreviews),
+        removeMenu = attachMenu(),
         removeStyle = attachDeletedMessageStyle();
       disposeChat = () => {
+        var _a2;
+        (_a2 = appState == null ? void 0 : appState.remove) == null || _a2.call(appState);
         try {
           removeStyle == null || removeStyle();
         } finally {
@@ -1807,7 +1904,7 @@ Last deletion: ` + retentionStatus.last), retentionStatus.labelFailures > 0 && /
       try {
         disposeChat == null || disposeChat();
       } finally {
-        disposeChat = void 0, onUnload(cleanup => {
+        disposeChat = void 0, setNotificationPreviewBridge(void 0), onUnload(cleanup => {
           globalThis.setTimeout(cleanup, 16);
         });
       }

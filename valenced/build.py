@@ -246,8 +246,18 @@ def build(check=False, release=False):
             mobile_directory = HERE / "plugins" / slug
             mobile_bundle = mobile_directory / "bundle.js"
             transformed = mobile_bundle.read_text().strip()
-            manifest["description"] = ("View deleted messages, edit history and removed attachments. "
+            manifest["description"] = ("View deleted messages, edit history and Android notification previews. "
                                        "Open from message actions, Valenced settings or /messagelogger.")
+            native_info_path = mobile_directory / "native-source.json"
+            native_info = json.loads(native_info_path.read_text())
+            native_payload_path = mobile_directory / "plugin.jar"
+            native_payload = native_payload_path.read_bytes()
+            if hashlib.sha256(native_payload).hexdigest() != native_info["sha256"]:
+                raise RuntimeError("Rebuild the Message Logger Android payload.")
+            for relative, digest in native_info["sources"].items():
+                if hashlib.sha256((mobile_directory / relative).read_bytes()).hexdigest() != digest:
+                    raise RuntimeError("Message Logger Android source changed. Rebuild plugin.jar.")
+            manifest["dist"]["android"] = {"path": "plugin.jar", "class": native_info["entryPoint"]}
         if slug == "relationship-notifier":
             mobile_path = HERE / "plugins" / slug / "mobile.js"
             mobile_source = mobile_path.read_text()
@@ -509,6 +519,14 @@ def build(check=False, release=False):
                 "sha256": hashlib.sha256(mobile_bundle.read_bytes()).hexdigest(),
             }
             files["README.md"] = (mobile_directory / "README.md").read_bytes()
+            files["plugin.jar"] = native_payload
+            files["native-source.json"] = native_info_path.read_bytes()
+            for path in sorted((mobile_directory / "native").rglob("*")):
+                if path.is_file() and path.suffix in (".java", ".py"):
+                    files[path.relative_to(mobile_directory).as_posix()] = path.read_bytes()
+            source_info[manifest["id"]]["android"] = {
+                "path": native_payload_path.relative_to(ROOT).as_posix(), "sha256": native_info["sha256"],
+            }
             files["NOTICE.txt"] += ("Valenced mobile source and build: https://github.com/Fluttershy2008-mlp/lol/tree/main/valenced/plugins/message-logger\n"
                                     "Shared logger source: https://github.com/Fluttershy2008-mlp/lol/tree/main/vendetta-plugins/plugins/message-logger\n")
         if slug == "hide-blocked-and-ignored-messages":

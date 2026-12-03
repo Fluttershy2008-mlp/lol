@@ -6,7 +6,7 @@ import { after, before } from '@vendetta/patcher';
 import { getAssetIDByName } from '@vendetta/ui/assets';
 import { isRetainedDeletion, onLoad as startLogger, onUnload as stopLogger } from '../../../vendetta-plugins/plugins/message-logger/src/index';
 import Settings, { confirmClear, openHistory } from '../../../vendetta-plugins/plugins/message-logger/src/settings';
-import { clearHistory, history } from '../../../vendetta-plugins/plugins/message-logger/src/state';
+import { clearHistory, history, refreshNotificationPreviews, setNotificationPreviewBridge } from '../../../vendetta-plugins/plugins/message-logger/src/state';
 
 declare const valenced: any;
 
@@ -186,11 +186,20 @@ function attachMenu() {
 }
 
 export function onLoad() {
-    startLogger(true);
     if (disposeChat) return;
+    const native = valenced.modules.native;
+    if (RN.Platform?.OS === 'android' && typeof native?.callNativeMethod === 'function') {
+        setNotificationPreviewBridge(async (method, args) => {
+            const response = await native.callNativeMethod('dev.fluttershy2008.message-logger.' + method, args);
+            return response?.result ?? response;
+        });
+    }
+    startLogger(true);
+    const appState = RN.AppState?.addEventListener?.('change', refreshNotificationPreviews);
     const removeMenu = attachMenu();
     const removeStyle = attachDeletedMessageStyle();
     disposeChat = () => {
+        appState?.remove?.();
         try { removeStyle?.(); }
         finally { removeMenu(); }
     };
@@ -200,6 +209,7 @@ export function onUnload() {
     try { disposeChat?.(); }
     finally {
         disposeChat = undefined;
+        setNotificationPreviewBridge(undefined);
         // Only retained-row cleanup may outlive the adapter's scoped timers.
         // The shared logger bounds retries and rejects stale generations.
         stopLogger(cleanup => { globalThis.setTimeout(cleanup, 16); });

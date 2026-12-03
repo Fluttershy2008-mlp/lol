@@ -12,6 +12,7 @@ export type Log = {
   authorId: string; authorName: string; bot: boolean; parentId: string;
   current: Version; edits: Version[]; deletedAt: string | null; changedAt: number;
   earlierEditsMissing: boolean; droppedEdits: number;
+  fromNotification?: true;
 };
 const text = (v: unknown, max = 200) => typeof v === "string" ? v.slice(0, max) : "";
 const date = (v: any): string | null => {
@@ -49,6 +50,7 @@ function savedLog(value: any): Log | undefined {
     bot: value.bot === true, parentId: text(value.parentId), current, edits, deletedAt, changedAt: value.changedAt,
     earlierEditsMissing: value.earlierEditsMissing === true,
     droppedEdits: Number.isSafeInteger(value.droppedEdits) && value.droppedEdits > 0 ? value.droppedEdits : 0,
+    ...(value.fromNotification === true ? { fromNotification: true } : {}),
   };
 }
 
@@ -57,6 +59,7 @@ export function createHistory(deps: {
   changed?: () => void; now?: () => number;
 }) {
   const records = new Map<string, Log>();
+  const previews = new Map<string, Log>();
   const costs = new Map<string, number>();
   const received = new Map<string, { log: Log; cost: number }>();
   let characters = 0;
@@ -69,7 +72,7 @@ export function createHistory(deps: {
     try { channel = deps.channel?.(message.channel_id); } catch { /* Optional store. */ }
     return {
       guildId: text(message.guild_id ?? channel?.guild_id),
-      channelName: text(channel?.name) || "DM / channel " + text(message.channel_id),
+      channelName: text(channel?.name ?? message.channel_name) || "DM / channel " + text(message.channel_id),
       parentId: text(channel?.parent_id),
     };
   }
@@ -103,6 +106,7 @@ export function createHistory(deps: {
       authorId: text(message.author?.id), authorName: text(message.author?.globalName ?? message.author?.global_name ?? message.author?.username) || "Unknown user",
       bot: Boolean(message.author?.bot), current: snapshot(message), edits: [], deletedAt: null,
       changedAt: now(), earlierEditsMissing: Boolean(message.edited_timestamp ?? message.editedTimestamp), droppedEdits: 0,
+      ...(message.fromNotification === true ? { fromNotification: true } : {}),
     };
   }
   function removeKey(k: string) {
@@ -142,12 +146,13 @@ export function createHistory(deps: {
     const saved = records.get(k);
     const recent = received.get(k)?.log;
     if (saved?.deletedAt) return;
-    const log = recent && (!saved || recent.changedAt > saved.changedAt) ? recent : saved;
+    const log = recent && (!saved || recent.changedAt > saved.changedAt) ? recent : saved ?? previews.get(k);
     if (!log) return;
     return {
       id, channel_id: channelId, guild_id: log.guildId,
       author: { id: log.authorId, globalName: log.authorName, bot: log.bot },
       content: log.current.content, attachments: log.current.attachments, timestamp: log.current.time,
+      channel_name: log.channelName, fromNotification: log.fromNotification,
     };
   }
   function recordEdit(old: any, patch: any) {
@@ -183,7 +188,7 @@ export function createHistory(deps: {
     return save({ ...log, current: snapshot(message), deletedAt: new Date(now()).toISOString(), changedAt: now() });
   }
   function restore(saved?: unknown) {
-    records.clear(); costs.clear(); received.clear();
+    records.clear(); costs.clear(); received.clear(); previews.clear();
     characters = receivedCharacters = 0;
     if (Array.isArray(saved)) {
       for (const value of saved.slice(0, limits.messages).reverse()) {
@@ -193,16 +198,35 @@ export function createHistory(deps: {
     }
     changed();
   }
+  function setNotificationPreviews(account: string, entries: unknown) {
+    previews.clear();
+    if (!Array.isArray(entries)) return;
+    for (const row of entries.slice(0, 80)) {
+      if (row?.account !== account || typeof row.content !== "string" || !row.content
+        || typeof row.receivedAt !== "number" || !date(row.receivedAt)) continue;
+      const message = {
+        id: row.id, channel_id: row.channelId, guild_id: row.guildId, channel_name: row.channelName,
+        author: { id: row.authorId, globalName: row.authorName, bot: row.bot === true },
+        content: row.content, timestamp: row.receivedAt, fromNotification: true,
+      };
+      if (ignore(message)) continue;
+      const log = make(message);
+      previews.set(key(log.channelId, log.id), { ...log, changedAt: row.receivedAt });
+    }
+  }
   function clear(channelId?: string, id?: string) {
+    for (const [k, log] of previews) if ((!channelId || log.channelId === channelId) && (!id || log.id === id)) previews.delete(k);
     for (const [k, { log }] of received) if ((!channelId || log.channelId === channelId) && (!id || log.id === id)) forgetReceived(k);
     for (const [k, record] of records) if ((!channelId || record.channelId === channelId) && (!id || record.id === id)) removeKey(k);
     changed();
   }
   return {
-    ignore, ignoreReason, recordEdit, recordDelete, clear, restore, rememberReceived, previousMessage,
+    ignore, ignoreReason, recordEdit, recordDelete, clear, restore, rememberReceived, previousMessage, setNotificationPreviews,
     forgetMessage: (channelId: string, id: string) => forgetReceived(key(channelId, id)),
-    get: (channelId: string, id: string) => records.get(key(channelId, id)),
-    list: () => [...records.values()].reverse(),
+    get: (channelId: string, id: string) => records.get(key(channelId, id)) ?? previews.get(key(channelId, id)),
+    savedList: () => [...records.values()].reverse(),
+    list: () => [...[...records.values()].reverse(), ...[...previews].filter(([k]) => !records.has(k)).map(([, log]) => log)]
+      .sort((left, right) => right.changedAt - left.changedAt),
     size: () => records.size,
   };
 }
