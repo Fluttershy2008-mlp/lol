@@ -1727,14 +1727,27 @@
               "version": "*"
             }
           }
+        },
+        "1.0.0-beta2": {
+          "url": "https://raw.githubusercontent.com/Fluttershy2008-mlp/lol/main/valenced/pool/dev.fluttershy2008.message-load-retry@1.0.0-beta2.zip",
+          "sha256": "0e70152cf493469cd96eaab7265faf3a4b7b3dfdc93ba625fb0bd0f0f71189a6",
+          "size": 5296,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
         }
       },
       "channels": {
-        "latest": "1.0.0-beta1",
-        "beta": "1.0.0-beta1"
+        "latest": "1.0.0-beta2",
+        "beta": "1.0.0-beta2"
       },
       "name": "Message Load Retry",
-      "description": "Automatically retries when Discord fails to load messages in the chat you are viewing.",
+      "description": "Recovers stuck Load More Messages pages and retries failed message loads in the open chat.",
       "author": "Fluttershy2008-mlp <753962426407452713>",
       "icon": "ChatIcon"
     },

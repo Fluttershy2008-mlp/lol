@@ -262,8 +262,8 @@
     },
     "dev.fluttershy2008.message-load-retry": {
       "path": "valenced/plugins/message-load-retry/index.js",
-      "sha256": "e83769e975c47ec83746b5008eb070b6956882c1fc81fcfdf827dbba84e84faf",
-      "originalVersion": "1.0.0-beta1",
+      "sha256": "4c658cfaa03aa9ae9b8f60d6eca8bdd7c424fd63ffc6017168aabef4aab46324",
+      "originalVersion": "1.0.0-beta2",
       "kind": "native-plugin"
     },
     "dev.fluttershy2008.purge-my-messages": {
