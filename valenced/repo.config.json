@@ -20,7 +20,7 @@
     "valid-user": "1.0.0-beta7",
     "hide-blocked-and-ignored-messages": "1.0.0-beta26",
     "auto-text": "1.0.0-beta4",
-    "message-logger": "1.0.0-beta6",
+    "message-logger": "1.0.0-beta7",
     "relationship-notifier": "1.0.0-beta6"
   },
   "sourceRefs": {

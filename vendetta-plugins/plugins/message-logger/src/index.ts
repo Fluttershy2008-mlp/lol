@@ -1,11 +1,12 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later. Includes BSD-3-Clause code; see NOTICE. */
-import { findByProps } from "@vendetta/metro";
+import { findByProps, findByStoreName } from "@vendetta/metro";
 import { FluxDispatcher, React, ReactNative } from "@vendetta/metro/common";
 import { before, instead } from "@vendetta/patcher";
 import { getAssetIDByName } from "@vendetta/ui/assets";
 import { storage } from "@vendetta/plugin";
 import * as commands from "@vendetta/commands";
-import { history, configureHistory, initOptions, resetHistory, retentionStatus, reportRetention, resetRetentionStatus } from "./state";
+import { history, configureHistory, forgetAccountHistory, initOptions, initSavedHistory, restoreAccountHistory,
+  resetHistory, retentionStatus, reportRetention, resetRetentionStatus } from "./state";
 import Settings, { openHistory, openSettings } from "./settings";
 import { registerSettingsShortcut } from "./shortcut";
 
@@ -186,15 +187,18 @@ function scheduleWork() {
   }, 16);
 }
 
-function retain(entry: Entry) {
+function retain(entry: Entry, useHistory: boolean) {
   reportRetention({ seen: retentionStatus.seen + 1 });
-  const message = forHistory(getMessage(entry), entry);
-  if (!message) { reportRetention({ last: "Message was not in Discord's local cache" }); return false; }
+  const cached = forHistory(getMessage(entry), entry);
+  const message = cached ?? (useHistory ? history.previousMessage(entry.channelId, entry.id) : undefined);
+  history.forgetMessage(entry.channelId, entry.id);
+  if (!message) { reportRetention({ last: "No copy of this message was available" }); return false; }
   if (message.channel_id !== entry.channelId || message.id !== entry.id) return false;
   const reason = history.ignoreReason(message);
   if (reason) { reportRetention({ last: reason }); return false; }
   if (deleted.has(key(entry))) return true;
   history.recordDelete(message);
+  if (!cached) { reportRetention({ last: "Saved to history from an earlier copy" }); return false; }
   if (!storage.keepDeletedInChat) { reportRetention({ last: "Saved to history only — Keep deleted messages in chat is off" }); return false; }
   // The separate viewer can still record the event when chat retention is full.
   if (pending.size >= MAX_PENDING - 1 || pending.has(key(entry))) { reportRetention({ last: "Saved to history only — chat retention queue is full" }); return false; }
@@ -233,8 +237,9 @@ function resetWork() {
   requests.clear();
 }
 
-export function onLoad() {
+export function onLoad(enableSavedHistory = false) {
   if (active) return;
+  const persistOnDevice = enableSavedHistory === true;
   initOptions();
   resetRetentionStatus();
   labelSupported = true;
@@ -248,7 +253,32 @@ export function onLoad() {
   }
   active = true;
   const optionalModule = (...props: string[]) => { try { return findByProps(...props); } catch { return undefined; } };
-  configureHistory(optionalModule("getChannel", "getDMFromUserId"), optionalModule("getCurrentUser"), (channelId, id) => {
+  let users: any;
+  function currentUser() {
+    if (!users && persistOnDevice) {
+      try { users = findByStoreName?.("UserStore"); } catch { /* Try the initialized Metro exports. */ }
+    }
+    users ??= optionalModule("getCurrentUser", "getUser") ?? optionalModule("getCurrentUser");
+    return users?.getCurrentUser?.();
+  }
+  function currentAccount() {
+    try {
+      const id = currentUser()?.id;
+      if (typeof id === "string" && /^\d{1,20}$/.test(id)) return id;
+    } catch { /* User data can be unavailable before login. */ }
+  }
+  let account = persistOnDevice ? currentAccount() : undefined;
+  let departingAccount: string | undefined;
+  function syncAccount(connectedUser?: string) {
+    const next = currentAccount();
+    if (next && next === departingAccount && next !== connectedUser) return;
+    departingAccount = undefined;
+    if (next === account) return;
+    account = next;
+    resetWork();
+    restoreAccountHistory(account);
+  }
+  configureHistory(optionalModule("getChannel", "getDMFromUserId"), { getCurrentUser: currentUser }, (channelId, id) => {
     for (const entry of [...deleted.values()]) {
       if ((!channelId || entry.channelId === channelId) && (!id || entry.id === id)) release(entry);
     }
@@ -261,13 +291,40 @@ export function onLoad() {
   for (const [id, entry] of unloadEntries) pending.set(id, { entry, remove: true });
   unloadEntries.clear();
   try {
+    if (persistOnDevice) {
+      initSavedHistory();
+      restoreAccountHistory(account);
+      if (typeof users?.addChangeListener === "function" && typeof users?.removeChangeListener === "function") {
+        const onUserChange = () => { if (active) syncAccount(); };
+        users.addChangeListener(onUserChange);
+        patches.push(() => users.removeChangeListener(onUserChange));
+      }
+    }
     const transformEvent = (event: any) => {
       if (!active || !event) return event;
       if (event.type === "LOGOUT" || event.type === "LOGOUT_START" || event.type === "LOGIN_SUCCESS") {
-        // Account transitions must not mix one account's message history with another.
+        if (persistOnDevice) {
+          if (event.type !== "LOGIN_SUCCESS") forgetAccountHistory(account ?? departingAccount);
+          departingAccount = account ?? departingAccount;
+          account = undefined;
+        }
         resetHistory();
         resetWork();
         return event;
+      }
+      if (persistOnDevice) {
+        if (event.type === "CONNECTION_OPEN") syncAccount(event.user?.id);
+        else if (event.type === "POST_CONNECTION_OPEN") syncAccount(event.user?.id ?? currentAccount());
+        else if (typeof event.type === "string" && event.type.startsWith("MESSAGE_")) syncAccount();
+        if (!account) return event;
+        if (event.type === "MESSAGE_CREATE" && !event.optimistic && !event.__vml_synthetic) {
+          const message = event.message;
+          const channelId = message?.channel_id ?? message?.channelId ?? event.channelId;
+          if (typeof message?.id === "string" && typeof channelId === "string" && message.state !== "SENDING") {
+            history.rememberReceived(forHistory(message, { id: message.id, channelId }));
+          }
+          return event;
+        }
       }
       if (event.type === "CHANNEL_DELETE") {
         const channelId = event.channel?.id ?? event.channelId ?? event.channel_id;
@@ -290,7 +347,11 @@ export function onLoad() {
         const message = event.message;
         const entry = { id: message?.id ?? event.id ?? event.messageId, channelId: message?.channel_id ?? message?.channelId ?? event.channelId ?? event.channel_id };
         if (!event.__vml_synthetic && message && typeof entry.id === "string" && typeof entry.channelId === "string") {
-          try { history.recordEdit(forHistory(getMessage(entry), entry), forHistory(message, entry)); }
+          try {
+            const previous = forHistory(getMessage(entry), entry)
+              ?? (persistOnDevice ? history.previousMessage(entry.channelId, entry.id) : undefined);
+            history.recordEdit(previous, forHistory(message, entry));
+          }
           catch { /* Logging must not prevent Discord from applying a real edit. */ }
         }
         if (labelSupported && message && typeof message.content === "string"
@@ -311,7 +372,7 @@ export function onLoad() {
       const remaining: string[] = [];
       for (const id of ids) {
         try {
-          if (typeof id !== "string" || !retain({ channelId, id })) {
+          if (typeof id !== "string" || !retain({ channelId, id }, persistOnDevice)) {
             if (typeof id === "string") forget({ channelId, id });
             remaining.push(id);
           }

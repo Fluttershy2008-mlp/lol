@@ -3,7 +3,7 @@ import { React, ReactNative as RN } from "@vendetta/metro/common";
 import { findByProps } from "@vendetta/metro";
 import { storage } from "@vendetta/plugin";
 import { useProxy } from "@vendetta/storage";
-import { history, subscribeLogs, clearHistory, retentionStatus } from "./state";
+import { history, subscribeLogs, clearHistory, retentionStatus, setHistoryPersistence } from "./state";
 import type { Log, Version } from "./history";
 
 function usePalette() {
@@ -74,14 +74,14 @@ export function HistoryView({ initialChannel, initialMessage, onBack }: { initia
     {(detail.earlierEditsMissing || detail.droppedEdits > 0) && <RN.Text style={{ color: palette.muted, marginBottom: 12 }}>Earlier versions are unavailable or exceeded the history limit.</RN.Text>}
     {detail.edits.map((version, i) => <VersionCard key={i} version={version} next={detail.edits[i + 1] ?? detail.current}
       title={i === 0 ? "Earlier version" : "Edit " + i} palette={palette} />)}
-    <VersionCard version={detail.current} title={detail.deletedAt ? "Last version before deletion" : "Latest recorded version"} palette={palette} />
+    <VersionCard version={detail.current} title={detail.deletedAt ? "Last recorded version before deletion" : "Latest recorded version"} palette={palette} />
     <Button label="Clear this message" color={palette.red} background={palette.card} onPress={() => confirmClear("Remove this message's saved history from this device.", () => { clearHistory(detail.channelId, detail.id); setSelected(null); })} />
     <Button label="Clear this channel" color={palette.red} onPress={() => confirmClear("Remove all saved history for this channel.", () => { clearHistory(detail.channelId); setSelected(null); })} />
   </RN.ScrollView>;
   return <RN.View style={{ flex: 1, backgroundColor: palette.bg, padding: 16 }}>
     {onBack && <Button label="Back to settings" color={palette.accent} onPress={onBack} />}
     {heading("Message history · " + logs.length)}
-    <RN.Text style={{ color: palette.muted, marginBottom: 12 }}>Local, temporary history. Tap a message to see its versions. Attachment links may expire.</RN.Text>
+    <RN.Text style={{ color: palette.muted, marginBottom: 12 }}>Tap a message to see its saved versions. Attachment links may expire.</RN.Text>
     <RN.TextInput accessibilityLabel="Search message history" value={query} onChangeText={setQuery} placeholder="Search text, author, channel or ID" placeholderTextColor={palette.muted}
       style={{ color: palette.fg, backgroundColor: palette.card, borderRadius: 8, padding: 12, marginBottom: 8 }} />
     <RN.View style={{ flexDirection: "row", flexWrap: "wrap" }}>
@@ -89,7 +89,7 @@ export function HistoryView({ initialChannel, initialMessage, onBack }: { initia
     </RN.View>
     {initialChannel && <Button label={channelOnly ? "This channel · Show all channels" : "All channels · Show this channel"} color={palette.accent} onPress={() => setChannelOnly(!channelOnly)} />}
     <RN.FlatList data={logs} keyExtractor={(log: Log) => log.channelId + ":" + log.id} initialNumToRender={10} maxToRenderPerBatch={10} windowSize={5}
-      keyboardShouldPersistTaps="handled" ListEmptyComponent={<RN.Text style={{ color: palette.muted, paddingVertical: 24 }}>No matching history yet. Only messages cached while this plugin is running can be recorded.</RN.Text>}
+      keyboardShouldPersistTaps="handled" ListEmptyComponent={<RN.Text style={{ color: palette.muted, paddingVertical: 24 }}>No matching history yet. A message can be logged when Discord delivers its edit or deletion and an earlier copy is available.</RN.Text>}
       renderItem={({ item }: { item: Log }) => <RN.Pressable accessibilityRole="button" accessibilityLabel={item.authorName + ", " + label(item)}
         onPress={() => setSelected({ id: item.id, channelId: item.channelId })} style={{ backgroundColor: palette.card, borderRadius: 10, padding: 14, marginVertical: 5 }}>
         <RN.Text style={{ color: item.deletedAt ? palette.red : palette.accent, fontSize: 12, fontWeight: "700" }}>{label(item)}</RN.Text>
@@ -129,9 +129,11 @@ export default function Settings({ host = "Revenge", version = "2.0.3" } = {}) {
   const [, refresh] = React.useState(0);
   React.useEffect(() => subscribeLogs(() => refresh((n: number) => n + 1)), []);
   if (showHistory) return <HistoryView onBack={() => setShowHistory(false)} />;
+  const valenced = host === "Valenced";
   const switches = [
     ["logDeletes", "Log deleted messages"], ["logEdits", "Log edits"],
     ["logDeletedAttachments", "Save attachment details"], ["keepDeletedInChat", "Keep deleted messages in chat"],
+    ...(valenced ? [["keepHistoryAfterRestart", "Keep history after restart"]] : []),
     ["ignoreBots", "Ignore bots"], ["ignoreSelf", "Ignore my messages"], ["nopk", "Ignore PluralKit originals"],
   ];
   return <RN.ScrollView style={{ flex: 1, backgroundColor: palette.bg }} contentContainerStyle={{ padding: 20 }} keyboardShouldPersistTaps="handled">
@@ -140,10 +142,15 @@ export default function Settings({ host = "Revenge", version = "2.0.3" } = {}) {
     <Button label="Open message history" color={palette.accent} background={palette.card} onPress={() => setShowHistory(true)} />
     <RN.Text selectable style={{ color: palette.muted, marginVertical: 10 }}>{"Deletions seen: " + retentionStatus.seen + " · Kept in chat: " + retentionStatus.kept + "\nLast deletion: " + retentionStatus.last}</RN.Text>
     {retentionStatus.labelFailures > 0 && <RN.Text style={{ color: palette.muted, marginBottom: 10 }}>Your Discord build rejected the deleted label. Messages are kept with their original text for this session.</RN.Text>}
-    <RN.Text style={{ color: palette.muted, marginVertical: 14 }}>History clears when you restart, disable the plugin or log out. Limits: 200 messages total, 50 per channel, 10 older versions per message, plus a total memory cap. Text is limited to 4,000 characters per version.</RN.Text>
+    <RN.Text style={{ color: palette.muted, marginVertical: 14 }}>{valenced
+      ? "Saved deletions and edits are available in Open message history after a restart. Signing out clears the saved history for that account."
+      : "History clears when you restart, disable the plugin or log out."} Up to 200 messages, 50 per channel and 10 older versions per message. Text is limited to 4,000 characters per version.</RN.Text>
     {switches.map(([key, label]) => <RN.View key={key} style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingVertical: 10 }}>
       <RN.Text style={{ color: palette.fg, fontSize: 16, flex: 1, paddingRight: 12 }}>{label}</RN.Text>
-      <RN.Switch accessibilityLabel={label} value={Boolean(storage[key])} onValueChange={value => { storage[key] = value; }} />
+      <RN.Switch accessibilityLabel={label} value={Boolean(storage[key])} onValueChange={value => {
+        if (key === "keepHistoryAfterRestart") setHistoryPersistence(value);
+        else storage[key] = value;
+      }} />
     </RN.View>)}
     <RN.Text style={{ color: palette.muted, marginVertical: 10 }}>PluralKit is optional and only checks IDs for messages retained in chat. It sends no message text or Discord credentials. Attachment records store names and links, not media files.</RN.Text>
     <RN.Text style={{ color: palette.fg, fontSize: 18, fontWeight: "600", marginTop: 16 }}>Ignore lists</RN.Text>

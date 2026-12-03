@@ -29,13 +29,38 @@ function attachments(value: any): Attachment[] {
 }
 const attachmentKey = (items: Attachment[]) => JSON.stringify(items.map(a => [a.id, a.filename]));
 
+function savedVersion(value: any): Version | undefined {
+  if (typeof value?.content !== "string") return;
+  return { content: text(value.content, limits.content), attachments: attachments(value.attachments), time: date(value.time) };
+}
+
+function savedLog(value: any): Log | undefined {
+  if (typeof value?.id !== "string" || typeof value.channelId !== "string"
+    || !value.id || !value.channelId || value.id.length > 32 || value.channelId.length > 32
+    || typeof value.changedAt !== "number" || !date(value.changedAt)) return;
+  const current = savedVersion(value.current);
+  if (!current) return;
+  const edits = Array.isArray(value.edits) ? value.edits.slice(-limits.edits).map(savedVersion).filter(Boolean) as Version[] : [];
+  const deletedAt = date(value.deletedAt);
+  if (!deletedAt && !edits.length) return;
+  return {
+    id: value.id, channelId: value.channelId, guildId: text(value.guildId), channelName: text(value.channelName),
+    authorId: text(value.authorId), authorName: text(value.authorName) || "Unknown user",
+    bot: value.bot === true, parentId: text(value.parentId), current, edits, deletedAt, changedAt: value.changedAt,
+    earlierEditsMissing: value.earlierEditsMissing === true,
+    droppedEdits: Number.isSafeInteger(value.droppedEdits) && value.droppedEdits > 0 ? value.droppedEdits : 0,
+  };
+}
+
 export function createHistory(deps: {
   options: () => any; channel?: (id: string) => any; selfId?: () => string | undefined;
   changed?: () => void; now?: () => number;
 }) {
   const records = new Map<string, Log>();
   const costs = new Map<string, number>();
+  const received = new Map<string, { log: Log; cost: number }>();
   let characters = 0;
+  let receivedCharacters = 0;
   const now = deps.now ?? Date.now;
   const options = () => ({ ...defaults, ...deps.options() });
   const changed = () => deps.changed?.();
@@ -84,7 +109,7 @@ export function createHistory(deps: {
     characters -= costs.get(k) ?? 0;
     costs.delete(k); records.delete(k);
   }
-  function save(log: Log) {
+  function save(log: Log, notify = true) {
     const k = key(log.channelId, log.id);
     removeKey(k);
     records.set(k, log);
@@ -93,12 +118,45 @@ export function createHistory(deps: {
     const channel = [...records].filter(([, r]) => r.channelId === log.channelId);
     while (channel.length > limits.perChannel) removeKey(channel.shift()![0]);
     while (records.size > limits.messages || characters > limits.characters) removeKey(records.keys().next().value!);
-    changed();
+    if (notify) changed();
     return log;
   }
+  function forgetReceived(k: string) {
+    receivedCharacters -= received.get(k)?.cost ?? 0;
+    received.delete(k);
+  }
+  function saveReceived(log: Log) {
+    const k = key(log.channelId, log.id);
+    const cost = JSON.stringify(log).length;
+    forgetReceived(k);
+    received.set(k, { log, cost });
+    receivedCharacters += cost;
+    while (received.size > limits.messages || receivedCharacters > limits.characters) forgetReceived(received.keys().next().value!);
+  }
+  function rememberReceived(message: any) {
+    if (typeof message?.author?.id !== "string" || (ignore(message) && ignore(message, true))) return;
+    saveReceived(make(message));
+  }
+  function previousMessage(channelId: string, id: string) {
+    const k = key(channelId, id);
+    const saved = records.get(k);
+    const recent = received.get(k)?.log;
+    if (saved?.deletedAt) return;
+    const log = recent && (!saved || recent.changedAt > saved.changedAt) ? recent : saved;
+    if (!log) return;
+    return {
+      id, channel_id: channelId, guild_id: log.guildId,
+      author: { id: log.authorId, globalName: log.authorName, bot: log.bot },
+      content: log.current.content, attachments: log.current.attachments, timestamp: log.current.time,
+    };
+  }
   function recordEdit(old: any, patch: any) {
-    if (ignore(old, true) || !patch || old.id !== patch.id || old.channel_id !== patch.channel_id || (Number(patch.flags) & 64)) return;
+    if (!old || !patch || old.id !== patch.id || old.channel_id !== patch.channel_id) return;
     const k = key(old.channel_id, old.id), existing = records.get(k);
+    if (Number(patch.flags) & 64) { forgetReceived(k); return; }
+    const recent = received.get(k)?.log;
+    const logEdit = !ignore(old, true);
+    if (!recent && !logEdit) return;
     const before = snapshot(old);
     // The in-chat label is synthetic and must never enter edit history.
     if (existing?.deletedAt && before.content === "[deleted] " + existing.current.content) before.content = existing.current.content;
@@ -108,25 +166,41 @@ export function createHistory(deps: {
       time: date(patch.edited_timestamp ?? patch.editedTimestamp) ?? new Date(now()).toISOString(),
     };
     if (before.content === after.content && attachmentKey(before.attachments) === attachmentKey(after.attachments)) return;
+    if (recent) {
+      if (!logEdit && ignore(old)) forgetReceived(k);
+      else saveReceived({ ...recent, current: after, changedAt: now() });
+    }
+    if (!logEdit) return;
     const log = existing ?? make(old);
-    log.edits.push(before);
-    if (log.edits.length > limits.edits) { log.edits.shift(); log.droppedEdits++; }
-    log.current = after; log.changedAt = now();
-    return save(log);
+    const edits = [...log.edits, before];
+    const droppedEdits = log.droppedEdits + Math.max(0, edits.length - limits.edits);
+    return save({ ...log, edits: edits.slice(-limits.edits), droppedEdits, current: after, changedAt: now() });
   }
   function recordDelete(message: any) {
     if (ignore(message)) return;
     const k = key(message.channel_id, message.id), log = records.get(k) ?? make(message);
     if (log.deletedAt) return log;
-    log.current = snapshot(message); log.deletedAt = new Date(now()).toISOString(); log.changedAt = now();
-    return save(log);
+    return save({ ...log, current: snapshot(message), deletedAt: new Date(now()).toISOString(), changedAt: now() });
+  }
+  function restore(saved?: unknown) {
+    records.clear(); costs.clear(); received.clear();
+    characters = receivedCharacters = 0;
+    if (Array.isArray(saved)) {
+      for (const value of saved.slice(0, limits.messages).reverse()) {
+        const log = savedLog(value);
+        if (log) save(log, false);
+      }
+    }
+    changed();
   }
   function clear(channelId?: string, id?: string) {
+    for (const [k, { log }] of received) if ((!channelId || log.channelId === channelId) && (!id || log.id === id)) forgetReceived(k);
     for (const [k, record] of records) if ((!channelId || record.channelId === channelId) && (!id || record.id === id)) removeKey(k);
     changed();
   }
   return {
-    ignore, ignoreReason, recordEdit, recordDelete, clear,
+    ignore, ignoreReason, recordEdit, recordDelete, clear, restore, rememberReceived, previousMessage,
+    forgetMessage: (channelId: string, id: string) => forgetReceived(key(channelId, id)),
     get: (channelId: string, id: string) => records.get(key(channelId, id)),
     list: () => [...records.values()].reverse(),
     size: () => records.size,

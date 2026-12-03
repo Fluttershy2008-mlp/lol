@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');
 const path = require('node:path');
 const { test } = require('node:test');
-const { createWorld, React, Renderer, CHANNEL } = require('../../revenge-next/tests/next-harness.cjs');
+const { createWorld, React, Renderer, CHANNEL, ACCOUNT, FRIEND } = require('../../revenge-next/tests/next-harness.cjs');
 const h = React.createElement;
 
 test('Message Logger bundle matches its source', () => {
@@ -121,4 +121,84 @@ test('Message Logger opens the selected edit and clears only its local history',
     });
     assert.equal(rows(await openMenu(), 'View Message History').length, 0);
     assert.equal(w.calls.some(call => call[0] === 'http' || call[0] === 'sendMessage'), false);
+});
+
+test('Message Logger saves history before stop and restores it only for the same signed-in account', async t => {
+    const original = createWorld({ curatedOnly: true });
+    const item = await original.start('message-logger');
+    t.after(() => original.stop(item));
+    const message = original.messages[0];
+    await original.dispatcher.dispatch({ type: 'MESSAGE_UPDATE', message: {
+        id: message.id, channel_id: CHANNEL, content: 'Edited before closing',
+    } });
+    message.content = 'Edited before closing';
+    await original.dispatcher.dispatch({ type: 'MESSAGE_DELETE', channelId: CHANNEL, id: message.id });
+    await original.advance(32);
+    const saved = structuredClone(item.api.jsonStorage.cache);
+    assert.equal(saved.keepHistoryAfterRestart, true);
+    assert.equal(saved.messageLoggerHistory.accounts[0].id, ACCOUNT);
+    assert.equal(saved.messageLoggerHistory.accounts[0].records[0].current.content, 'Edited before closing');
+    await original.stop(item);
+    assert.deepEqual(item.api.jsonStorage.cache.messageLoggerHistory, saved.messageLoggerHistory);
+
+    const reopened = createWorld({ curatedOnly: true });
+    reopened.messages.length = 0;
+    const afterRestart = await reopened.start('message-logger', saved);
+    const view = await reopened.render(afterRestart);
+    t.after(async () => {
+        await Renderer.act(async () => view.unmount());
+        await reopened.stop(afterRestart);
+        assert.equal(reopened.stores.UserStore.listeners.size, 0);
+        assert.deepEqual(reopened.errors, []);
+    });
+    const press = label => view.root.findAllByType('Pressable').find(button => button.props.accessibilityLabel === label).props.onPress();
+    const records = () => view.root.findByType(reopened.RN.FlatList).props.data;
+    await Renderer.act(async () => press('Open message history'));
+    assert.equal(records().length, 1);
+    assert.equal(records()[0].edits[0].content, 'A test message');
+    assert.equal(records()[0].current.content, 'Edited before closing');
+    assert.ok(records()[0].deletedAt);
+    assert.equal(reopened.calls.some(([kind]) => ['receiveMessage', 'sendMessage', 'http'].includes(kind)), false);
+    await Renderer.act(async () => { reopened.setAccount(FRIEND); await reopened.advance(32); });
+    assert.equal(records().length, 0);
+    await Renderer.act(async () => { reopened.setAccount(ACCOUNT); await reopened.advance(32); });
+    assert.equal(records().length, 1);
+
+    await Renderer.act(async () => {
+        press('Clear all history');
+        reopened.alerts.at(-1)[2].find(button => button.text === 'Clear').onPress();
+        await reopened.advance(32);
+    });
+    assert.equal(records().length, 0);
+    assert.equal(afterRestart.api.jsonStorage.cache.messageLoggerHistory, undefined);
+});
+
+test('Message Logger archives a replayed deletion when its earlier copy reached the client', async t => {
+    const w = createWorld({ curatedOnly: true });
+    const item = await w.start('message-logger', { logEdits: false });
+    t.after(() => w.stop(item));
+    const message = { id: '900000000000000105', channel_id: CHANNEL, content: 'Received in the background', author: w.users[FRIEND] };
+    await w.dispatcher.dispatch({ type: 'MESSAGE_CREATE', message });
+    assert.equal(w.stores.MessageStore.getMessage(CHANNEL, message.id), undefined);
+    assert.equal(item.api.jsonStorage.cache.messageLoggerHistory, undefined);
+
+    await w.dispatcher.dispatch({ type: 'CONNECTION_OPEN', user: { id: ACCOUNT } });
+    await w.dispatcher.dispatch({ type: 'MESSAGE_UPDATE', message: { id: message.id, channel_id: CHANNEL, content: 'Latest received text' } });
+    await w.dispatcher.dispatch({ type: 'MESSAGE_DELETE', channelId: CHANNEL, id: message.id });
+    await w.dispatcher.dispatch({ type: 'MESSAGE_DELETE', channelId: CHANNEL, id: '900000000000000106' });
+    await w.advance(32);
+    const saved = item.api.jsonStorage.cache.messageLoggerHistory.accounts[0].records;
+    assert.equal(saved.length, 1);
+    assert.equal(saved[0].id, message.id);
+    assert.equal(saved[0].current.content, 'Latest received text');
+    assert.ok(saved[0].deletedAt);
+    assert.equal(saved[0].edits.length, 0);
+    assert.ok(w.calls.some(([kind, event]) => kind === 'dispatch' && event.type === 'MESSAGE_DELETE' && event.id === message.id));
+    assert.ok(!w.calls.some(([kind, event]) => kind === 'dispatch' && event.__vml_synthetic));
+
+    await w.dispatcher.dispatch({ type: 'LOGOUT_START' });
+    await w.dispatcher.dispatch({ type: 'MESSAGE_CREATE', message });
+    await w.dispatcher.dispatch({ type: 'MESSAGE_DELETE', channelId: CHANNEL, id: message.id });
+    await w.advance(32);
+    assert.equal(item.api.jsonStorage.cache.messageLoggerHistory, undefined);
 });

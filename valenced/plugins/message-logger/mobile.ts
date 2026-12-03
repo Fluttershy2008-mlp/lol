@@ -186,7 +186,7 @@ function attachMenu() {
 }
 
 export function onLoad() {
-    startLogger();
+    startLogger(true);
     if (disposeChat) return;
     const removeMenu = attachMenu();
     const removeStyle = attachDeletedMessageStyle();
