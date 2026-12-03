@@ -1,0 +1,6 @@
+Purge My Messages for Valenced
+Original JavaScript plugin for Fluttershy's Valenced Repository.
+Uses the Valenced plugin API and Discord's native request client.
+
+Source on GitHub
+https://github.com/Fluttershy2008-mlp/lol/tree/main/valenced/plugins/purge-my-messages

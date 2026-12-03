@@ -266,6 +266,12 @@
       "originalVersion": "1.0.0-beta1",
       "kind": "native-plugin"
     },
+    "dev.fluttershy2008.purge-my-messages": {
+      "path": "valenced/plugins/purge-my-messages/index.js",
+      "sha256": "e7a6cab0e92cbc2775c7e9de8d4ec8bd89857f1f1466bb1d1d6a3f5377a3d9ad",
+      "originalVersion": "1.0.0-beta2",
+      "kind": "native-plugin"
+    },
     "dev.fluttershy2008.birthday-badge": {
       "path": "valenced/plugins/birthday-badge/index.js",
       "sha256": "eb44fd11908ed92cf2472c9ec84e56486b3ffc9b687ad4eb66ed6dcbf97d20c2",

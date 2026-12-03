@@ -94,6 +94,9 @@
     "message-load-retry": {
       "path": "valenced/plugins/message-load-retry"
     },
+    "purge-my-messages": {
+      "path": "valenced/plugins/purge-my-messages"
+    },
     "birthday-badge": {
       "path": "valenced/plugins/birthday-badge",
       "settingsShortcut": {

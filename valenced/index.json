@@ -2387,6 +2387,30 @@
       "author": "Fluttershy2008-mlp <753962426407452713>",
       "icon": "PencilIcon"
     },
+    "dev.fluttershy2008.purge-my-messages": {
+      "versions": {
+        "1.0.0-beta2": {
+          "url": "https://raw.githubusercontent.com/Fluttershy2008-mlp/lol/main/valenced/pool/dev.fluttershy2008.purge-my-messages@1.0.0-beta2.zip",
+          "sha256": "6ce7e9e1cd40ac3f66c1803039ecdf0b5d92cb0d4179a9e8111d68b7319049ab",
+          "size": 9465,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
+        }
+      },
+      "channels": {
+        "latest": "1.0.0-beta2",
+        "beta": "1.0.0-beta2"
+      },
+      "name": "Purge My Messages",
+      "description": "Preview and delete your messages and bot replies you triggered using /purge-mine.",
+      "author": "ChatGPT"
+    },
     "dev.fluttershy2008.quick-delete": {
       "versions": {
         "1.0.0": {
