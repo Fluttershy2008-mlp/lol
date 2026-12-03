@@ -96,7 +96,7 @@
       "kind": "compatibility-preview",
       "mobile": {
         "path": "valenced/plugins/message-logger/bundle.js",
-        "sha256": "7e154a7baa1dfc61a94a415485de1cbd67375cd89737cecf81cbc4a1174fd6ae"
+        "sha256": "6f9fc946cb646a5ce98fa3c135aa9c8bc089ba1e4be37a2cb1a4d29779d0e6e1"
       },
       "sourceRef": "main",
       "settingsShortcut": {
