@@ -1551,7 +1551,9 @@ Last deletion: ` + retentionStatus.last), retentionStatus.labelFailures > 0 && /
       try {
         disposeMenu == null || disposeMenu();
       } finally {
-        disposeMenu = void 0, onUnload(cleanup => { globalThis.setTimeout(cleanup, 16); });
+        disposeMenu = void 0, onUnload(cleanup => {
+          globalThis.setTimeout(cleanup, 16);
+        });
       }
     }
     function settings() {
