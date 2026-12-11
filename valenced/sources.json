@@ -80,6 +80,10 @@
         "path": "valenced/plugins/hide-blocked-and-ignored-messages/previews.js",
         "sha256": "036412aa6d38953c48e2ffc0f98649a3a4df8e774d6209d4e5200c12fe564996"
       },
+      "unread": {
+        "path": "valenced/plugins/hide-blocked-and-ignored-messages/unread.js",
+        "sha256": "2e86529ef75db9466c589afef5bcff97cb2f305f45737fdadcb5d306b1c42736"
+      },
       "sourceRef": "main"
     },
     "dev.fluttershy2008.info-commands": {

@@ -306,8 +306,10 @@ def build(check=False, release=False):
                 + transformed[button_end:])
             previews_path = HERE / "plugins" / slug / "previews.js"
             previews_source = previews_path.read_text()
+            unread_path = HERE / "plugins" / slug / "unread.js"
+            unread_source = unread_path.read_text()
             plugin_start = transformed.index("function createPlugin(V) {")
-            transformed = transformed[:plugin_start] + previews_source + "\n" + transformed[plugin_start:]
+            transformed = transformed[:plugin_start] + previews_source + "\n" + unread_source + "\n" + transformed[plugin_start:]
             # Wire the mobile preview renderers into the existing filter lifecycle.
             for old, new in (
                 ("function isServerMessageHidden(message) {\n"
@@ -322,10 +324,13 @@ def build(check=False, release=False):
                 ("    if (typeof storage.hideServers !== 'boolean') storage.hideServers = true;",
                     "    if (typeof storage.hideServers !== 'boolean') storage.hideServers = true;\n"
                     "    if (typeof storage.hideServerVoiceActivity !== 'boolean') storage.hideServerVoiceActivity = storage.hideServers;"),
-                ("let filter, lists, mentions, pagination, search,", "let previews, filter, lists, mentions, pagination, search,"),
-                ("    hiddenPings?.refresh();", "    hiddenPings?.refresh();\n    previews?.refresh();"),
+                ("let filter, lists, mentions, pagination, search,", "let previews, unreadDots, filter, lists, mentions, pagination, search,"),
+                ("    hiddenPings?.refresh();", "    hiddenPings?.refresh();\n    previews?.refresh();\n    unreadDots?.refresh();"),
                 ("      cleanup.push(installChatSettings(V, refresh));", "      cleanup.push(installChatSettings(V, refresh));\n"
-                    "      previews = installHiddenPreviews(V, filter, servers.isServerRecordSelected, originalGetMessage);\n      cleanup.push(previews.stop);"),
+                    "      previews = installHiddenPreviews(V, filter, servers.isServerRecordSelected, originalGetMessage);\n"
+                    "      cleanup.push(previews.stop);\n"
+                    "      unreadDots = installHiddenUnreadDots(V, filter, getChannel, originalGetMessages, id => messageStore.hasPresent?.(id));\n"
+                    "      cleanup.push(unreadDots.stop);"),
                 ("lists = createCollectionFilter(filter.shouldHide, () => {",
                     "lists = createCollectionFilter((message, collection) =>\n"
                     "      !previews?.isJumpTarget(message, collection) && filter.shouldHide(message), () => {"),
@@ -335,7 +340,7 @@ def build(check=False, release=False):
                     "    }, message => mentions.project(previews ? previews.projectMessage(message) : message));"),
                 ("          try { filter.observe(args[0]); hiddenPings?.observe(args[0]); } catch {}",
                     "          if (!previews.acceptSearchEvent(args[0])) return Promise.resolve();\n"
-                    "          try { filter.observe(args[0]); hiddenPings?.observe(args[0]); } catch {}"),
+                    "          try { filter.observe(args[0]); hiddenPings?.observe(args[0]); unreadDots.observe(args[0]); } catch {}"),
                 ("function installNativeRows(V, storage, isFilteredUser, isServerMessageHidden) {",
                     "function installNativeRows(V, storage, isFilteredUser, isServerMessageHidden, previews) {"),
                 ("      try { rows = projectNativeRows(args[0], storage, isFilteredUser, isServerMessageHidden); }",
@@ -359,8 +364,10 @@ def build(check=False, release=False):
                 ("installNativeRows(V, storage, filter.isFilteredUser, servers.isServerMessageHidden)",
                     "installNativeRows(V, storage, filter.isFilteredUser, servers.isServerMessageHidden, previews)"),
                 ("const relationshipsChanged = () => { refreshMessages(); channelMembers?.refresh(); };",
-                    "const relationshipsChanged = () => { refreshMessages(); channelMembers?.refresh(); previews?.refresh(); };"),
-                ("    filter = lists = mentions = pagination = search =", "    previews = filter = lists = mentions = pagination = search ="),
+                    "const relationshipsChanged = () => {\n"
+                    "        refreshMessages(); channelMembers?.refresh(); previews?.refresh(); unreadDots?.refresh();\n"
+                    "      };"),
+                ("    filter = lists = mentions = pagination = search =", "    previews = unreadDots = filter = lists = mentions = pagination = search ="),
                 ("if (row?.type === 1 && isServerMessageHidden(row.message)) return [];",
                     "if (row?.type === 1 && (isServerMessageHidden(row.message) || isFilteredUser(row.message?.authorId))) return [];"),
             ):
@@ -530,7 +537,8 @@ def build(check=False, release=False):
             files["NOTICE.txt"] += ("Valenced mobile source and build: https://github.com/Fluttershy2008-mlp/lol/tree/main/valenced/plugins/message-logger\n"
                                     "Shared logger source: https://github.com/Fluttershy2008-mlp/lol/tree/main/vendetta-plugins/plugins/message-logger\n")
         if slug == "hide-blocked-and-ignored-messages":
-            for name, path, content in (("settings", settings_path, settings_source), ("previews", previews_path, previews_source)):
+            for name, path, content in (("settings", settings_path, settings_source), ("previews", previews_path, previews_source),
+                                        ("unread", unread_path, unread_source)):
                 source_info[manifest["id"]][name] = {
                     "path": path.relative_to(ROOT).as_posix(),
                     "sha256": hashlib.sha256(content.encode()).hexdigest(),
