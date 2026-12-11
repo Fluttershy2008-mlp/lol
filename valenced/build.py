@@ -286,6 +286,33 @@ def build(check=False, release=False):
             if plugin_runtime.count(invocation) != 1:
                 raise RuntimeError("Relationship Notifier factory needs updating")
             plugin_runtime = plugin_runtime.replace(invocation, "factory(bridge.adapter, ...bridge.timers, api)")
+        if slug == "blocked-user-list":
+            for old, new in (
+                ("let messageStore, appLists, removeAppFilter, appFilterError;",
+                 "let messageStore, appLists, removeAppFilter, appFilterError, unreadDots;"),
+                ("  const storage = V.plugin?.storage;",
+                 "  const storage = V.plugin?.storage;\n"
+                 "  const hideAppMessage = message => active && Boolean(removeAppFilter)\n"
+                 "    && shouldHideAppMessage(message, appEntries(storage, currentAccount()));"),
+                ("  function refreshAppMessages() {\n    appLists?.clear();",
+                 "  function refreshAppMessages() {\n    appLists?.clear();\n    optional(() => unreadDots?.refresh());"),
+                ("      appLists = createCollectionFilter(message => shouldHideAppMessage(message, appEntries(storage, currentAccount())), () => {",
+                 "      const channelStore = byStore('ChannelStore') ?? byProps('getChannel', 'getChannels');\n"
+                 "      unreadDots = optional(() => installHiddenUnreadDots(V, messageStore, id => channelStore?.getChannel?.(id), hideAppMessage));\n"
+                 "      appLists = createCollectionFilter(hideAppMessage, () => {"),
+                ("        if (!active) return result;\n        try { return appEntries(storage, currentAccount()).length",
+                 "        if (!active || unreadDots?.readingHistory()) return result;\n"
+                 "        try { return appEntries(storage, currentAccount()).length"),
+                ("      appFilterError = error?.message ?? String(error); log(error);",
+                 "      optional(() => unreadDots?.stop()); unreadDots = undefined;\n"
+                 "      appFilterError = error?.message ?? String(error); log(error);"),
+                ("      optional(() => removeAppFilter?.()); removeAppFilter = undefined;",
+                 "      optional(() => unreadDots?.stop()); unreadDots = undefined;\n"
+                 "      optional(() => removeAppFilter?.()); removeAppFilter = undefined;"),
+            ):
+                if transformed.count(old) != 1:
+                    raise RuntimeError("Blocked User List unread dot integration needs updating")
+                transformed = transformed.replace(old, new)
         if slug == "hide-blocked-and-ignored-messages":
             manifest["name"] = "Hide Blocked & Ignored Messages (Valenced)"
             manifest["description"] = (
@@ -306,10 +333,8 @@ def build(check=False, release=False):
                 + transformed[button_end:])
             previews_path = HERE / "plugins" / slug / "previews.js"
             previews_source = previews_path.read_text()
-            unread_path = HERE / "plugins" / slug / "unread.js"
-            unread_source = unread_path.read_text()
             plugin_start = transformed.index("function createPlugin(V) {")
-            transformed = transformed[:plugin_start] + previews_source + "\n" + unread_source + "\n" + transformed[plugin_start:]
+            transformed = transformed[:plugin_start] + previews_source + "\n" + transformed[plugin_start:]
             # Wire the mobile preview renderers into the existing filter lifecycle.
             for old, new in (
                 ("function isServerMessageHidden(message) {\n"
@@ -329,8 +354,10 @@ def build(check=False, release=False):
                 ("      cleanup.push(installChatSettings(V, refresh));", "      cleanup.push(installChatSettings(V, refresh));\n"
                     "      previews = installHiddenPreviews(V, filter, servers.isServerRecordSelected, originalGetMessage);\n"
                     "      cleanup.push(previews.stop);\n"
-                    "      unreadDots = installHiddenUnreadDots(V, filter, getChannel, originalGetMessages, id => messageStore.hasPresent?.(id));\n"
-                    "      cleanup.push(unreadDots.stop);"),
+                    "      try {\n"
+                    "        unreadDots = installHiddenUnreadDots(V, messageStore, getChannel, filter.shouldHide);\n"
+                    "        if (unreadDots) cleanup.push(unreadDots.stop);\n"
+                    "      } catch {}"),
                 ("lists = createCollectionFilter(filter.shouldHide, () => {",
                     "lists = createCollectionFilter((message, collection) =>\n"
                     "      !previews?.isJumpTarget(message, collection) && filter.shouldHide(message), () => {"),
@@ -338,9 +365,13 @@ def build(check=False, release=False):
                     "raw.filter(message => !shouldHide(message, collection)).map(projectMessage)"),
                 ("    }, mentions.project);",
                     "    }, message => mentions.project(previews ? previews.projectMessage(message) : message));"),
+                ("      cleanup.push(V.patcher.after('getMessages', messageStore, ([channelId], result) => {\n"
+                    "        if (!active || pagination.isNative()) return;",
+                    "      cleanup.push(V.patcher.after('getMessages', messageStore, ([channelId], result) => {\n"
+                    "        if (!active || pagination.isNative() || unreadDots?.readingHistory()) return;"),
                 ("          try { filter.observe(args[0]); hiddenPings?.observe(args[0]); } catch {}",
                     "          if (!previews.acceptSearchEvent(args[0])) return Promise.resolve();\n"
-                    "          try { filter.observe(args[0]); hiddenPings?.observe(args[0]); unreadDots.observe(args[0]); } catch {}"),
+                    "          try { filter.observe(args[0]); hiddenPings?.observe(args[0]); } catch {}"),
                 ("function installNativeRows(V, storage, isFilteredUser, isServerMessageHidden) {",
                     "function installNativeRows(V, storage, isFilteredUser, isServerMessageHidden, previews) {"),
                 ("      try { rows = projectNativeRows(args[0], storage, isFilteredUser, isServerMessageHidden); }",
@@ -482,6 +513,11 @@ def build(check=False, release=False):
                 if transformed.count(old) != 1:
                     raise RuntimeError("ValidUser mention label integration needs updating")
                 transformed = transformed.replace(old, new)
+        if slug in ("blocked-user-list", "hide-blocked-and-ignored-messages"):
+            unread_path = HERE / "plugins" / "hide-blocked-and-ignored-messages" / "unread.js"
+            unread_source = unread_path.read_text()
+            plugin_start = transformed.index("function createPlugin(V")
+            transformed = transformed[:plugin_start] + unread_source + "\n" + transformed[plugin_start:]
         factory = f"function({factory_args}) {{ return (\n" + transformed + "\n); }"
         script = "(() => {\n" + plugin_runtime + "\nreturn { default: createValencedPlugin(" + factory + ", " + json.dumps(metadata, ensure_ascii=False) + ") };\n})()\n"
         if shortcut:
@@ -537,12 +573,14 @@ def build(check=False, release=False):
             files["NOTICE.txt"] += ("Valenced mobile source and build: https://github.com/Fluttershy2008-mlp/lol/tree/main/valenced/plugins/message-logger\n"
                                     "Shared logger source: https://github.com/Fluttershy2008-mlp/lol/tree/main/vendetta-plugins/plugins/message-logger\n")
         if slug == "hide-blocked-and-ignored-messages":
-            for name, path, content in (("settings", settings_path, settings_source), ("previews", previews_path, previews_source),
-                                        ("unread", unread_path, unread_source)):
+            for name, path, content in (("settings", settings_path, settings_source), ("previews", previews_path, previews_source)):
                 source_info[manifest["id"]][name] = {
                     "path": path.relative_to(ROOT).as_posix(),
                     "sha256": hashlib.sha256(content.encode()).hexdigest(),
                 }
+        if slug in ("blocked-user-list", "hide-blocked-and-ignored-messages"):
+            source_info[manifest["id"]]["unread"] = {"path": unread_path.relative_to(ROOT).as_posix(),
+                                                   "sha256": hashlib.sha256(unread_source.encode()).hexdigest()}
         if source_ref != config["sourceCommit"]:
             source_info[manifest["id"]]["sourceRef"] = source_ref
         if shortcut:

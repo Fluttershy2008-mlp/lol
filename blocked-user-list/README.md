@@ -18,7 +18,7 @@ To update an existing installation, use **Refetch** on the plugin and reopen Set
 
 The plugin’s **Configure/settings** button on the Plugins page also opens the list.
 
-For Valenced, use the separate [Valenced repository](https://fluttershy2008-mlp.github.io/lol/valenced/index.json) and update Blocked User List to **1.0.0-beta4**. Its entry is in the Valenced section of Settings. Both the user's card and **Profile** button support Discord's anonymous native profile opener while preserving the block. Stale actions and late failures after disabling the plugin or switching accounts stay inactive. Classic receives the shared fix in **1.3.3**.
+For Valenced, use the separate [Valenced repository](https://fluttershy2008-mlp.github.io/lol/valenced/index.json) and update Blocked User List to **1.0.0-beta5**. Its entry is in the Valenced section of Settings. Both the user's card and **Profile** button support Discord's anonymous native profile opener while preserving the block. Stale actions and late failures after disabling the plugin or switching accounts stay inactive. Classic receives the shared profile fix in **1.3.3**.
 
 ## Block APP / Tupperbox / webhook messages
 
@@ -34,6 +34,8 @@ Tupperbox can share a webhook ID between characters. Adding the exact name restr
 Copy from the proxy message itself: Tupperbox's main bot ID or the real sender's ID cannot identify a proxy when Discord does not include that ID on the message. The plugin does not infer the human sender behind a webhook.
 
 Local APP entries appear at the top of this list with an **Unblock** button. Rules are saved per signed-in account in plugin storage and survive restarts. They affect this device's chat list while the plugin is enabled. They do not change Discord's server-side block list, notifications, other devices, search results, or other plugins' independent message viewers. Unblocking or disabling restores the cached chat messages. If an open channel has not refreshed, switch channels and return.
+
+Valenced also hides the channel's white unread dot when the app knows the full unread range and every message in that range is hidden. Update Hide Blocked & Ignored Messages to **1.0.0-beta28** if you use both plugins so their filters work together for the dot.
 
 Both cached and newly received messages are filtered before chat rows are built, without deleting messages, changing gateway events, or overwriting Discord's original message records. Arrays and Discord's `_array`/`_map` channel collections are supported, preserving pagination and collection prototypes. Unsupported formats stay unchanged and display a compatibility error in this screen.
 

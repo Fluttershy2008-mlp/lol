@@ -32,6 +32,8 @@
 
 **Chat Buttons 1.0.13** restores the compact composer icon and menu from 1.0.11. Refresh the repository, update Chat Buttons and restart Discord.
 
+**Blocked User List 1.0.0-beta5** hides the white unread dot for server text and announcement channels when every unread message is hidden by a local APP or webhook rule. **Hide Blocked & Ignored Messages 1.0.0-beta28** combines both plugins' filters when both are enabled, including channels with a mix of hidden users and webhooks. Refresh the repository, update both installed plugins, and restart Discord.
+
 **Hide Blocked & Ignored Messages 1.0.0-beta27** hides the white unread dot beside server text and announcement channels when all known unread messages are filtered and Discord has the full unread range. Refresh the repository, update the plugin, and restart Discord.
 
 **Hide Blocked & Ignored Messages 1.0.0-beta26** keeps search previews and jumps tied to the tapped message. Whitelisted messages use their own sender headers and can be highlighted in chat when opened from search.
