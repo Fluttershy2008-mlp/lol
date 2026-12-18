@@ -16,7 +16,7 @@ manifest = {
     'description': 'Mobile port of Vencord Translate: incoming/outgoing languages, Google/DeepL/Kagi, composer button and outgoing auto-translation.',
     'author': 'Vendicated and Vencord contributors',
     'contributors': ['fluttershy_simper67 <753962426407452713>'],
-    'version': '2.0.6',
+    'version': '2.0.7',
     'icon': 'data:image/png;base64,' + base64.b64encode((ROOT/'assets/translate.png').read_bytes()).decode(),
     'dependencies': {'valenced.api': {'version': '>=1 <2'}, 'discord': {'version': '*'}},
     'dist': {'script': 'index.js'},
@@ -30,7 +30,7 @@ if not template.exists():
 script = template.read_text().replace('/* VALENCED_SCRIPT */', script.rstrip() + ';')
 (ROOT / 'index.js').write_text(script)
 (ROOT / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
-archive = OUT / 'Vencord_Translate_Valenced_v2.0.6.zip'
+archive = OUT / 'Vencord_Translate_Valenced_v2.0.7.zip'
 with zipfile.ZipFile(archive, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=9) as z:
     if template.parent != ROOT:
         info = zipfile.ZipInfo('patcher-compat.cjs', (2026, 10, 31, 0, 0, 0))

@@ -4,7 +4,7 @@
   "name": "Purge My Messages",
   "description": "Preview and delete your messages and bot replies you triggered using /purge-mine.",
   "author": "ChatGPT",
-  "version": "1.0.0-beta3",
+  "version": "1.0.0-beta4",
   "dependencies": {
     "valenced.api": { "version": ">=1 <2" },
     "discord": { "version": ">=358.15" }

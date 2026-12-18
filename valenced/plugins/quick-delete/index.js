@@ -441,7 +441,7 @@
             toggle('skipEmbeds', 'Skip Remove Embeds confirmation', 'Skip the native Remove Embeds confirmation from the full message menu.'),
             toggle('feedback', 'Success feedback', 'Show a short toast after a successful action. Errors are always shown.'),
             h(RN.Text, { style: { color: muted, lineHeight: 21, marginTop: 8 } }, 'Reply opens Discord’s normal reply bar and keeps your draft. Remove Embeds keeps the text and attachments. Deleting a message removes it for everyone and requires permission.'),
-            h(RN.Text, { style: { color: muted, lineHeight: 21, marginTop: 14 } }, (session?.status ?? 'Plugin is stopped.') + '\nQuick Delete 1.2.3'));
+            h(RN.Text, { style: { color: muted, lineHeight: 21, marginTop: 14 } }, (session?.status ?? 'Plugin is stopped.') + '\nQuick Delete 1.2.4'));
     }
     return { default: { jsonStorage: { load: true, default: { ...DEFAULTS } }, start,
         stop() { stopSession(current); }, SettingsComponent } };

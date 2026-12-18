@@ -1,4 +1,4 @@
-# Always Animate for Valenced — 1.1.0-beta2
+# Always Animate for Valenced — 1.1.0-beta3
 
 Android adaptation of [Vencord AlwaysAnimate](https://github.com/Vendicated/Vencord/tree/main/src/plugins/alwaysAnimate), based on the supplied Always Animate beta17.
 

@@ -4,24 +4,24 @@
   "icon": "GlobeEarthIcon",
   "baseUrl": "https://raw.githubusercontent.com/Fluttershy2008-mlp/lol/main/valenced",
   "repositoryUrl": "https://fluttershy2008-mlp.github.io/lol/valenced/index.json",
-  "portVersion": "1.0.0-beta3",
+  "portVersion": "1.0.0-beta4",
   "pluginVersions": {
-    "save-as-sticker": "1.0.0-beta9",
-    "stealmoji": "1.0.0-beta8",
-    "expression-cloner": "1.0.0-beta5",
-    "view-icons": "1.0.0-beta8",
-    "blocked-user-list": "1.0.0-beta6",
-    "custom-rpc": "1.0.0-beta4",
-    "friends-list": "1.0.0-beta5",
-    "server-leaver": "1.0.0-beta7",
-    "copy-user-id": "1.0.0-beta4",
-    "addon-list": "1.0.0-beta4",
-    "info-commands": "1.0.0-beta10",
-    "valid-user": "1.0.0-beta8",
-    "hide-blocked-and-ignored-messages": "1.0.0-beta29",
-    "auto-text": "1.0.0-beta5",
-    "message-logger": "1.0.0-beta9",
-    "relationship-notifier": "1.0.0-beta7"
+    "save-as-sticker": "1.0.0-beta10",
+    "stealmoji": "1.0.0-beta9",
+    "expression-cloner": "1.0.0-beta6",
+    "view-icons": "1.0.0-beta9",
+    "blocked-user-list": "1.0.0-beta7",
+    "custom-rpc": "1.0.0-beta5",
+    "friends-list": "1.0.0-beta6",
+    "server-leaver": "1.0.0-beta8",
+    "copy-user-id": "1.0.0-beta5",
+    "addon-list": "1.0.0-beta5",
+    "info-commands": "1.0.0-beta11",
+    "valid-user": "1.0.0-beta9",
+    "hide-blocked-and-ignored-messages": "1.0.0-beta30",
+    "auto-text": "1.0.0-beta6",
+    "message-logger": "1.0.0-beta10",
+    "relationship-notifier": "1.0.0-beta8"
   },
   "sourceRefs": {
     "view-icons": "main",
@@ -200,9 +200,9 @@
   },
   "channels": {
     "dev.fluttershy2008.more-alts": {
-      "latest": "1.2.2",
-      "stable": "1.2.2",
-      "beta": "1.2.3-beta1"
+      "latest": "1.2.3",
+      "stable": "1.2.3",
+      "beta": "1.2.4-beta1"
     }
   }
 }

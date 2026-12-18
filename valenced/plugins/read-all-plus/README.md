@@ -1,4 +1,4 @@
-# Read All Plus 2.1.3
+# Read All Plus 2.1.4
 
 An expanded version of Read All Servers for Valenced Discord, customised for fluttershy_simper67.
 

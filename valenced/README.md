@@ -2,6 +2,8 @@
 
 Use [Valenced 1.4.0](https://github.com/Valenced/valenced/releases/tag/1.4.0) with Discord 358.15. Refresh [this repository](https://fluttershy2008-mlp.github.io/lol/valenced/index.json), update your installed plugins, then restart Discord. If Valenced disabled a failed plugin, enable it again after updating. Keep your current release channel.
 
+If startup failed with `Cannot assign to property 'logger' which has only a getter`, install the latest plugin updates. The shared plugin code now lets Valenced initialise its logger and load saved settings on the original plugin API. You can keep your settings and your current Manager installation.
+
 These releases fix a startup error when plugins hook a Discord method that another plugin has already wrapped. The error mentions `getOwnPropertyDescriptor` and `createProxyTarget`. The regression test starts ExpressionCloner, Hide Blocked & Ignored Messages, SaveAsSticker, ValidUser and Translate together in both orders. It checks that Discord still handles each message and menu exactly once and that disabling the plugins restores the previous methods.
 
 If Discord fails **before** plugins load with `target is not an object`, check the Valenced module version. Manager's **Current** and **Target** show the Discord version. For a stale module with a custom patch bundle, leave that bundle selected, use **Settings → Developer only → Reset module location**, then **Advanced → Clear cache** in Manager and **Reinstall**. Keep the same package name and signing key.

@@ -1,4 +1,4 @@
-ShowHiddenChannels for Valenced 1.0.0-beta12
+ShowHiddenChannels for Valenced 1.0.0-beta13
 Prepared for fluttershy_simper67; updated 8 November 2026.
 
 Conceptual reference:

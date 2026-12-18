@@ -1767,12 +1767,22 @@ return { default: createPluginOptions() };
 })();
     })(localHost(typeof valenced === 'undefined' ? undefined : valenced));
     const options = pluginModule.default;
+    const scopes = new WeakMap();
+    function scopedApi(api) {
+        if (!api || typeof api !== 'object') return api;
+        if (scopes.has(api)) return scopes.get(api);
+        // Valenced adds lazy properties between phases. Its logger and
+        // jsonStorage getters must replace themselves on the original API.
+        const context = new Proxy(api, { get(target, key) {
+            const value = Reflect.get(target, key, target);
+            return key === 'unscoped' ? localHost(value) : value;
+        } });
+        scopes.set(api, context);
+        return context;
+    }
     function adapt(fn) {
         return function (api, ...rest) {
-            const context = api?.unscoped
-                ? Object.create(api, { unscoped: { value: localHost(api.unscoped) } })
-                : api;
-            return fn.call(this, context, ...rest);
+            return fn.call(this, scopedApi(api), ...rest);
         };
     }
     for (const phase of ['preInit', 'init', 'start']) {

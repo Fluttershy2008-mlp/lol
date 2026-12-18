@@ -1,4 +1,4 @@
-# Scrollbar for Valenced — 1.0.0-beta4
+# Scrollbar for Valenced — 1.0.0-beta5
 
 Fixes for beta2's duplicate bars and non-functional drag handles. **Update in place**; the plugin ID and saved preferences remain the same.
 

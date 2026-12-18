@@ -4,7 +4,7 @@
   "name": "Tap To Edit",
   "description": "Tap your own message once to open Discord’s Editing Message composer. Supports servers and DMs, alongside Quick Actions on other messages.",
   "author": "fluttershy_simper67 <753962426407452713>",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "icon": "PencilIcon",
   "dependencies": {
     "valenced.api": { "version": ">=1 <2" },

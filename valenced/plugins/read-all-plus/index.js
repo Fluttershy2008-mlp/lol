@@ -434,7 +434,7 @@
                     ["quiet", "Quiet completion", "Save results in Recent activity without a notification."],
                 ]),
                 h(N.View, { key: "compatibility", style: { gap: 6, alignItems: "flex-start" } },
-                    detail("Read All Plus 2.1.3"), button("Check compatibility", checkCompatibility, { compact: true, plain: true })),
+                    detail("Read All Plus 2.1.4"), button("Check compatibility", checkCompatibility, { compact: true, plain: true })),
             ];
         }
 
