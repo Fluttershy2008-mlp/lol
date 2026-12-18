@@ -758,11 +758,24 @@
               "version": "*"
             }
           }
+        },
+        "1.0.0-beta8": {
+          "url": "https://raw.githubusercontent.com/Fluttershy2008-mlp/lol/main/valenced/pool/dev.fluttershy2008.blocked-user-list@1.0.0-beta8.zip",
+          "sha256": "f7a1a382907605863cdcdb526c0076d1684f3591c824ddc54816fc1b4cad0a14",
+          "size": 29130,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
         }
       },
       "channels": {
-        "latest": "1.0.0-beta7",
-        "beta": "1.0.0-beta7"
+        "latest": "1.0.0-beta8",
+        "beta": "1.0.0-beta8"
       },
       "name": "Blocked User List (Valenced)",
       "description": "Valenced preview. Manage blocked users and locally hide APP, bot and Tupperbox/webhook messages by ID, with optional exact character names.",
@@ -1346,11 +1359,24 @@
               "version": "*"
             }
           }
+        },
+        "1.0.0-beta7": {
+          "url": "https://raw.githubusercontent.com/Fluttershy2008-mlp/lol/main/valenced/pool/dev.fluttershy2008.friends-list@1.0.0-beta7.zip",
+          "sha256": "caa473b20fc216453be04f5e73f74905e42c8683f92aac58ac877fe0fd106f61",
+          "size": 22444,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
         }
       },
       "channels": {
-        "latest": "1.0.0-beta6",
-        "beta": "1.0.0-beta6"
+        "latest": "1.0.0-beta7",
+        "beta": "1.0.0-beta7"
       },
       "name": "Friends List (Valenced)",
       "description": "Valenced preview. Shows your total Discord friend count, a searchable friends list, and profile buttons. Opens directly from the Valenced settings section.",
@@ -3459,6 +3485,19 @@
             }
           }
         },
+        "1.0.0-beta11": {
+          "url": "https://raw.githubusercontent.com/Fluttershy2008-mlp/lol/main/valenced/pool/dev.fluttershy2008.relationship-notifier@1.0.0-beta11.zip",
+          "sha256": "ffd347395d05b303afb4bcbc893d1658e2c6dda45dc19f862718cbbf5e90dac3",
+          "size": 43792,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
+        },
         "1.0.0-beta2": {
           "url": "https://raw.githubusercontent.com/Fluttershy2008-mlp/lol/main/valenced/pool/dev.fluttershy2008.relationship-notifier@1.0.0-beta2.zip",
           "sha256": "fd62475cf729d0367956032ffec14de771cc3f2ea4d60375c105efaf0cb0ec7d",
@@ -3565,8 +3604,8 @@
         }
       },
       "channels": {
-        "latest": "1.0.0-beta10",
-        "beta": "1.0.0-beta10"
+        "latest": "1.0.0-beta11",
+        "beta": "1.0.0-beta11"
       },
       "name": "RelationshipNotifier (Valenced)",
       "description": "Get in-app alerts for lost friends, cancelled incoming requests, and server or group removals. Includes reconnect checks and searchable notification history.",

@@ -20,6 +20,10 @@
       "sha256": "70d7b93db46c53c7f4b2edd7d7f640c856ab03cdc4441ebb5e7bb545b9ebcd13",
       "originalVersion": "1.3.3",
       "kind": "compatibility-preview",
+      "nativeProfile": {
+        "path": "valenced/native-user-profile.js",
+        "sha256": "8c9a728530e1d5cb87c00ac142eb1601cd56d8d54eefdcb22b3965b63cc82afd"
+      },
       "unread": {
         "path": "valenced/plugins/hide-blocked-and-ignored-messages/unread.js",
         "sha256": "473acedbbf6e8806c837388a5001336b327522860d18db4797b74886dd8450df"
@@ -63,6 +67,10 @@
       "sha256": "92e80ebf75018cc43b68a42e840811ce162741ea42bb701aac5cfbcfb10a9b4a",
       "originalVersion": "1.0.3",
       "kind": "compatibility-preview",
+      "nativeProfile": {
+        "path": "valenced/native-user-profile.js",
+        "sha256": "8c9a728530e1d5cb87c00ac142eb1601cd56d8d54eefdcb22b3965b63cc82afd"
+      },
       "sourceRef": "main",
       "settingsShortcut": {
         "path": "valenced/settings-shortcut.cjs",
@@ -147,13 +155,17 @@
       "sha256": "9095b4c032f226fa41bcd0f1d912ac36275cde8485d9868559af58e0c4fe6fa3",
       "originalVersion": "1.2.1",
       "kind": "compatibility-preview",
+      "nativeProfile": {
+        "path": "valenced/native-user-profile.js",
+        "sha256": "8c9a728530e1d5cb87c00ac142eb1601cd56d8d54eefdcb22b3965b63cc82afd"
+      },
       "mobile": {
         "path": "valenced/plugins/relationship-notifier/mobile.js",
-        "sha256": "a19aca590eef8ff327a778fbfb774563eb53e8c0e8ec6ea89351cde6fbb206e4"
+        "sha256": "89e4d7d41ace3c4e95621640a2c6c98b97d97d413eb6666c1d1b13cad707cb85"
       },
       "profile": {
         "path": "valenced/plugins/relationship-notifier/profile.js",
-        "sha256": "1a221ba6c86986848d73ba6f5c1c5b920bcd62ca0f6394875050353d20fdc60c"
+        "sha256": "7245e865d29e78029c91d0a95517cb83b5eb6639301be790d3f868575a6e5720"
       },
       "sourceRef": "main",
       "settingsShortcut": {
