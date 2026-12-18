@@ -237,3 +237,17 @@ test('RelationshipNotifier opens a fresh Discord 358.15 profile from a lost-frie
     assert.equal(w.alerts.length, 1);
     assert.equal(cold.unrelatedFactories(), 0);
 });
+
+test('View Profile from a popup shows details even when Discord routes and app links are missing', async t => {
+    const w = createWorld({ http: () => ({ status: 403 }) });
+    installColdProfileModule(w);
+    delete w.U.modules.finders.filters.withDependencies;
+    delete w.RN.Linking;
+    await startMonitoring(t, w, { notices: true });
+    await removeFriend(w);
+    const profile = w.alerts[0][2].find(action => action.text === 'View Profile');
+    await profile.onPress();
+    assert.equal(w.alerts.length, 2);
+    assert.ok(w.alerts[1][1].includes('User ID ' + FRIEND));
+    assert.match(w.alerts[1][1], /Cached Discord profile|Saved notification details/);
+});

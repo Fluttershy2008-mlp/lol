@@ -130,7 +130,16 @@ def write(path, value, check):
         path.write_bytes(data)
 
 
-def adapt_relationship_notifier(source, mobile, version):
+def adapt_relationship_notifier(source, mobile, profile, version):
+    # Keep the Valenced profile controls separate from the Classic bundle.
+    row = source.index("          mention ? h(Pressable, {")
+    stamp = source.index("          note(`${Number.isNaN(date.getTime())", row)
+    source = (source[:row] +
+              "          mention ? h(ProfileActions, { key: owner + '.' + entry.id, entry, context: profileContext, "
+              "mention, colors, copyMention, button, text }) : null,\n" + source[stamp:])
+    opener = source.index("  async function openProfile(id, context =")
+    settings = source.index("  const settings = createSettings({", opener)
+    source = source[:opener] + profile + "\n" + source[settings:]
     deliver_start = source.index("  function deliver(events, options) {")
     deliver_end = source.index("  function currentUserId() {", deliver_start)
     schedule_start = source.index("  function schedule(delay = 750) {", deliver_end)
@@ -143,11 +152,8 @@ def adapt_relationship_notifier(source, mobile, version):
          "loggerId, userStoreId, relative(1), relative(3), trackerId,"),
         ("identity.and(fingerprint), { initialize: true, returnNamespace: true }",
          "identity.and(fingerprint), { initialize: true, cached: false, returnNamespace: true }"),
-        ("const native = findUserProfileOpener(V);",
-         "const native = findUserProfileOpener(V, valencedApi.unscoped);"),
-        ("    if (isCurrent()) {\n      try { RN.Alert.alert('Could not open profile',",
-         "    if (isCurrent() && await openProfileLink(id, isCurrent)) return;\n"
-         "    if (isCurrent()) {\n      try { RN.Alert.alert('Could not open profile',"),
+        ("copyMention, openProfile, profileSession })", "copyMention, ProfileActions, profileSession })"),
+        ("    openProfile, profileSession: () =>", "    ProfileActions, profileSession: () =>"),
         ("    if (String(owner) !== activeAccount) {\n"
          "      activeAccount = owner ? String(owner) : null;\n"
          "      tracker.select(activeAccount);\n"
@@ -286,7 +292,9 @@ def build(check=False, release=False):
         if slug == "relationship-notifier":
             mobile_path = HERE / "plugins" / slug / "mobile.js"
             mobile_source = mobile_path.read_text()
-            transformed = adapt_relationship_notifier(transformed, mobile_source, version)
+            profile_path = mobile_path.with_name("profile.js")
+            profile_source = profile_path.read_text()
+            transformed = adapt_relationship_notifier(transformed, mobile_source, profile_source, version)
             manifest["description"] = ("Get in-app alerts for lost friends, cancelled incoming requests, and server or group removals. "
                                        "Includes reconnect checks and searchable notification history.")
         # These legacy plugins announce every onLoad, including app restarts.
@@ -582,6 +590,10 @@ def build(check=False, release=False):
             source_info[manifest["id"]]["mobile"] = {
                 "path": mobile_path.relative_to(ROOT).as_posix(),
                 "sha256": hashlib.sha256(mobile_source.encode()).hexdigest(),
+            }
+            source_info[manifest["id"]]["profile"] = {
+                "path": profile_path.relative_to(ROOT).as_posix(),
+                "sha256": hashlib.sha256(profile_source.encode()).hexdigest(),
             }
             files["NOTICE.txt"] += ("Valenced mobile source: https://github.com/Fluttershy2008-mlp/lol/tree/main/valenced/plugins/relationship-notifier\n"
                                     "Valenced build recipe: https://github.com/Fluttershy2008-mlp/lol/blob/main/valenced/build.py\n")

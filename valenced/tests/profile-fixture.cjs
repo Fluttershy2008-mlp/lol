@@ -2,7 +2,7 @@
 
 // Model Valenced's dependency-prefiltered lookup for a profile module that
 // has not run yet. The public contract is in bundle/lib/modules/src/finders.
-function installColdProfileModule(world, { discord358 = false } = {}) {
+function installColdProfileModule(world, { discord358 = false, relativeFirst = false } = {}) {
     for (let index = world.modules.length - 1; index >= 0; index--) {
         const module = world.modules[index];
         if (module?.showUserProfile || module?.showUserProfileActionSheet) world.modules.splice(index, 1);
@@ -16,7 +16,7 @@ function installColdProfileModule(world, { discord358 = false } = {}) {
         [coldId + 10, [loggerId, 79999, coldId + 11, coldId + 12, coldId + 13, trackerId]],
         // The ordered profile filter in Valenced 1.4 allows gaps. Recent
         // Discord builds have +1 and +3 but no longer always import +2.
-        [coldId, discord358
+        [coldId, relativeFirst ? [11, coldId + 1, loggerId, 102, userId, 103, trackerId] : discord358
             ? [101, 102, 103, loggerId, userId, 104, coldId + 1, 105, coldId + 3, 106, trackerId]
             : [loggerId, userId, coldId + 1, coldId + 2, coldId + 3, trackerId]],
     ]);

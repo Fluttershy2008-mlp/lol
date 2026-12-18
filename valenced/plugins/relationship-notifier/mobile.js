@@ -1,30 +1,6 @@
   // SPDX-License-Identifier: GPL-3.0-or-later
   let nextCheckAt;
 
-  // A profile link can load Discord's profile screen even when the sheet
-  // module isn't available. Only use the saved ID, never notification text.
-  async function openProfileLink(id, isCurrent) {
-    if (!/^[0-9]{1,20}$/.test(id)) return false;
-    const route = async (name, ...args) => {
-      if (!isCurrent()) return false;
-      try {
-        const module = V.metro.findByImportedPath?.('modules/links/native/' + name + '.tsx');
-        const handle = module?.[name] ?? module?.default ?? module;
-        if (typeof handle !== 'function') return false;
-        return await handle.apply(module, args) !== false;
-      } catch (error) { if (isCurrent()) log(error); return false; }
-    };
-    const type = profileTry(() => valencedApi.unscoped.discord.common.constants.Constants.LinkingTypes.USER_PROFILE);
-    if (await route('handleSupportedURL', {
-      payload: { type: type ?? 'user-profile', userId: id },
-      safe: true, userProfileNavigationReplace: 'push',
-    })) return true;
-    if (await route('handleURL', 'https://discord.com/users/' + id, { allowExternal: false })) return true;
-    if (!isCurrent() || typeof RN.Linking?.openURL !== 'function') return false;
-    try { return await RN.Linking.openURL('discord://-/users/' + id) !== false; }
-    catch (error) { if (isCurrent()) log(error); return false; }
-  }
-
   function deliver(events, options) {
     if (!running || !events.length) return;
     const single = events.length === 1 ? events[0] : null;
@@ -74,7 +50,7 @@
     }
     if (single && userMention(single)) {
       actions.push({ text: 'View Profile', onPress: () => {
-        if (isCurrent()) return openProfile(single.id, { run, owner });
+        if (isCurrent()) return openProfile(single.id, { run, owner, entry: single });
       } });
     }
     const remaining = events.length - 5;

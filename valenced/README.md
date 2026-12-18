@@ -1,6 +1,6 @@
 ## Discord 358.15 Stable
 
-**Relationship Notifier 1.0.0-beta9** fixes **View profile** in saved notifications and popups after a fresh Discord launch. If the profile sheet is unavailable, the plugin tries the user's Discord profile link. Updating keeps your history and notification settings.
+**Relationship Notifier 1.0.0-beta10** adds **View here** next to **Copy mention** in notification history. Use it to view a profile inside the plugin if **View profile** doesn’t open Discord’s profile screen. The card requests current details only when opened and labels cached or saved details if Discord can’t return a profile. Updating keeps your history and notification settings.
 
 **[Bulk Attachments 1.0.11](plugins/bulk-attachments/README.md)** lets you select up to 100 files and sends them in groups of up to 10. Your caption and reply stay with the first group. Long-press your own message and choose **Add Attachments** to add files within the 10-file limit.
 

@@ -21,7 +21,7 @@
     "hide-blocked-and-ignored-messages": "1.0.0-beta30",
     "auto-text": "1.0.0-beta6",
     "message-logger": "1.0.0-beta10",
-    "relationship-notifier": "1.0.0-beta9"
+    "relationship-notifier": "1.0.0-beta10"
   },
   "sourceRefs": {
     "view-icons": "main",
