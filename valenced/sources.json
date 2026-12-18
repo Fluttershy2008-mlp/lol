@@ -227,7 +227,7 @@
     "dev.fluttershy2008.altitude-theme": {
       "path": "valenced/themes/altitude/index.js",
       "sha256": "f1534aee1f49dc6c31b2d0afa9ea9336aca4a40bb42a790ec347bbb7001e8630",
-      "originalVersion": "1.0.0-beta5",
+      "originalVersion": "1.0.0-beta6",
       "kind": "native-theme"
     },
     "dev.fluttershy2008.fluttershy-theme": {
@@ -245,14 +245,14 @@
     "dev.fluttershy2008.better-gif-picker": {
       "path": "valenced/plugins/better-gif-picker/index.js",
       "sha256": "975c5662cf7624c840f86cddb97be8cee8ad863b209de8ae4c69b43ba08110e7",
-      "originalVersion": "1.0.0-beta4",
+      "originalVersion": "1.0.0-beta5",
       "kind": "native-plugin",
       "upstream": "https://github.com/Vendicated/Vencord/tree/main/src/plugins/betterGifPicker"
     },
     "dev.fluttershy2008.silent-typing": {
       "path": "valenced/plugins/silent-typing/index.js",
       "sha256": "d2a596829533d2917bf76f674c6c1a919dcc08f294e438c32fc02dfc292a7be0",
-      "originalVersion": "1.0.0-beta2",
+      "originalVersion": "1.0.0-beta3",
       "kind": "native-plugin",
       "upstream": "https://github.com/Vendicated/Vencord/tree/main/src/plugins/silentTyping",
       "settingsShortcut": {
@@ -265,25 +265,25 @@
     "dev.fluttershy2008.hide-nitro-gift-button": {
       "path": "valenced/plugins/hide-nitro-gift-button/index.js",
       "sha256": "ac7dbe5365976ff3f43b0e32e8117083814d3db90d459eb97e877406182ae35a",
-      "originalVersion": "1.0.0-beta2",
+      "originalVersion": "1.0.0-beta3",
       "kind": "native-plugin"
     },
     "dev.fluttershy2008.message-load-retry": {
       "path": "valenced/plugins/message-load-retry/index.js",
       "sha256": "4c658cfaa03aa9ae9b8f60d6eca8bdd7c424fd63ffc6017168aabef4aab46324",
-      "originalVersion": "1.0.0-beta3",
+      "originalVersion": "1.0.0-beta4",
       "kind": "native-plugin"
     },
     "dev.fluttershy2008.purge-my-messages": {
       "path": "valenced/plugins/purge-my-messages/index.js",
       "sha256": "43657e976009e1ff8e22b55ac2bdd5617581b9177f64756b0ac54f1a8da6506b",
-      "originalVersion": "1.0.0-beta3",
+      "originalVersion": "1.0.0-beta4",
       "kind": "native-plugin"
     },
     "dev.fluttershy2008.birthday-badge": {
       "path": "valenced/plugins/birthday-badge/index.js",
       "sha256": "64619b77a0017f3616accae989f39fee10ccce6900d29e5079f250c870bcd1b4",
-      "originalVersion": "1.0.0-beta4",
+      "originalVersion": "1.0.0-beta5",
       "kind": "native-plugin",
       "settingsShortcut": {
         "path": "valenced/settings-shortcut.cjs",
@@ -295,7 +295,7 @@
     "dev.fluttershy2008.friend-tags": {
       "path": "valenced/plugins/friend-tags/index.js",
       "sha256": "c13deef88cb561d4aecd9489928930a68a26837caca5d3eb8e0e6339f309637b",
-      "originalVersion": "1.1.0-beta2",
+      "originalVersion": "1.1.0-beta3",
       "kind": "native-plugin",
       "settingsShortcut": {
         "path": "valenced/settings-shortcut.cjs",
@@ -330,8 +330,8 @@
     },
     "dev.fluttershy2008.quick-delete": {
       "path": "valenced/plugins/quick-delete/index.js",
-      "sha256": "eb497d8f7c7913c1617507f637513029ff833ddabfa59037f39706ac9ebf4823",
-      "originalVersion": "1.2.3",
+      "sha256": "862938e2f69a67547704ba942a7c334fc635fc083c6daab01162c0e3b8f22c21",
+      "originalVersion": "1.2.4",
       "kind": "native-plugin",
       "settingsShortcut": {
         "path": "valenced/settings-shortcut.cjs",
@@ -343,7 +343,7 @@
     "dev.fluttershy2008.math-ai": {
       "path": "valenced/plugins/math-ai/index.js",
       "sha256": "e4d2e24f6efa215c432bed8571d1e2281d1268c77c2afdaf0a6d30d15d7f16bb",
-      "originalVersion": "2.2.4",
+      "originalVersion": "2.2.5",
       "kind": "native-plugin",
       "settingsShortcut": {
         "path": "valenced/settings-shortcut.cjs",
@@ -355,38 +355,38 @@
     "dev.fluttershy2008.double-tap-edit": {
       "path": "valenced/plugins/double-tap-edit/index.js",
       "sha256": "f3b8fa8d8d3e0fb835ed8ed328480c955cd747edb4a4ae271124cd4b165014d0",
-      "originalVersion": "1.1.1",
+      "originalVersion": "1.1.2",
       "kind": "native-plugin"
     },
     "dev.fluttershy.read-all-plus": {
       "path": "valenced/plugins/read-all-plus/index.js",
-      "sha256": "b0d3c96a9ecaca0daae90d7ed4550729901ad21e940fc394d3de3f919067656f",
-      "originalVersion": "2.1.3",
+      "sha256": "93ce6dd1c006229b018c68f589ec01c9e631f56ceba78ec7d0428250cc935696",
+      "originalVersion": "2.1.4",
       "kind": "native-plugin",
       "upstream": "https://github.com/aeongdesu/slimplugins"
     },
     "dev.fluttershy2008.scrollbar": {
       "path": "valenced/plugins/scrollbar/index.js",
       "sha256": "2c936fab155b1f6144f3bc350014f141f7df4e4651c8e185932f2defb22712e0",
-      "originalVersion": "1.0.0-beta4",
+      "originalVersion": "1.0.0-beta5",
       "kind": "native-plugin"
     },
     "fluttershy.show-hidden-channels": {
       "path": "valenced/plugins/show-hidden-channels/index.js",
-      "sha256": "62c82ec690d00a4a5c407a0418ab4e5490da4b6d9073e1d1440d8213c3a1dc39",
-      "originalVersion": "1.0.0-beta12",
+      "sha256": "b8b77691bd533d1ecd9ef95c98bbd05d489172a95293b6b45f46e7eb8512410f",
+      "originalVersion": "1.0.0-beta13",
       "kind": "native-plugin"
     },
     "dev.fluttershy2008.translate-message": {
       "path": "valenced/plugins/translate-message/index.js",
-      "sha256": "8d0519f17d6a405cdeed99ad85d73cd8eb8767526a17a7667a57772b65516206",
-      "originalVersion": "2.0.6",
+      "sha256": "206ead0c64024bfdaf6c546f70adf5f9094620a76bb66bcc5103322c0ad60d71",
+      "originalVersion": "2.0.7",
       "kind": "native-plugin"
     },
     "mlemception.chatbuttons": {
       "path": "valenced/plugins/chat-buttons/index.js",
       "sha256": "09b2e0e9a73faf474c59ecc33e956d01991461acad0ce1c49b339ff7a6fc3a0b",
-      "originalVersion": "1.0.14",
+      "originalVersion": "1.0.15",
       "kind": "native-plugin"
     },
     "dev.fluttershy2008.message-bubbles": {
@@ -397,8 +397,8 @@
     },
     "fluttershy2008.always-animate": {
       "path": "valenced/plugins/always-animate/index.js",
-      "sha256": "ef4a2e559cdeebfb4a0bfd81b839deb427f1b002647d944a8af8a467a2661798",
-      "originalVersion": "1.1.0-beta2",
+      "sha256": "36471d42e125a8d4766a16fd2ed15e33f39f53881075f3f5b459bd9ba881e277",
+      "originalVersion": "1.1.0-beta3",
       "kind": "native-plugin"
     },
     "rosie.voice-messages": {
@@ -411,14 +411,14 @@
     "dev.fluttershy2008.better-font-scale": {
       "path": "valenced/plugins/better-font-scale/index.js",
       "sha256": "4a4b80683175c86d3600ce85646daa9c5db3e4b91c58fc420a5daebd3f26dcde",
-      "originalVersion": "1.0.0-beta6",
+      "originalVersion": "1.0.0-beta7",
       "kind": "native-plugin",
       "upstream": "https://github.com/RazerTexz/my-plugins/tree/main/BetterFontScale"
     },
     "dev.fluttershy2008.streak-tracker": {
       "path": "valenced/plugins/streak-tracker/index.js",
       "sha256": "4b4db8c4d900d8f5b45f9168bc18eb62fa2e38d877844d3a9fb637ab3d7453ee",
-      "originalVersion": "1.0.0-beta5",
+      "originalVersion": "1.0.0-beta6",
       "kind": "native-plugin",
       "upstream": "https://github.com/TermitJs/Streak-Tracker-for-Discord",
       "settingsShortcut": {
@@ -431,7 +431,7 @@
     "dev.fluttershy2008.more-alts": {
       "path": "valenced/plugins/more-alts/index.js",
       "sha256": "91ab73868fefa066d84eaa969c7dd29701eed3a1f7889de0fe9fd2b2e6eb9b3b",
-      "originalVersion": "1.2.3-beta1",
+      "originalVersion": "1.2.4-beta1",
       "kind": "native-plugin",
       "upstream": "https://code.is-your.app/SheWhoReignsSupreme/Valenced-Plugins/src/commit/19b5f3267c05e24c12c65c59c5bcdaf3e21dc104/plugins/more-alts",
       "settingsShortcut": {
