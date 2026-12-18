@@ -10,9 +10,9 @@
     "stealmoji": "1.0.0-beta9",
     "expression-cloner": "1.0.0-beta6",
     "view-icons": "1.0.0-beta9",
-    "blocked-user-list": "1.0.0-beta7",
+    "blocked-user-list": "1.0.0-beta8",
     "custom-rpc": "1.0.0-beta5",
-    "friends-list": "1.0.0-beta6",
+    "friends-list": "1.0.0-beta7",
     "server-leaver": "1.0.0-beta8",
     "copy-user-id": "1.0.0-beta5",
     "addon-list": "1.0.0-beta5",
@@ -21,7 +21,7 @@
     "hide-blocked-and-ignored-messages": "1.0.0-beta30",
     "auto-text": "1.0.0-beta6",
     "message-logger": "1.0.0-beta10",
-    "relationship-notifier": "1.0.0-beta10"
+    "relationship-notifier": "1.0.0-beta11"
   },
   "sourceRefs": {
     "view-icons": "main",

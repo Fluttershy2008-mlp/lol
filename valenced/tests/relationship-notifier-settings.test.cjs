@@ -227,7 +227,7 @@ test('local actions through split HTTP are suppressed and HTTP failures release 
 
 test('RelationshipNotifier opens a fresh Discord 358.15 profile from a lost-friend popup', async t => {
     const w = createWorld();
-    const cold = installColdProfileModule(w, { discord358: true });
+    const cold = installColdProfileModule(w, { android35815: true });
     await startMonitoring(t, w, { notices: true });
     await removeFriend(w);
     assert.equal(cold.initializedFactories(), 0);
@@ -238,16 +238,16 @@ test('RelationshipNotifier opens a fresh Discord 358.15 profile from a lost-frie
     assert.equal(cold.unrelatedFactories(), 0);
 });
 
-test('View Profile from a popup shows details even when Discord routes and app links are missing', async t => {
-    const w = createWorld({ http: () => ({ status: 403 }) });
+test('View Profile from a popup uses an in-app profile route when no sheet is loaded', async t => {
+    const w = createWorld(), routed = [];
     installColdProfileModule(w);
     delete w.U.modules.finders.filters.withDependencies;
     delete w.RN.Linking;
+    w.addModule({ default: props => routed.push(props.payload.userId) }, 'modules/links/native/handleSupportedURL.tsx');
     await startMonitoring(t, w, { notices: true });
     await removeFriend(w);
     const profile = w.alerts[0][2].find(action => action.text === 'View Profile');
     await profile.onPress();
-    assert.equal(w.alerts.length, 2);
-    assert.ok(w.alerts[1][1].includes('User ID ' + FRIEND));
-    assert.match(w.alerts[1][1], /Cached Discord profile|Saved notification details/);
+    assert.deepEqual(routed, [FRIEND]);
+    assert.equal(w.alerts.length, 1);
 });

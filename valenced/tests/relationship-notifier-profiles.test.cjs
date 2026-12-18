@@ -9,7 +9,7 @@ const ID = '858884403258064896';
 const PATH = 'modules/user_profile/native/showUserProfileActionSheet.tsx';
 async function scenario(t, mode = 'cold', options = {}) {
     const w = createWorld(options);
-    const cold = installColdProfileModule(w, { discord358: mode.startsWith('358'), relativeFirst: mode === 'relative-first' });
+    const cold = installColdProfileModule(w, { discord358: mode.startsWith('358'), relativeFirst: mode === 'relative-first', android35815: mode === '358.15' });
     if (mode === '358-named' || mode === 'relative-first') {
         const show = cold.namespace.default;
         cold.namespace.default = function showUserProfileActionSheet(...args) { return show(...args); };
@@ -41,7 +41,7 @@ async function scenario(t, mode = 'cold', options = {}) {
     });
     return { w, cold, item, initial, ui, callback };
 }
-for (const mode of ['cold', '358-named', '358-anonymous', 'relative-first', 'imported', 'namespace']) test('RelationshipNotifier opens an uncached removed friend using the ' + mode + ' profile module', async t => {
+for (const mode of ['358.15', 'cold', '358-named', '358-anonymous', 'relative-first', 'imported', 'namespace']) test('RelationshipNotifier opens an uncached removed friend using the ' + mode + ' profile module', async t => {
     const { w, cold, item, callback } = await scenario(t, mode);
     assert.equal(w.users[ID], undefined, 'removed user is not cached');
     assert.equal(cold.initializedFactories(), 0, 'opening settings does not initialize profile factories');
@@ -118,79 +118,39 @@ test('RelationshipNotifier abandons the link fallback if the active account chan
     assert.equal(w.alerts.length, 0);
 });
 
-const button = (ui, label) => ui.root.find(n => n.type === 'Pressable' && n.props.accessibilityLabel === label);
-const card = ui => ui.root.findAllByType('Modal')[0];
-const content = ui => card(ui)?.findAllByType('Text').map(node => node.props.children) ?? [];
-const liveUser = { id: ID, username: 'current.name', global_name: 'Current Name', avatar: 'abcd' };
-
-test('missing Discord routes open current profile details from the signed-in client, even with no app links', async t => {
+test('View profile always asks Discord to present the full profile without a preview or a separate fetch', async t => {
     const requests = [];
-    const { w, ui, callback, item } = await scenario(t, 'unavailable', { splitHTTP: true, http(method, request) {
-        requests.push([method, request.url]);
-        return { status: 200, body: { user: liveUser, user_profile: { bio: 'My bio', pronouns: 'she/her' } } };
-    } });
+    const { w, ui, callback } = await scenario(t, '358.15', { http: (...args) => { requests.push(args); } });
+    delete w.U.discord.common.logger;
     delete w.RN.Linking;
-    assert.deepEqual(requests, []);
     await Renderer.act(async () => { await callback(); });
-    assert.deepEqual(requests, [['get', '/users/' + ID + '/profile']]);
-    for (const value of ['Current Name', '@current.name', 'she/her', 'My bio', 'Discord profile'])
-        assert.ok(content(ui).includes(value), value);
-    assert.equal(card(ui).findByType('Image').props.source.uri, 'https://cdn.discordapp.com/avatars/' + ID + '/abcd.png?size=256');
-    assert.ok(!JSON.stringify(item.api.jsonStorage.cache).includes('My bio'));
+    assert.deepEqual(requests, []);
+    assert.deepEqual(w.calls.filter(call => call[0] === 'openLazy').map(call => call[1]), ['UserProfile' + ID]);
+    assert.equal(ui.root.findAllByType('Modal').length, 0);
+    assert.doesNotMatch(JSON.stringify(ui.toJSON()), /View here|Saved notification details/);
     assert.equal(w.alerts.length, 0);
-    await Renderer.act(async () => { await button(ui, 'Copy profile mention').props.onPress(); });
-    assert.equal(w.clipboard.at(-1), '<@' + ID + '>');
-    await Renderer.act(async () => card(ui).props.onRequestClose());
-    assert.equal(card(ui), undefined);
-});
-
-for (const reason of ['denied', 'offline', 'incorrect user', 'rate limited']) {
-    test('profile card uses labelled saved details with no Android error when ' + reason, async t => {
-        const { w, ui, callback } = await scenario(t, 'unavailable', { http() {
-            if (reason === 'offline') throw new Error('offline');
-            if (reason === 'incorrect user') return { status: 200, body: { user: { ...liveUser, id: ACCOUNT } } };
-            return { status: reason === 'denied' ? 403 : 429, ok: false };
-        } });
-        w.RN.Linking.openURL = async () => { throw Error('No app'); };
-        await Renderer.act(async () => { await callback(); });
-        assert.ok(content(ui).includes('Saved notification details'));
-        assert.ok(content(ui).includes('2livelyy'));
-        assert.ok(!content(ui).includes('Current Name'));
-        assert.equal(w.alerts.length, 0);
-        await Renderer.act(async () => button(ui, 'Close profile').props.onPress());
-        const mention = '<@' + ID + '>';
-        await Renderer.act(async () => { await button(ui, 'Copy ' + mention).props.onPress(); });
-        assert.equal(w.clipboard.at(-1), mention);
-    });
-}
-
-test('View here works independently of a silent native opener and keeps cached details after timeout', async t => {
-    const { w, ui } = await scenario(t, 'imported', { http: () => new Promise(() => {}) });
-    w.users[ID] = liveUser;
-    let pending;
-    await Renderer.act(async () => { pending = button(ui, 'View here for 2livelyy').props.onPress(); });
-    assert.ok(content(ui).includes('Loading Discord profile…'));
-    assert.ok(content(ui).includes('@current.name'));
-    await Renderer.act(async () => { await w.advance(7100); await pending; });
-    assert.ok(content(ui).includes('Cached Discord profile'));
-    assert.equal(w.calls.some(call => call[0] === 'profileOpened' || call[0] === 'openURL'), false);
-    assert.equal(w.alerts.length, 0);
-});
-
-for (const action of ['switch account', 'close']) test('a late profile response stays hidden after ' + action, async t => {
-    let finish, pending;
-    const { w, ui } = await scenario(t, 'unavailable', { http: () => new Promise(resolve => { finish = resolve; }) });
-    await Renderer.act(async () => { pending = button(ui, 'View here for 2livelyy').props.onPress(); });
-    assert.ok(card(ui));
     await Renderer.act(async () => {
-        if (action === 'close') button(ui, 'Close profile').props.onPress();
-        else w.setAccount('200000000000000099');
-        finish({ status: 200, body: { user: liveUser } });
-        await pending;
+        await ui.root.find(node => node.type === 'Pressable' && node.props.accessibilityLabel === 'Copy <@' + ID + '>').props.onPress();
     });
-    assert.equal(card(ui), undefined);
-    assert.ok(!JSON.stringify(ui.toJSON()).includes('Current Name'));
+    assert.equal(w.clipboard.at(-1), '<@' + ID + '>');
+});
+
+test('the last route uses a Discord URI with the full uncached user ID', async t => {
+    const { w, ui, callback } = await scenario(t, 'unavailable');
+    await Renderer.act(async () => { await callback(); });
+    assert.deepEqual(w.calls.filter(c => c[0] === 'openURL'), [['openURL', 'discord://-/users/' + ID]]);
+    assert.equal(ui.root.findAllByType('Modal').length, 0);
     assert.equal(w.alerts.length, 0);
+});
+
+test('failure of all native routes never presents saved details as a profile', async t => {
+    const { w, ui, callback } = await scenario(t, 'unavailable');
+    w.RN.Linking.openURL = async () => { throw Error('no link handler'); };
+    await Renderer.act(async () => { await callback(); });
+    assert.equal(ui.root.findAllByType('Modal').length, 0);
+    assert.equal(w.alerts.length, 1);
+    assert.equal(w.alerts[0][0], 'Discord profile unavailable');
+    assert.doesNotMatch(w.alerts[0][1], /2livelyy|Saved notification/);
 });
 
 test('prefixed Discord app import opens the requested profile without an external link', async t => {
@@ -200,15 +160,5 @@ test('prefixed Discord app import opens the requested profile without an externa
     await Renderer.act(async () => { await callback(); });
     assert.deepEqual(opened, [ID]);
     assert.equal(w.calls.some(call => call[0] === 'openURL'), false);
-    assert.equal(w.alerts.length, 0);
-});
-
-test('View here renders inline when no native modal is available', async t => {
-    const { w, ui } = await scenario(t, 'unavailable', { http: () => ({ status: 403 }) });
-    delete w.RN.Modal;
-    await Renderer.act(async () => { await button(ui, 'View here for 2livelyy').props.onPress(); });
-    assert.ok(ui.root.findAllByType('Text').some(node => node.props.children === 'Saved notification details'));
-    await Renderer.act(async () => button(ui, 'Close profile').props.onPress());
-    assert.ok(!JSON.stringify(ui.toJSON()).includes('Saved notification details'));
     assert.equal(w.alerts.length, 0);
 });

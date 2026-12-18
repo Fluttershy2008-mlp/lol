@@ -130,13 +130,12 @@ def write(path, value, check):
         path.write_bytes(data)
 
 
+PROFILE_PLUGINS = ("friends-list", "blocked-user-list", "relationship-notifier")
+
+
 def adapt_relationship_notifier(source, mobile, profile, version):
-    # Keep the Valenced profile controls separate from the Classic bundle.
-    row = source.index("          mention ? h(Pressable, {")
-    stamp = source.index("          note(`${Number.isNaN(date.getTime())", row)
-    source = (source[:row] +
-              "          mention ? h(ProfileActions, { key: owner + '.' + entry.id, entry, context: profileContext, "
-              "mention, colors, copyMention, button, text }) : null,\n" + source[stamp:])
+    # Keep the original View profile and Copy mention controls. The Valenced
+    # handler is shared by notification history and persistent popups.
     opener = source.index("  async function openProfile(id, context =")
     settings = source.index("  const settings = createSettings({", opener)
     source = source[:opener] + profile + "\n" + source[settings:]
@@ -146,14 +145,6 @@ def adapt_relationship_notifier(source, mobile, profile, version):
     schedule_end = source.index("  function subscribeEvent(", schedule_start)
     source = source[:deliver_start] + mobile + "\n" + source[deliver_end:schedule_start] + source[schedule_end:]
     for old, new in (
-        # Valenced 1.4's settings.plugins/utils/contacts.ts matches +1 and +3
-        # in order. Discord 358.15 can omit +2. Older builds still match.
-        ("loggerId, userStoreId, relative(1), relative(2), relative(3), trackerId,",
-         "loggerId, userStoreId, relative(1), relative(3), trackerId,"),
-        ("identity.and(fingerprint), { initialize: true, returnNamespace: true }",
-         "identity.and(fingerprint), { initialize: true, cached: false, returnNamespace: true }"),
-        ("copyMention, openProfile, profileSession })", "copyMention, ProfileActions, profileSession })"),
-        ("    openProfile, profileSession: () =>", "    ProfileActions, profileSession: () =>"),
         ("    if (String(owner) !== activeAccount) {\n"
          "      activeAccount = owner ? String(owner) : null;\n"
          "      tracker.select(activeAccount);\n"
@@ -313,11 +304,21 @@ def build(check=False, release=False):
                 raise RuntimeError(f"{slug} startup notification bridge needs updating")
         plugin_runtime = runtime
         factory_args = "vendetta, setTimeout, clearTimeout, setInterval, clearInterval"
-        if slug == "relationship-notifier":
+        if slug in PROFILE_PLUGINS:
+            # Build these three from one native opener. Leave the Classic and
+            # Next bundles intact and fail the build if their helper changes.
+            original = (ROOT / "compatibility/user-profile.mjs").read_text().replace("export ", "").strip()
+            native_profile_path = HERE / "native-user-profile.js"
+            native_profile = native_profile_path.read_text()
+            if transformed.count(original) != 1:
+                raise RuntimeError(f"Update the profile adapter for {slug}")
+            transformed = transformed.replace(original, native_profile)
+            transformed = transformed.replace("Profile buttons are unavailable on this Discord version.",
+                                              "Open a profile in Discord chat, then try again.")
             factory_args += ", valencedApi"
             invocation = "factory(bridge.adapter, ...bridge.timers)"
             if plugin_runtime.count(invocation) != 1:
-                raise RuntimeError("Relationship Notifier factory needs updating")
+                raise RuntimeError(f"Update the Valenced factory for {slug}")
             plugin_runtime = plugin_runtime.replace(invocation, "factory(bridge.adapter, ...bridge.timers, api)")
         if slug == "blocked-user-list":
             for old, new in (
@@ -574,6 +575,12 @@ def build(check=False, release=False):
         source_info[manifest["id"]] = {"path": str(source_path.relative_to(ROOT)),
             "sha256": hashlib.sha256(source.encode()).hexdigest(), "originalVersion": legacy["version"],
             "kind": "compatibility-preview"}
+        if slug in PROFILE_PLUGINS:
+            source_info[manifest["id"]]["nativeProfile"] = {
+                "path": native_profile_path.relative_to(ROOT).as_posix(),
+                "sha256": hashlib.sha256(native_profile.encode()).hexdigest(),
+            }
+            files["NOTICE.txt"] += "Native profile action: https://github.com/Fluttershy2008-mlp/lol/blob/main/valenced/native-user-profile.js\n"
         if slug == "view-icons":
             for name, path, content in (("profileComponents", profile_path, profile_source),
                                         ("profileImages", images_path, images_source)):

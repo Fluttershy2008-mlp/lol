@@ -1,6 +1,6 @@
 ## Discord 358.15 Stable
 
-**Relationship Notifier 1.0.0-beta10** adds **View here** next to **Copy mention** in notification history. Use it to view a profile inside the plugin if **View profile** doesn’t open Discord’s profile screen. The card requests current details only when opened and labels cached or saved details if Discord can’t return a profile. Updating keeps your history and notification settings.
+**Discord profiles on Android 358.15** — Friends List 1.0.0-beta7, Blocked User List 1.0.0-beta8 and Relationship Notifier 1.0.0-beta11 use Discord’s own profile screen. Tap a friend, a blocked user’s name or **Profile** button, or **View profile** in your notification history. Discord may ask you to confirm before showing a blocked user’s profile. Viewing a profile leaves the block in place. The separate **View here** preview has been removed.
 
 **[Bulk Attachments 1.0.11](plugins/bulk-attachments/README.md)** lets you select up to 100 files and sends them in groups of up to 10. Your caption and reply stay with the first group. Long-press your own message and choose **Add Attachments** to add files within the 10-file limit.
 
@@ -148,7 +148,7 @@ Tap **Add repository**, open **Browse Plugins**, install the plugins you want, t
 
 **ExpressionCloner 1.0.0-beta3 fixes sticker upload discovery.** Refresh the repository, update ExpressionCloner, then force-close and reopen Discord. It resolves a late-loaded native uploader when you clone and uses a multipart request through Discord's signed-in HTTP client when the old module is absent. Mobile uploads use a temporary local file, cleaned up afterward. Failed creation requests are not retried automatically.
 
-**Friends List and Blocked User List 1.0.0-beta4 fix profile opening.** Refresh the repository, update and enable both plugins, then force-close Discord and reopen it. Their entries remain in the existing **Valenced section of Settings**, alongside CustomRPC, More Alts!, Server Leaver and the core Valenced entries. Tap a friend, a blocked user's card or its **Profile** button to open Discord's native profile.
+**Friends List and Blocked User List** appear in the Valenced section of Settings. Tap a friend or a blocked user to open their Discord profile. For blocked users, **Profile** and **Unblock** are separate actions.
 
 InfoCommands is at **1.0.0-beta9**; SaveAsSticker at **1.0.0-beta4** and Stealmoji at **1.0.0-beta6**; CustomRPC, ExpressionCloner, Copy User ID, Addon List and Valid User at **1.0.0-beta3**; AutoText and the remaining ports at **1.0.0-beta2**. The repository URL stays the same.
 
@@ -196,11 +196,11 @@ Five native theme plugins are included: Altitude (High and Low), Fluttershy, Rai
 
 **ExpressionCloner beta3:** looks up `createGuildSticker` at clone time and does not require `fetchSticker` or `updateGuildSticker` on the same export. When unavailable, it posts multipart data to `/guilds/{guild.id}/stickers` through the canonical signed-in HTTP client. PNG/APNG/GIF uploads retain their format and use an owned local cache file on mobile. Cleanup runs after success, failure and cancellation. Duplicate confirmations are suppressed; a failed or unconfirmed POST never causes a second creation request. Plugin/account checks and a final permission/slot check precede creation. The same source ships as Classic 1.1.3 and Next beta5; all other packages are unchanged.
 
-**Friends List and Blocked User List beta4:** both now use the shared profile resolver already used by Valid User and InfoCommands. It resolves anonymous default exports by imported path or namespace markers, or selectively initializes the native opener on the first tap, and opens with `stack`. Profile actions preserve the exact user ID and recheck the active plugin session and signed-in account before opening. Stale callbacks and late failures after disabling or switching accounts stay inactive. Opening a profile does not block, unblock or alter a friendship.
+**Native profiles in Discord 358.15** use the shared [Valenced profile action](native-user-profile.js). The first tap can load Discord’s profile screen even if no profiles have been viewed yet. The three plugins preserve the exact user ID and check the active account before opening a profile.
 
 **Five native settings entries (since beta3):** Blocked User List, CustomRPC, Friends List, More Alts! and Server Leaver use Valenced's native `registerSettingsItem` and `addSettingsItemToSection` APIs. The route is registered before its row is added to `VALENCED`. Settings loading can happen after plugin startup; pending callbacks are cancelled on disable. Disabling one plugin removes only its own row and route. Cached pages stop rendering that plugin after disable. The regular settings button on the Plugins page remains available.
 
-The helper in `settings-shortcut.cjs` is bundled only into those five packages. The profile fix retains this helper and the common Valenced runtime. Only the two list plugins receive new packages; all older ZIPs and other current plugin/theme artifacts are preserved. The shared source also ships as Friends List 1.0.3 and Blocked User List 1.3.3 for Classic, and beta5 for both Next ports.
+The settings shortcuts remain in place. The Valenced profile update preserves the previous ZIPs and leaves the Classic and Next packages unchanged.
 
 **Historical InfoCommands beta5** attempted to fix Close on the themed Server Info panel. Close text, its surrounding touch target, Android Back and the backdrop now update the panel's own visibility, so it disappears even when native alert dismissal is delayed or fails. Retained host entries are removed by exact ownership without clearing other alerts. Unique keys prevent an old dismissal from closing a reopened panel. Data listeners/timers and old profile/copy actions are released or disabled on close. The beta4 layout is retained.
 
@@ -233,7 +233,7 @@ Ten Copy User ID profile regressions fail against beta2 and pass against beta3. 
 
 Twenty-two Server Info screen checks cover the ordinary native route, no alert/Modal presentation, themed data and scrolling, owner and friend profiles, profile X and Android Back, returning to Discord, exact ID copying, stale controls, account changes, duplicate taps, cold Settings modules, navigation readiness, failed registration, unavailable data and native profile failures. The dialog-rejection regression fails against beta6 and passes against beta7. The earlier simulated modal teardown checks did not establish that the affected phone had released its native alert window.
 
-Fourteen list-profile checks open the actual pages through their Valenced settings entries and cover cold, imported and namespace-only anonymous profile openers, exact string IDs, both blocked-user controls, unchanged relationships, no startup profile loading, independent stop/restart, account switches and late request failures. The six opener-discovery cases fail against both lists' beta3 packages and pass against beta4. No unrelated Metro factory is initialized.
+The profile tests cover the first tap after launch, already loaded profiles, exact user IDs, both blocked-user controls, notification history and popups. They also check that viewing a profile leaves relationships unchanged and ignores requests from a previous session after an account switch or restart.
 
 Seventeen ExpressionCloner cases exercise the complete sticker clone flow on both Valenced and Next: late standalone upload actions, no old action module, PNG/APNG/GIF multipart uploads, canonical HTTP selection, local URI/file cleanup, failures without retries, unconfirmed responses, duplicate confirmations, cancellation, account changes, stale prompts, permission loss, oversized files, Lottie metadata and browser FormData. The four discovery cases fail against Valenced beta2 and pass against beta3. [Implementation and source references](../expression-cloner/README.md#113--valenced-beta3--next-beta5).
 

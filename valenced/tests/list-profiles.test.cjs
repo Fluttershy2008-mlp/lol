@@ -54,9 +54,15 @@ function scenario(t) {
 }
 
 for (const list of lists) {
-    for (const mode of ['cold', 'imported', 'namespace']) test(list.title + ' opens a profile through the ' + mode + ' anonymous native opener', async t => {
-        const w = scenario(t), cold = installColdProfileModule(w);
-        if (mode !== 'cold') w.addModule(cold.namespace, mode === 'imported' ? PATH : undefined);
+    for (const mode of ['358.15', 'cold', 'imported', 'namespace']) test(list.title + ' opens a profile through the ' + mode + ' anonymous native opener', async t => {
+        const w = scenario(t), cold = installColdProfileModule(w, { android35815: mode === '358.15' });
+        if (mode === '358.15') {
+            // No Android intent, cached path or global logger metadata.
+            delete w.RN.Linking;
+            delete w.U.discord.common.logger;
+            delete w.U.discord.common.importTracker;
+        }
+        if (mode === 'imported' || mode === 'namespace') w.addModule(cold.namespace, mode === 'imported' ? PATH : undefined);
         const { ui } = await w.openList(list.slug);
         assert.equal(cold.initializedFactories(), 0, 'startup does not initialize the profile module');
         assert.equal(w.calls.some(c => c[0] === 'profileOpened'), false);
@@ -65,12 +71,26 @@ for (const list of lists) {
         const opened = w.calls.filter(c => c[0] === 'profileOpened');
         assert.equal(opened.length, labels.length);
         for (const call of opened) {
-            assert.equal(call[1].userId, list.id);
+            assert.deepEqual({ ...call[1] }, { userId: list.id }, 'preserve Discord block and ignore warnings');
             assert.equal(typeof call[1].userId, 'string');
             assert.equal(call[2], 'stack');
         }
-        assert.equal(cold.initializedFactories(), mode === 'cold' ? 1 : 0);
+        assert.equal(cold.initializedFactories(), mode === 'cold' || mode === '358.15' ? 1 : 0);
         assert.equal(cold.unrelatedFactories(), 0);
+        assert.equal(w.calls.filter(c => c[0] === 'openLazy').length, labels.length);
+        assert.equal(w.calls.some(c => c[0] === 'openURL'), false);
+        assert.equal(w.alerts.length, 0);
+    });
+
+    test(list.title + ' uses Discord’s own profile link handler if its sheet fails', async t => {
+        const w = scenario(t), cold = installColdProfileModule(w, { android35815: true });
+        const calls = [];
+        cold.namespace.default = () => { throw Error('unavailable'); };
+        w.addModule({ default: p => calls.push(p.payload.userId) }, 'modules/links/native/handleSupportedURL.tsx');
+        const { ui } = await w.openList(list.slug);
+        await press(button(ui, list.label));
+        assert.deepEqual(calls, [list.id]);
+        assert.equal(w.calls.some(c => c[0] === 'openURL'), false);
         assert.equal(w.alerts.length, 0);
     });
 

@@ -50,7 +50,7 @@
     }
     if (single && userMention(single)) {
       actions.push({ text: 'View Profile', onPress: () => {
-        if (isCurrent()) return openProfile(single.id, { run, owner, entry: single });
+        if (isCurrent()) return openProfile(single.id, { run, owner });
       } });
     }
     const remaining = events.length - 5;
