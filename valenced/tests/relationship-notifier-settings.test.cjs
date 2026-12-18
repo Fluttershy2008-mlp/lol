@@ -3,6 +3,7 @@ process.env.PLUGIN_TEST_TARGET = 'valenced';
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { createWorld, Renderer, ACCOUNT, FRIEND, GUILD } = require('../../revenge-next/tests/next-harness.cjs');
+const { installColdProfileModule } = require('./profile-fixture.cjs');
 const { installSettingsSection } = require('./settings-fixture.cjs');
 
 const categories = ['friends', 'requests', 'guilds', 'groups'];
@@ -222,4 +223,17 @@ test('local actions through split HTTP are suppressed and HTTP failures release 
     assert.equal((await http.del({ url })).status, 204);
     await removeFriend(w);
     assert.equal(account().history.length, 1);
+});
+
+test('RelationshipNotifier opens a fresh Discord 358.15 profile from a lost-friend popup', async t => {
+    const w = createWorld();
+    const cold = installColdProfileModule(w, { discord358: true });
+    await startMonitoring(t, w, { notices: true });
+    await removeFriend(w);
+    assert.equal(cold.initializedFactories(), 0);
+    const profile = w.alerts[0][2].find(action => action.text === 'View Profile');
+    await profile.onPress();
+    assert.deepEqual(w.calls.filter(call => call[0] === 'profileOpened').map(call => call[1].userId), [FRIEND]);
+    assert.equal(w.alerts.length, 1);
+    assert.equal(cold.unrelatedFactories(), 0);
 });

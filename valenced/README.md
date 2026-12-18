@@ -1,5 +1,7 @@
 ## Discord 358.15 Stable
 
+**Relationship Notifier 1.0.0-beta9** fixes **View profile** in saved notifications and popups after a fresh Discord launch. If the profile sheet is unavailable, the plugin tries the user's Discord profile link. Updating keeps your history and notification settings.
+
 **[Bulk Attachments 1.0.11](plugins/bulk-attachments/README.md)** lets you select up to 100 files and sends them in groups of up to 10. Your caption and reply stay with the first group. Long-press your own message and choose **Add Attachments** to add files within the 10-file limit.
 
 Use [Valenced 1.4.0](https://github.com/Valenced/valenced/releases/tag/1.4.0) with Discord 358.15. Refresh [this repository](https://fluttershy2008-mlp.github.io/lol/valenced/index.json), update your installed plugins, then restart Discord. If Valenced disabled a failed plugin, enable it again after updating. Keep your current release channel.

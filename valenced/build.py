@@ -137,6 +137,17 @@ def adapt_relationship_notifier(source, mobile, version):
     schedule_end = source.index("  function subscribeEvent(", schedule_start)
     source = source[:deliver_start] + mobile + "\n" + source[deliver_end:schedule_start] + source[schedule_end:]
     for old, new in (
+        # Valenced 1.4's settings.plugins/utils/contacts.ts matches +1 and +3
+        # in order. Discord 358.15 can omit +2. Older builds still match.
+        ("loggerId, userStoreId, relative(1), relative(2), relative(3), trackerId,",
+         "loggerId, userStoreId, relative(1), relative(3), trackerId,"),
+        ("identity.and(fingerprint), { initialize: true, returnNamespace: true }",
+         "identity.and(fingerprint), { initialize: true, cached: false, returnNamespace: true }"),
+        ("const native = findUserProfileOpener(V);",
+         "const native = findUserProfileOpener(V, valencedApi.unscoped);"),
+        ("    if (isCurrent()) {\n      try { RN.Alert.alert('Could not open profile',",
+         "    if (isCurrent() && await openProfileLink(id, isCurrent)) return;\n"
+         "    if (isCurrent()) {\n      try { RN.Alert.alert('Could not open profile',"),
         ("    if (String(owner) !== activeAccount) {\n"
          "      activeAccount = owner ? String(owner) : null;\n"
          "      tracker.select(activeAccount);\n"
