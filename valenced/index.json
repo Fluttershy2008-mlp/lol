@@ -3536,11 +3536,24 @@
               "version": "*"
             }
           }
+        },
+        "1.0.0-beta9": {
+          "url": "https://raw.githubusercontent.com/Fluttershy2008-mlp/lol/main/valenced/pool/dev.fluttershy2008.relationship-notifier@1.0.0-beta9.zip",
+          "sha256": "96833a64d3d625ac232c33cdcbce3bba3c3333cbc74f0242d27d7fdf7ead24eb",
+          "size": 44057,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
         }
       },
       "channels": {
-        "latest": "1.0.0-beta8",
-        "beta": "1.0.0-beta8"
+        "latest": "1.0.0-beta9",
+        "beta": "1.0.0-beta9"
       },
       "name": "RelationshipNotifier (Valenced)",
       "description": "Get in-app alerts for lost friends, cancelled incoming requests, and server or group removals. Includes reconnect checks and searchable notification history.",

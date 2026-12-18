@@ -149,7 +149,7 @@
       "kind": "compatibility-preview",
       "mobile": {
         "path": "valenced/plugins/relationship-notifier/mobile.js",
-        "sha256": "89e4d7d41ace3c4e95621640a2c6c98b97d97d413eb6666c1d1b13cad707cb85"
+        "sha256": "10ce49f85e2fdfe422383ff23a73c879edd8e8650dbb7c237fe881790730e6b3"
       },
       "sourceRef": "main",
       "settingsShortcut": {
