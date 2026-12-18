@@ -1,0 +1,9 @@
+Bulk Attachments for Valenced 1.0.11
+Based on Bulk Attachments 1.0.10 by Codex, GPL-3.0-or-later.
+See LICENSE and the credits in README.md.
+
+Changes on 18 December 2026 for Discord 358.15 and Valenced 1.4.0
+The upload dialog uses the current body text styles. The build preserves
+each imported function's binding on Hermes. Repository releases include
+the shared Valenced patcher compatibility code under its MIT licence.
+The original plugin ID and attachment handling are unchanged.

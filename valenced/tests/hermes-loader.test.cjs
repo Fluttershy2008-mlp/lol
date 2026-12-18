@@ -159,3 +159,50 @@ test('Chat Buttons bundle contains no unlowered block bindings or aliased defaul
     assert.equal(Object.getOwnPropertyDescriptor(exports, 'default').get, undefined);
     assert.equal(typeof exports.default.start, 'function');
 });
+
+test('Bulk Attachments keeps separate Hermes imports and splits 23 files into 10, 10 and 3', async () => {
+    const dir = path.join(root, 'plugins/bulk-attachments');
+    execFileSync(process.execPath, [path.join(dir, 'source/build.mjs'), '--check']);
+    const { id, version } = JSON.parse(fs.readFileSync(path.join(dir, 'manifest.json')));
+    const w = createWorld(), sent = [], errors = [];
+    installChatButtonsHost(w);
+    const finders = w.U.modules.finders;
+    finders.getModules = finders.getModules.bind(finders);
+    const channel = { id: '123', type: 1 };
+    w.channels[channel.id] = channel;
+    w.U.discord.actions.ToastActionCreators = { open: (_, info) => w.toasts.push(info.text) };
+    const actions = {
+        async _sendMessage(channelId, message, options) {
+            sent.push({ channelId, message, options });
+            return { ok: true, status: 200 };
+        },
+        sendMessage() {}, getSendMessageOptionsForReply() {},
+    };
+    const send = actions._sendMessage, dispatch = w.dispatcher.dispatch;
+    w.addModule({ default: actions }, 'actions/MessageActionCreators.tsx');
+    const picker = { default: function useMediaKeyboardConfig() {
+        return { draftType: 0, uploadLimit: 10, disableWhenReachedLimit: true };
+    } };
+    w.addModule(picker, 'modules/media_keyboard/native/components/useMediaKeyboardConfig.tsx');
+    const script = hermesScopes(archiveScript(id + '@' + version + '.zip'));
+    const plugin = realLoader(w.U)(id, script)();
+    try {
+        await plugin.start({ unscoped: w.U, plugin: { reportError: error => errors.push(error) } });
+        assert.equal(picker.default({ channel }).uploadLimit, 100);
+        const files = Array.from({ length: 23 }, (_, id) => ({ id, reactNativeFileIndex: id }));
+        await actions._sendMessage(channel.id, { content: 'caption' }, {
+            attachmentsToUpload: files, messageReference: { message_id: '42' },
+        });
+        assert.deepEqual(sent.map(call => call.options.attachmentsToUpload.length), [10, 10, 3]);
+        assert.deepEqual(sent.flatMap(call => call.options.attachmentsToUpload), files);
+        assert.deepEqual(sent.map(call => call.message.content), ['caption', '', '']);
+        assert.deepEqual(sent.map(call => call.options.messageReference?.message_id), ['42', undefined, undefined]);
+        assert.deepEqual(errors, []);
+    } finally {
+        await plugin.stop();
+    }
+    assert.equal(picker.default({ channel }).uploadLimit, 10);
+    assert.equal(actions._sendMessage, send);
+    assert.equal(w.dispatcher.dispatch, dispatch);
+    assert.equal(w.moduleWaiters.size + w.pathWaiters.size, 0);
+});
