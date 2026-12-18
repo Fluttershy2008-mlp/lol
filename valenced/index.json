@@ -4859,6 +4859,44 @@
         "Nickyux"
       ],
       "icon": "MicrophoneIcon"
+    },
+    "strawberrywhirl.bulk-attachments": {
+      "versions": {
+        "1.0.10": {
+          "url": "https://raw.githubusercontent.com/Fluttershy2008-mlp/lol/main/valenced/pool/strawberrywhirl.bulk-attachments@1.0.10.zip",
+          "sha256": "9c8e4ab32fcdfc37bf08a0bae3120ea961139f91fc88721f0327de27b735140d",
+          "size": 35972,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=351"
+            }
+          }
+        },
+        "1.0.11": {
+          "url": "https://raw.githubusercontent.com/Fluttershy2008-mlp/lol/main/valenced/pool/strawberrywhirl.bulk-attachments@1.0.11.zip",
+          "sha256": "41da806cf0b17aae161486740715a7567da4e0e401c660765dfb399f079c812b",
+          "size": 38423,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=351"
+            }
+          }
+        }
+      },
+      "channels": {
+        "latest": "1.0.11",
+        "beta": "1.0.11"
+      },
+      "name": "Bulk Attachments",
+      "description": "Send more than 10 files in batches and add attachments to messages you already sent.",
+      "author": "Codex",
+      "icon": "FileIcon"
     }
   }
 }

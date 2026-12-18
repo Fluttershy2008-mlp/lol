@@ -242,6 +242,12 @@
       "originalVersion": "1.1.1",
       "kind": "native-theme"
     },
+    "strawberrywhirl.bulk-attachments": {
+      "path": "valenced/plugins/bulk-attachments/index.js",
+      "sha256": "5c6ef58dd2307bb8c0896f70db21140b60e635456ad4dd86012c708f07cec327",
+      "originalVersion": "1.0.11",
+      "kind": "native-plugin"
+    },
     "dev.fluttershy2008.better-gif-picker": {
       "path": "valenced/plugins/better-gif-picker/index.js",
       "sha256": "975c5662cf7624c840f86cddb97be8cee8ad863b209de8ae4c69b43ba08110e7",
