@@ -44,11 +44,24 @@
               "version": "*"
             }
           }
+        },
+        "2.1.3": {
+          "url": "https://raw.githubusercontent.com/Fluttershy2008-mlp/lol/main/valenced/pool/dev.fluttershy.read-all-plus@2.1.3.zip",
+          "sha256": "56cea47d497c4c7c9d10e504223bc6b2de1751ee9965e3feef6f3b311b02efa5",
+          "size": 57162,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
         }
       },
       "channels": {
-        "latest": "2.1.2",
-        "beta": "2.1.2"
+        "latest": "2.1.3",
+        "beta": "2.1.3"
       },
       "name": "Read All Plus",
       "description": "A complete read-all panel for servers, channels, DMs, group chats and active threads. Includes selection, exclusions, mention protection and a cancellable queue.",
@@ -98,11 +111,24 @@
               "version": "*"
             }
           }
+        },
+        "1.0.0-beta4": {
+          "url": "https://raw.githubusercontent.com/Fluttershy2008-mlp/lol/main/valenced/pool/dev.fluttershy2008.addon-list@1.0.0-beta4.zip",
+          "sha256": "7a1510d70e7a50cd0ca800bb6946b5c90e0a1e13063c4544cdb0a3d3f6a9623a",
+          "size": 22238,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
         }
       },
       "channels": {
-        "latest": "1.0.0-beta3",
-        "beta": "1.0.0-beta3"
+        "latest": "1.0.0-beta4",
+        "beta": "1.0.0-beta4"
       },
       "name": "Addon List (Valenced)",
       "description": "Valenced preview. Send, preview or copy plugin and theme lists with visible URLs and Discord/Nitro message-sized parts.",
@@ -177,11 +203,27 @@
               "version": ">=1 <2"
             }
           }
+        },
+        "1.0.0-beta5": {
+          "url": "https://raw.githubusercontent.com/Fluttershy2008-mlp/lol/main/valenced/pool/dev.fluttershy2008.altitude-theme@1.0.0-beta5.zip",
+          "sha256": "0763cec523e2d7e98a9879cebab882264418e8488112f2fc4338895396e80e79",
+          "size": 4743728,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1.1 <2"
+            },
+            "discord": {
+              "version": ">=352.2"
+            },
+            "valenced.api.themes": {
+              "version": ">=1 <2"
+            }
+          }
         }
       },
       "channels": {
-        "latest": "1.0.0-beta4",
-        "beta": "1.0.0-beta4"
+        "latest": "1.0.0-beta5",
+        "beta": "1.0.0-beta5"
       },
       "name": "Altitude",
       "description": "High and Low Altitude by nyraki, with original colours, local wallpapers, Lexend Deca and Rawson Pro fonts, square chat/profile avatars and classic chat typography. Ported for Valenced.",
@@ -231,11 +273,24 @@
               "version": "*"
             }
           }
+        },
+        "1.2.3": {
+          "url": "https://raw.githubusercontent.com/Fluttershy2008-mlp/lol/main/valenced/pool/dev.fluttershy2008.auto-quest@1.2.3.zip",
+          "sha256": "d6e60c771f29fc31936acbb09f9c044a49412af4c39ec8ba6ffc9096205b89f5",
+          "size": 25332,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
         }
       },
       "channels": {
-        "latest": "1.2.2",
-        "beta": "1.2.2"
+        "latest": "1.2.3",
+        "beta": "1.2.3"
       },
       "name": "Auto Quest",
       "description": "Run accepted video quests together with live progress, automatic connection retries, immediate pause/resume and confirmed completion. Includes an Auto Quest page in Valenced settings.",
@@ -298,11 +353,24 @@
               "version": "*"
             }
           }
+        },
+        "1.0.0-beta5": {
+          "url": "https://raw.githubusercontent.com/Fluttershy2008-mlp/lol/main/valenced/pool/dev.fluttershy2008.auto-text@1.0.0-beta5.zip",
+          "sha256": "fd08978a9ddbc47c325b5662774f825b3ed1eaa1b0af9c8ce7f003ca3de51743",
+          "size": 31762,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
         }
       },
       "channels": {
-        "latest": "1.0.0-beta4",
-        "beta": "1.0.0-beta4"
+        "latest": "1.0.0-beta5",
+        "beta": "1.0.0-beta5"
       },
       "name": "AutoText (Valenced)",
       "description": "Valenced preview. Type a prepared message letter by letter with speed controls, Stop, bullet points and optional auto-send once the full message is finished.",
@@ -375,11 +443,24 @@
               "version": "*"
             }
           }
+        },
+        "1.0.0-beta6": {
+          "url": "https://raw.githubusercontent.com/Fluttershy2008-mlp/lol/main/valenced/pool/dev.fluttershy2008.better-font-scale@1.0.0-beta6.zip",
+          "sha256": "e133ace4e61d32d4d72c7847f08950e9069b3add1ac632f524ad6bd68d1f2668",
+          "size": 27474,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
         }
       },
       "channels": {
-        "latest": "1.0.0-beta5",
-        "beta": "1.0.0-beta5"
+        "latest": "1.0.0-beta6",
+        "beta": "1.0.0-beta6"
       },
       "name": "Better Font Scale",
       "description": "Customize Discord font sizes and tighten word, letter and line spacing with a compact OpenDyslexic preset.",
@@ -403,11 +484,24 @@
               "version": "*"
             }
           }
+        },
+        "1.0.0-beta4": {
+          "url": "https://raw.githubusercontent.com/Fluttershy2008-mlp/lol/main/valenced/pool/dev.fluttershy2008.better-gif-picker@1.0.0-beta4.zip",
+          "sha256": "ce780b588e71b5ab9532b1d88b4e434919e6ed1e1e713b3be77ed7b57c1a7844",
+          "size": 21066,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=358.15"
+            }
+          }
         }
       },
       "channels": {
-        "latest": "1.0.0-beta3",
-        "beta": "1.0.0-beta3"
+        "latest": "1.0.0-beta4",
+        "beta": "1.0.0-beta4"
       },
       "name": "Better GIF Picker",
       "description": "Organize saved GIFs into custom categories in Discord mobile's GIF picker.",
@@ -454,11 +548,24 @@
               "version": "*"
             }
           }
+        },
+        "1.0.0-beta4": {
+          "url": "https://raw.githubusercontent.com/Fluttershy2008-mlp/lol/main/valenced/pool/dev.fluttershy2008.birthday-badge@1.0.0-beta4.zip",
+          "sha256": "d27add983379a377d20a2c053d770b628292a9e4badc205b8f2ccedd577c2dd6",
+          "size": 10787,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=358.15"
+            }
+          }
         }
       },
       "channels": {
-        "latest": "1.0.0-beta3",
-        "beta": "1.0.0-beta3"
+        "latest": "1.0.0-beta4",
+        "beta": "1.0.0-beta4"
       },
       "name": "Birthday Badge",
       "description": "Save someone's birthday and see a cake countdown beside their profile badges.",
@@ -531,11 +638,24 @@
               "version": "*"
             }
           }
+        },
+        "1.0.0-beta6": {
+          "url": "https://raw.githubusercontent.com/Fluttershy2008-mlp/lol/main/valenced/pool/dev.fluttershy2008.blocked-user-list@1.0.0-beta6.zip",
+          "sha256": "19ad238dda68958994214ad315c85a175ad414889f312a294e00b15271285e9e",
+          "size": 28448,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
         }
       },
       "channels": {
-        "latest": "1.0.0-beta5",
-        "beta": "1.0.0-beta5"
+        "latest": "1.0.0-beta6",
+        "beta": "1.0.0-beta6"
       },
       "name": "Blocked User List (Valenced)",
       "description": "Valenced preview. Manage blocked users and locally hide APP, bot and Tupperbox/webhook messages by ID, with optional exact character names.",
@@ -582,11 +702,24 @@
               "version": "*"
             }
           }
+        },
+        "1.0.0-beta4": {
+          "url": "https://raw.githubusercontent.com/Fluttershy2008-mlp/lol/main/valenced/pool/dev.fluttershy2008.copy-user-id@1.0.0-beta4.zip",
+          "sha256": "a5b9cbdbf812f0d5f6d1784c36a17ec60d19c09ed7ba76b05c08d68fa4e4b283",
+          "size": 17498,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
         }
       },
       "channels": {
-        "latest": "1.0.0-beta3",
-        "beta": "1.0.0-beta3"
+        "latest": "1.0.0-beta4",
+        "beta": "1.0.0-beta4"
       },
       "name": "Copy User ID (Valenced)",
       "description": "Valenced preview. Shows user IDs in message long-press and profile menus. Tap to copy as <@ID>.",
@@ -633,11 +766,24 @@
               "version": "*"
             }
           }
+        },
+        "1.0.0-beta4": {
+          "url": "https://raw.githubusercontent.com/Fluttershy2008-mlp/lol/main/valenced/pool/dev.fluttershy2008.custom-rpc@1.0.0-beta4.zip",
+          "sha256": "a335660adbf714abcad97140a287a93b6e672e46226a8e2666777a0a8a237804",
+          "size": 35515,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
         }
       },
       "channels": {
-        "latest": "1.0.0-beta3",
-        "beta": "1.0.0-beta3"
+        "latest": "1.0.0-beta4",
+        "beta": "1.0.0-beta4"
       },
       "name": "CustomRPC (Valenced)",
       "description": "Valenced preview. Custom Rich Presence for Valenced: activity text, images, buttons, timers and party size. Adapted from Vencord CustomRPC.",
@@ -687,11 +833,24 @@
               "version": "*"
             }
           }
+        },
+        "1.1.1": {
+          "url": "https://raw.githubusercontent.com/Fluttershy2008-mlp/lol/main/valenced/pool/dev.fluttershy2008.double-tap-edit@1.1.1.zip",
+          "sha256": "f03bb79830e06df70779231cc6e8a1c825992f4c5e998a877057565aca6752e8",
+          "size": 7639,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
         }
       },
       "channels": {
-        "latest": "1.1.0",
-        "beta": "1.1.0"
+        "latest": "1.1.1",
+        "beta": "1.1.1"
       },
       "name": "Tap To Edit",
       "description": "Tap your own message once to open Discord’s Editing Message composer. Supports servers and DMs, alongside Quick Actions on other messages.",
@@ -751,11 +910,24 @@
               "version": "*"
             }
           }
+        },
+        "1.0.0-beta5": {
+          "url": "https://raw.githubusercontent.com/Fluttershy2008-mlp/lol/main/valenced/pool/dev.fluttershy2008.expression-cloner@1.0.0-beta5.zip",
+          "sha256": "2aee77f6e4c28e01fa5e93e5196f20fd3210c877c9da1775dd7d3570be56067d",
+          "size": 22795,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
         }
       },
       "channels": {
-        "latest": "1.0.0-beta4",
-        "beta": "1.0.0-beta4"
+        "latest": "1.0.0-beta5",
+        "beta": "1.0.0-beta5"
       },
       "name": "ExpressionCloner (Valenced)",
       "description": "Valenced preview. Clone custom emojis and supported stickers from their action sheets to servers you manage.",
@@ -859,11 +1031,27 @@
               "version": ">=1 <2"
             }
           }
+        },
+        "1.0.0-beta7": {
+          "url": "https://raw.githubusercontent.com/Fluttershy2008-mlp/lol/main/valenced/pool/dev.fluttershy2008.fluttershy-theme@1.0.0-beta7.zip",
+          "sha256": "5ef61c62f356ba7d99af63d32871e5277137573373cb0bd0bd12aeb300edd4e9",
+          "size": 210529,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=352.2"
+            },
+            "valenced.api.themes": {
+              "version": ">=1 <2"
+            }
+          }
         }
       },
       "channels": {
-        "latest": "1.0.0-beta6",
-        "beta": "1.0.0-beta6"
+        "latest": "1.0.0-beta7",
+        "beta": "1.0.0-beta7"
       },
       "name": "Fluttershy - Pink & Yellow (Valenced)",
       "description": "Fluttershy scrapbook wallpaper with Rainbow Dash sky-blue text, navy panels, lavender categories and sunny mentions. Wallpaper included for offline use.",
@@ -884,11 +1072,24 @@
               "version": "*"
             }
           }
+        },
+        "1.1.0-beta2": {
+          "url": "https://raw.githubusercontent.com/Fluttershy2008-mlp/lol/main/valenced/pool/dev.fluttershy2008.friend-tags@1.1.0-beta2.zip",
+          "sha256": "22612dd852c265ca561f1c5010e2809c4c045c4b44966206c08a3012b63ff6c0",
+          "size": 14370,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=358.15"
+            }
+          }
         }
       },
       "channels": {
-        "latest": "1.1.0-beta1",
-        "beta": "1.1.0-beta1"
+        "latest": "1.1.0-beta2",
+        "beta": "1.1.0-beta2"
       },
       "name": "Friend Tags",
       "description": "Organise your Discord friends with private profile tags, favourites, hidden entries, and search.",
@@ -947,11 +1148,24 @@
               "version": "*"
             }
           }
+        },
+        "1.0.0-beta5": {
+          "url": "https://raw.githubusercontent.com/Fluttershy2008-mlp/lol/main/valenced/pool/dev.fluttershy2008.friends-list@1.0.0-beta5.zip",
+          "sha256": "d5d8b9c1160d06b3afd73cc75cfb3ec3c54712fd2e52542fd10893509a61c6c2",
+          "size": 21744,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
         }
       },
       "channels": {
-        "latest": "1.0.0-beta4",
-        "beta": "1.0.0-beta4"
+        "latest": "1.0.0-beta5",
+        "beta": "1.0.0-beta5"
       },
       "name": "Friends List (Valenced)",
       "description": "Valenced preview. Shows your total Discord friend count, a searchable friends list, and profile buttons. Opens directly from the Valenced settings section.",
@@ -1233,6 +1447,19 @@
             }
           }
         },
+        "1.0.0-beta29": {
+          "url": "https://raw.githubusercontent.com/Fluttershy2008-mlp/lol/main/valenced/pool/dev.fluttershy2008.hide-blocked-and-ignored-messages@1.0.0-beta29.zip",
+          "sha256": "4941aac9be4a9e4e7177a437eb566d27e363b4a6bb8389cae378d83fec033fc9",
+          "size": 46021,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
+        },
         "1.0.0-beta3": {
           "url": "https://raw.githubusercontent.com/Fluttershy2008-mlp/lol/main/valenced/pool/dev.fluttershy2008.hide-blocked-and-ignored-messages@1.0.0-beta3.zip",
           "sha256": "a70cc63b23e48f8948f870da621cb3d6f4cff51586edbd379f702f4bf92f2304",
@@ -1326,8 +1553,8 @@
         }
       },
       "channels": {
-        "latest": "1.0.0-beta28",
-        "beta": "1.0.0-beta28"
+        "latest": "1.0.0-beta29",
+        "beta": "1.0.0-beta29"
       },
       "name": "Hide Blocked & Ignored Messages (Valenced)",
       "description": "Valenced preview. Hides blocked and ignored users, plus messages, channels, icons, in-app pings and voice activity cards from selected server IDs. Explicit search stays available.",
@@ -1352,11 +1579,24 @@
               "version": "*"
             }
           }
+        },
+        "1.0.0-beta2": {
+          "url": "https://raw.githubusercontent.com/Fluttershy2008-mlp/lol/main/valenced/pool/dev.fluttershy2008.hide-nitro-gift-button@1.0.0-beta2.zip",
+          "sha256": "83685037217d121cae211bc7e8bbd2395ddb5b339f505974fc4ce4bf882f7410",
+          "size": 4666,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
         }
       },
       "channels": {
-        "latest": "1.0.0-beta1",
-        "beta": "1.0.0-beta1"
+        "latest": "1.0.0-beta2",
+        "beta": "1.0.0-beta2"
       },
       "name": "Hide Nitro Gift Button",
       "description": "Hides the Nitro gift button beside the message field in Discord mobile.",
@@ -1375,6 +1615,19 @@
             },
             "discord": {
               "version": "*"
+            }
+          }
+        },
+        "1.0.0-beta10": {
+          "url": "https://raw.githubusercontent.com/Fluttershy2008-mlp/lol/main/valenced/pool/dev.fluttershy2008.info-commands@1.0.0-beta10.zip",
+          "sha256": "b789f9a7d7910f1d7a7d78447d887f3ef609451506d8e72322ffe85882230391",
+          "size": 41496,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=358.15"
             }
           }
         },
@@ -1484,8 +1737,8 @@
         }
       },
       "channels": {
-        "latest": "1.0.0-beta9",
-        "beta": "1.0.0-beta9"
+        "latest": "1.0.0-beta10",
+        "beta": "1.0.0-beta10"
       },
       "name": "InfoCommands (Valenced)",
       "description": "Long-press a server for details, images, friends, blocked and ignored members. Includes userinfo and inviteinfo.",
@@ -1522,11 +1775,24 @@
               "version": "*"
             }
           }
+        },
+        "1.0.0-beta3": {
+          "url": "https://raw.githubusercontent.com/Fluttershy2008-mlp/lol/main/valenced/pool/dev.fluttershy2008.long-video-share@1.0.0-beta3.zip",
+          "sha256": "48587b2667dfb0266fe25c9fdad7b6ac1d4c557d9ffc30c7d896a372eca8e926",
+          "size": 25766,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
         }
       },
       "channels": {
-        "latest": "1.0.0-beta2",
-        "beta": "1.0.0-beta2"
+        "latest": "1.0.0-beta3",
+        "beta": "1.0.0-beta3"
       },
       "name": "Long Video Share",
       "description": "Compress long videos locally to a chosen Discord upload size. Progress, cancellation, size verification, MP4 export and hosted-link sharing. Android only.",
@@ -1690,11 +1956,24 @@
               "version": "*"
             }
           }
+        },
+        "2.2.4": {
+          "url": "https://raw.githubusercontent.com/Fluttershy2008-mlp/lol/main/valenced/pool/dev.fluttershy2008.math-ai@2.2.4.zip",
+          "sha256": "347ebcdcd18671c2841e530d52c5e98dbe794bf7d7dde77aa394bd380e171816",
+          "size": 40767,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
         }
       },
       "channels": {
-        "latest": "2.2.3",
-        "beta": "2.2.3"
+        "latest": "2.2.4",
+        "beta": "2.2.4"
       },
       "name": "Math AI & Scientific Calculator",
       "description": "Solve simultaneous equations on Discord Send without opening Nano; includes scientific maths, currency and Nano AI.",
@@ -1741,11 +2020,24 @@
               "version": ">=352.2"
             }
           }
+        },
+        "1.0.0-beta4": {
+          "url": "https://raw.githubusercontent.com/Fluttershy2008-mlp/lol/main/valenced/pool/dev.fluttershy2008.message-bubbles@1.0.0-beta4.zip",
+          "sha256": "c708986e21a9893be8c5aa0fdf927f91f1d9b28cde6208424d2101607ccaedb4",
+          "size": 35822,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=352.2"
+            }
+          }
         }
       },
       "channels": {
-        "latest": "1.0.0-beta3",
-        "beta": "1.0.0-beta3"
+        "latest": "1.0.0-beta4",
+        "beta": "1.0.0-beta4"
       },
       "name": "Message Bubbles",
       "description": "Rounded Android chat bubbles with your messages on the left and everyone else’s on the right.",
@@ -1779,11 +2071,24 @@
               "version": "*"
             }
           }
+        },
+        "1.0.0-beta3": {
+          "url": "https://raw.githubusercontent.com/Fluttershy2008-mlp/lol/main/valenced/pool/dev.fluttershy2008.message-load-retry@1.0.0-beta3.zip",
+          "sha256": "8ef1473fb864a6752c525856a39b374f342717a8e79a0811b2a110089fee6459",
+          "size": 6615,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
         }
       },
       "channels": {
-        "latest": "1.0.0-beta2",
-        "beta": "1.0.0-beta2"
+        "latest": "1.0.0-beta3",
+        "beta": "1.0.0-beta3"
       },
       "name": "Message Load Retry",
       "description": "Recovers stuck Load More Messages pages and retries failed message loads in the open chat.",
@@ -1895,11 +2200,24 @@
               "version": "*"
             }
           }
+        },
+        "1.0.0-beta9": {
+          "url": "https://raw.githubusercontent.com/Fluttershy2008-mlp/lol/main/valenced/pool/dev.fluttershy2008.message-logger@1.0.0-beta9.zip",
+          "sha256": "e5046680efbee63198867d0c0f8dc2ae912279e1cc4b29a36d2b87f7babc3d4e",
+          "size": 61899,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
         }
       },
       "channels": {
-        "latest": "1.0.0-beta8",
-        "beta": "1.0.0-beta8"
+        "latest": "1.0.0-beta9",
+        "beta": "1.0.0-beta9"
       },
       "name": "Message Logger (Valenced)",
       "description": "View deleted messages, edit history and Android notification previews. Open from message actions, Valenced settings or /messagelogger.",
@@ -2313,12 +2631,38 @@
               "version": "*"
             }
           }
+        },
+        "1.2.2": {
+          "url": "https://raw.githubusercontent.com/Fluttershy2008-mlp/lol/main/valenced/pool/dev.fluttershy2008.more-alts@1.2.2.zip",
+          "sha256": "90aa39212d5ca07c7b323ac2054ef09037f09887645e7810dc157987c0a351da",
+          "size": 117835,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=358.15"
+            }
+          }
+        },
+        "1.2.3-beta1": {
+          "url": "https://raw.githubusercontent.com/Fluttershy2008-mlp/lol/main/valenced/pool/dev.fluttershy2008.more-alts@1.2.3-beta1.zip",
+          "sha256": "0614ef13c61b683140d2803837d72f0fae6a67be9922e25fc5a9326b811dacb2",
+          "size": 120062,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=358.15"
+            }
+          }
         }
       },
       "channels": {
-        "latest": "1.2.1",
-        "beta": "1.2.2-beta1",
-        "stable": "1.2.1"
+        "latest": "1.2.2",
+        "beta": "1.2.3-beta1",
+        "stable": "1.2.2"
       },
       "name": "More Alts! (Valenced)",
       "description": "Switch Discord accounts quickly, back up saved sessions on Android, and control notifications from your other accounts.",
@@ -2352,11 +2696,24 @@
               "version": "*"
             }
           }
+        },
+        "1.0.0-beta3": {
+          "url": "https://raw.githubusercontent.com/Fluttershy2008-mlp/lol/main/valenced/pool/dev.fluttershy2008.nitro-auto-claim@1.0.0-beta3.zip",
+          "sha256": "ae913412891f09eb5a90e796ce774c81c1dc73f36a003437c41c986a38e66dc8",
+          "size": 18505,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
         }
       },
       "channels": {
-        "latest": "1.0.0-beta2",
-        "beta": "1.0.0-beta2"
+        "latest": "1.0.0-beta3",
+        "beta": "1.0.0-beta3"
       },
       "name": "Nitro Auto Claim (Valenced)",
       "description": "Valenced preview. Automatically attempts to redeem Discord gift links in new messages, with duplicate protection and result history.",
@@ -2390,11 +2747,24 @@
               "version": "*"
             }
           }
+        },
+        "1.0.0-beta3": {
+          "url": "https://raw.githubusercontent.com/Fluttershy2008-mlp/lol/main/valenced/pool/dev.fluttershy2008.ping-jumper@1.0.0-beta3.zip",
+          "sha256": "96daee5d9c4358de94cbd668adfb5634ce7ff4dd60ae17934a6bbb091a43bcdb",
+          "size": 17421,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
         }
       },
       "channels": {
-        "latest": "1.0.0-beta2",
-        "beta": "1.0.0-beta2"
+        "latest": "1.0.0-beta3",
+        "beta": "1.0.0-beta3"
       },
       "name": "PingJumper (Valenced)",
       "description": "Valenced preview. Floating up/down arrows let you jump through recent Discord pings on mobile.",
@@ -2428,11 +2798,24 @@
               "version": "*"
             }
           }
+        },
+        "1.0.0-beta3": {
+          "url": "https://raw.githubusercontent.com/Fluttershy2008-mlp/lol/main/valenced/pool/dev.fluttershy2008.profile-status-presets@1.0.0-beta3.zip",
+          "sha256": "ee20d5d0a494f7e738042723e2f52997c23fb563abf2b6ab9ea09b8c33dc6c92",
+          "size": 35777,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
         }
       },
       "channels": {
-        "latest": "1.0.0-beta2",
-        "beta": "1.0.0-beta2"
+        "latest": "1.0.0-beta3",
+        "beta": "1.0.0-beta3"
       },
       "name": "Profile Status Presets (Valenced)",
       "description": "Valenced preview. Save custom statuses with emojis and expiry times, then switch in one tap. Includes a Valenced settings shortcut and /statuspresets.",
@@ -2453,11 +2836,24 @@
               "version": "*"
             }
           }
+        },
+        "1.0.0-beta3": {
+          "url": "https://raw.githubusercontent.com/Fluttershy2008-mlp/lol/main/valenced/pool/dev.fluttershy2008.purge-my-messages@1.0.0-beta3.zip",
+          "sha256": "ff9455b5ddb929234210522e9b124f12eb0d95036e271a49d1ff2bb51463c25d",
+          "size": 10814,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=358.15"
+            }
+          }
         }
       },
       "channels": {
-        "latest": "1.0.0-beta2",
-        "beta": "1.0.0-beta2"
+        "latest": "1.0.0-beta3",
+        "beta": "1.0.0-beta3"
       },
       "name": "Purge My Messages",
       "description": "Preview and delete your messages and bot replies you triggered using /purge-mine.",
@@ -2529,11 +2925,24 @@
               "version": "*"
             }
           }
+        },
+        "1.2.3": {
+          "url": "https://raw.githubusercontent.com/Fluttershy2008-mlp/lol/main/valenced/pool/dev.fluttershy2008.quick-delete@1.2.3.zip",
+          "sha256": "a0a2aa1a09d64b9c8c6b64338d1f8cbbfa3d310eb7addc5f6b8e219a6e060b22",
+          "size": 15489,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
         }
       },
       "channels": {
-        "latest": "1.2.2",
-        "beta": "1.2.2"
+        "latest": "1.2.3",
+        "beta": "1.2.3"
       },
       "name": "Quick Delete",
       "description": "Choose one-tap reply, one-tap delete or a quick action menu. Native reply bar and keyboard, instant embed removal and a Quick Delete entry in Valenced settings.",
@@ -2573,11 +2982,27 @@
               "version": ">=1 <2"
             }
           }
+        },
+        "1.1.1": {
+          "url": "https://raw.githubusercontent.com/Fluttershy2008-mlp/lol/main/valenced/pool/dev.fluttershy2008.rainbow-dash-theme@1.1.1.zip",
+          "sha256": "3b498250377ff3ba1a35a44c80c6dee12a681ec9f813eeed25c6a80e1aabaabe",
+          "size": 692728,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=352.2"
+            },
+            "valenced.api.themes": {
+              "version": ">=1 <2"
+            }
+          }
         }
       },
       "channels": {
-        "latest": "1.1.0",
-        "beta": "1.1.0"
+        "latest": "1.1.1",
+        "beta": "1.1.1"
       },
       "name": "Rainbow Dash · Sonic Collage (Valenced)",
       "description": "Rainbow Dash collage wallpaper, sky-blue and navy colours, rainbow accents, Clear Chat option and two matching Barlow font packs. All assets bundled offline.",
@@ -2611,11 +3036,24 @@
               "version": "*"
             }
           }
+        },
+        "1.0.0-beta3": {
+          "url": "https://raw.githubusercontent.com/Fluttershy2008-mlp/lol/main/valenced/pool/dev.fluttershy2008.read-all-notifications@1.0.0-beta3.zip",
+          "sha256": "d797ece4c792b3099a85464f175a35a46a947afcf3442252b44fc68e4fee18f6",
+          "size": 32467,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
         }
       },
       "channels": {
-        "latest": "1.0.0-beta2",
-        "beta": "1.0.0-beta2"
+        "latest": "1.0.0-beta3",
+        "beta": "1.0.0-beta3"
       },
       "name": "ReadAllNotificationsButton (Valenced)",
       "description": "Valenced preview. Mark unread channels, forums, media channels, loaded posts and threads, DMs and group DMs as read with one button.",
@@ -2705,11 +3143,24 @@
               "version": "*"
             }
           }
+        },
+        "1.0.0-beta7": {
+          "url": "https://raw.githubusercontent.com/Fluttershy2008-mlp/lol/main/valenced/pool/dev.fluttershy2008.relationship-notifier@1.0.0-beta7.zip",
+          "sha256": "885e765307a0d9367e9143a419cab0d7ac5ca7cebbea18bb44c39e03ad68c8e8",
+          "size": 43508,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
         }
       },
       "channels": {
-        "latest": "1.0.0-beta6",
-        "beta": "1.0.0-beta6"
+        "latest": "1.0.0-beta7",
+        "beta": "1.0.0-beta7"
       },
       "name": "RelationshipNotifier (Valenced)",
       "description": "Get in-app alerts for lost friends, cancelled incoming requests, and server or group removals. Includes reconnect checks and searchable notification history.",
@@ -2825,11 +3276,24 @@
               "version": "*"
             }
           }
+        },
+        "1.0.0-beta9": {
+          "url": "https://raw.githubusercontent.com/Fluttershy2008-mlp/lol/main/valenced/pool/dev.fluttershy2008.save-as-sticker@1.0.0-beta9.zip",
+          "sha256": "963b281110a4dc706ec45e315386f98ff11ca158bb4c2413b4d7be5cacb38cce",
+          "size": 63243,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
         }
       },
       "channels": {
-        "latest": "1.0.0-beta8",
-        "beta": "1.0.0-beta8"
+        "latest": "1.0.0-beta9",
+        "beta": "1.0.0-beta9"
       },
       "name": "SaveAsSticker (Valenced)",
       "description": "Valenced preview. Save images and animated GIFs as server stickers. Pick a server, name your sticker, and automatically resize GIFs while keeping them animated.",
@@ -2876,11 +3340,24 @@
               "version": "*"
             }
           }
+        },
+        "1.0.0-beta4": {
+          "url": "https://raw.githubusercontent.com/Fluttershy2008-mlp/lol/main/valenced/pool/dev.fluttershy2008.scrollbar@1.0.0-beta4.zip",
+          "sha256": "fca03c9f21c54f6d86a7c03f6093294a2b476a2e6b1e69391abcad4a358fb9da",
+          "size": 12098,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
         }
       },
       "channels": {
-        "latest": "1.0.0-beta3",
-        "beta": "1.0.0-beta3"
+        "latest": "1.0.0-beta4",
+        "beta": "1.0.0-beta4"
       },
       "name": "Scrollbar",
       "description": "Single draggable scrollbar for compatible chat, inbox and channel lists; prevents duplicate bars and checks actual scroll movement.",
@@ -2966,11 +3443,24 @@
               "version": "*"
             }
           }
+        },
+        "1.0.0-beta7": {
+          "url": "https://raw.githubusercontent.com/Fluttershy2008-mlp/lol/main/valenced/pool/dev.fluttershy2008.server-leaver@1.0.0-beta7.zip",
+          "sha256": "f63f9a0646f06811319cec0ec1e32f3ab7c27549b24d60f17b362529aa282829",
+          "size": 23469,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
         }
       },
       "channels": {
-        "latest": "1.0.0-beta6",
-        "beta": "1.0.0-beta6"
+        "latest": "1.0.0-beta7",
+        "beta": "1.0.0-beta7"
       },
       "name": "Server Leaver (Valenced)",
       "description": "Valenced preview. Keep your 22 main servers and extra protected IDs. Preview and confirm before leaving other servers. Keeps owned servers; includes progress and Stop.",
@@ -2991,11 +3481,24 @@
               "version": "*"
             }
           }
+        },
+        "1.0.0-beta2": {
+          "url": "https://raw.githubusercontent.com/Fluttershy2008-mlp/lol/main/valenced/pool/dev.fluttershy2008.silent-typing@1.0.0-beta2.zip",
+          "sha256": "7f22cda9a3b183ba533ecf568641e720bb7460490ba3bb7ae618e8d3d853e184",
+          "size": 18931,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=358.15"
+            }
+          }
         }
       },
       "channels": {
-        "latest": "1.0.0-beta1",
-        "beta": "1.0.0-beta1"
+        "latest": "1.0.0-beta2",
+        "beta": "1.0.0-beta2"
       },
       "name": "Silent Typing",
       "description": "Hides your typing indicator in Discord mobile, with a composer toggle and channel exceptions.",
@@ -3094,11 +3597,24 @@
               "version": "*"
             }
           }
+        },
+        "1.0.0-beta8": {
+          "url": "https://raw.githubusercontent.com/Fluttershy2008-mlp/lol/main/valenced/pool/dev.fluttershy2008.stealmoji@1.0.0-beta8.zip",
+          "sha256": "8dd619bf24bce122ce329db6f92327bd109557bde9a0dda8daf6f015ce8f8a13",
+          "size": 42685,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
         }
       },
       "channels": {
-        "latest": "1.0.0-beta7",
-        "beta": "1.0.0-beta7"
+        "latest": "1.0.0-beta8",
+        "beta": "1.0.0-beta8"
       },
       "name": "Stealmoji (Valenced)",
       "description": "Valenced preview. Add static or animated emoji with a scrolling server picker, server icons, search, and save/copy tools.",
@@ -3163,11 +3679,24 @@
               "version": "*"
             }
           }
+        },
+        "1.0.0-beta5": {
+          "url": "https://raw.githubusercontent.com/Fluttershy2008-mlp/lol/main/valenced/pool/dev.fluttershy2008.streak-tracker@1.0.0-beta5.zip",
+          "sha256": "f8e2e043199452531af24134bb400fdb73ef66b9e0139bf95e05723ac4900aad",
+          "size": 15266,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
         }
       },
       "channels": {
-        "latest": "1.0.0-beta4",
-        "beta": "1.0.0-beta4"
+        "latest": "1.0.0-beta5",
+        "beta": "1.0.0-beta5"
       },
       "name": "Streak Tracker",
       "description": "Track daily streaks in DMs, group chats and Discord servers. Choose who to track by ID.",
@@ -3191,11 +3720,27 @@
               "version": ">=1 <2"
             }
           }
+        },
+        "1.0.0-beta2": {
+          "url": "https://raw.githubusercontent.com/Fluttershy2008-mlp/lol/main/valenced/pool/dev.fluttershy2008.sunset-shimmer-theme@1.0.0-beta2.zip",
+          "sha256": "71482ae624560e58889e159ebe01ef8449599016d2b38b649b333b2596dbe265",
+          "size": 5143,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=352.2"
+            },
+            "valenced.api.themes": {
+              "version": ">=1 <2"
+            }
+          }
         }
       },
       "channels": {
-        "latest": "1.0.0-beta1",
-        "beta": "1.0.0-beta1"
+        "latest": "1.0.0-beta2",
+        "beta": "1.0.0-beta2"
       },
       "name": "Sunset Shimmer ☀️ Ember & Gold (Valenced)",
       "description": "Valenced preview. Sunset Shimmer with ember-orange borders and controls, warm red-brown cards and panels, cream text and golden accents. Transparent chat surfaces and a clearer, blur-free wallpaper for Android.",
@@ -3219,11 +3764,27 @@
               "version": ">=1 <2"
             }
           }
+        },
+        "1.0.0-beta2": {
+          "url": "https://raw.githubusercontent.com/Fluttershy2008-mlp/lol/main/valenced/pool/dev.fluttershy2008.tokyo-nights-theme@1.0.0-beta2.zip",
+          "sha256": "c55460e6bebc33f8f8a658c2106e266f49a4f1f5fdc71e1ab5c12a19fb39e96d",
+          "size": 8202,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=352.2"
+            },
+            "valenced.api.themes": {
+              "version": ">=1 <2"
+            }
+          }
         }
       },
       "channels": {
-        "latest": "1.0.0-beta1",
-        "beta": "1.0.0-beta1"
+        "latest": "1.0.0-beta2",
+        "beta": "1.0.0-beta2"
       },
       "name": "Tokyo Nights (Valenced)",
       "description": "Valenced preview. Colorful Vaporwave Inspired Theme. Now Featuring Kuromi. Updated colour coverage for modern Discord Android; legacy colours and Themes+ options retained.",
@@ -3257,11 +3818,24 @@
               "version": "*"
             }
           }
+        },
+        "2.0.6": {
+          "url": "https://raw.githubusercontent.com/Fluttershy2008-mlp/lol/main/valenced/pool/dev.fluttershy2008.translate-message@2.0.6.zip",
+          "sha256": "038b0ec9ce2954f04e2344492dc30f52e077d1d9ba5fb2b48817c23ec75d00ca",
+          "size": 133090,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
         }
       },
       "channels": {
-        "latest": "2.0.5",
-        "beta": "2.0.5"
+        "latest": "2.0.6",
+        "beta": "2.0.6"
       },
       "name": "Translate (Vencord port)",
       "description": "Mobile port of Vencord Translate: incoming/outgoing languages, Google/DeepL/Kagi, composer button and outgoing auto-translation.",
@@ -3363,11 +3937,24 @@
               "version": "*"
             }
           }
+        },
+        "1.0.0-beta8": {
+          "url": "https://raw.githubusercontent.com/Fluttershy2008-mlp/lol/main/valenced/pool/dev.fluttershy2008.valid-user@1.0.0-beta8.zip",
+          "sha256": "0efcc49428e2dbf67cb679aff3c6334e36776e5e1083d8cb53b43e9bc96c7d37",
+          "size": 30375,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
         }
       },
       "channels": {
-        "latest": "1.0.0-beta7",
-        "beta": "1.0.0-beta7"
+        "latest": "1.0.0-beta8",
+        "beta": "1.0.0-beta8"
       },
       "name": "ValidUser (Valenced)",
       "description": "Shows usernames for unresolved user mentions in messages, bot log embeds, replies, forwards and components. Tap a mention to open the user's profile.",
@@ -3471,11 +4058,24 @@
               "version": "*"
             }
           }
+        },
+        "1.0.0-beta8": {
+          "url": "https://raw.githubusercontent.com/Fluttershy2008-mlp/lol/main/valenced/pool/dev.fluttershy2008.view-icons@1.0.0-beta8.zip",
+          "sha256": "f85dec483f3358f3b8746a438e32947ada76e6b35d582b0d174af39215982389",
+          "size": 19982,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
         }
       },
       "channels": {
-        "latest": "1.0.0-beta7",
-        "beta": "1.0.0-beta7"
+        "latest": "1.0.0-beta8",
+        "beta": "1.0.0-beta8"
       },
       "name": "ViewIcons (Valenced)",
       "description": "View main and per-server profile avatars, banners and avatar decorations, plus server and group DM images.",
@@ -3496,11 +4096,24 @@
               "version": ">=350.2"
             }
           }
+        },
+        "1.0.0-beta12": {
+          "url": "https://raw.githubusercontent.com/Fluttershy2008-mlp/lol/main/valenced/pool/fluttershy.show-hidden-channels@1.0.0-beta12.zip",
+          "sha256": "0ee4d5fae3969bf6ff57b9eb4063a5494f55a5186b4814ca90b4397905fbeab2",
+          "size": 37226,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=350.2"
+            }
+          }
         }
       },
       "channels": {
-        "latest": "1.0.0-beta11",
-        "beta": "1.0.0-beta11"
+        "latest": "1.0.0-beta12",
+        "beta": "1.0.0-beta12"
       },
       "name": "ShowHiddenChannels",
       "description": "Show hidden channels with original channel names, themed lock screens, avatars, server profiles, channel details and a permission inspector.",
@@ -3521,11 +4134,24 @@
               "version": "*"
             }
           }
+        },
+        "1.1.0-beta2": {
+          "url": "https://raw.githubusercontent.com/Fluttershy2008-mlp/lol/main/valenced/pool/fluttershy2008.always-animate@1.1.0-beta2.zip",
+          "sha256": "ebeef14699a53c42085b0c51f2101f58c233bd158e15206d521fbce7c606aafb",
+          "size": 129951,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=358.15"
+            }
+          }
         }
       },
       "channels": {
-        "latest": "1.1.0-beta1",
-        "beta": "1.1.0-beta1"
+        "latest": "1.1.0-beta2",
+        "beta": "1.1.0-beta2"
       },
       "name": "Always Animate",
       "description": "Keep supported avatars, server banners, emoji, stickers, nameplates and gradient roles animating. Android adaptation of Vencord AlwaysAnimate.",
@@ -3590,6 +4216,19 @@
             }
           }
         },
+        "1.0.14": {
+          "url": "https://raw.githubusercontent.com/Fluttershy2008-mlp/lol/main/valenced/pool/mlemception.chatbuttons@1.0.14.zip",
+          "sha256": "412e33bb0dbe73752c3a46c44cfe6615ec60554c110adec6b0920fbfdd646eb7",
+          "size": 37549,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=358.15"
+            }
+          }
+        },
         "1.0.7": {
           "url": "https://raw.githubusercontent.com/Fluttershy2008-mlp/lol/main/valenced/pool/mlemception.chatbuttons@1.0.7.zip",
           "sha256": "aa5112979c7e4038a7306bd0f24496b38e61d6420243d049ce1276a2beed2d42",
@@ -3631,8 +4270,8 @@
         }
       },
       "channels": {
-        "latest": "1.0.13",
-        "beta": "1.0.13"
+        "latest": "1.0.14",
+        "beta": "1.0.14"
       },
       "name": "Chat Buttons",
       "description": "Puts the chat bar buttons in one menu, with a shortcut to Hidden users & servers settings.",
@@ -3656,11 +4295,24 @@
               "version": "*"
             }
           }
+        },
+        "1.0.3": {
+          "url": "https://raw.githubusercontent.com/Fluttershy2008-mlp/lol/main/valenced/pool/rosie.voice-messages@1.0.3.zip",
+          "sha256": "bcfedd8ee5a92a62a71ac3b3cb52d331fe87c56ff77734110e3eb63f315d1cf3",
+          "size": 59072,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=358.15"
+            }
+          }
         }
       },
       "channels": {
-        "latest": "1.0.2",
-        "beta": "1.0.2"
+        "latest": "1.0.3",
+        "beta": "1.0.3"
       },
       "name": "Voice Messages",
       "description": "Record or import audio, preview it, and send it as a Discord voice message.",

@@ -27,7 +27,7 @@
       "sourceRef": "main",
       "settingsShortcut": {
         "path": "valenced/settings-shortcut.cjs",
-        "sha256": "5cd712260bb17a62e4b8034bb685ea4017034f017e139b265ced61c37a52fca1",
+        "sha256": "26a1537113c04a5875109937f30ef05480ff8bc3b352c50a2e70fb56901a104f",
         "section": "VALENCED",
         "title": "Blocked User List"
       }
@@ -46,7 +46,7 @@
       "kind": "compatibility-preview",
       "settingsShortcut": {
         "path": "valenced/settings-shortcut.cjs",
-        "sha256": "5cd712260bb17a62e4b8034bb685ea4017034f017e139b265ced61c37a52fca1",
+        "sha256": "26a1537113c04a5875109937f30ef05480ff8bc3b352c50a2e70fb56901a104f",
         "section": "VALENCED",
         "title": "CustomRPC"
       }
@@ -66,7 +66,7 @@
       "sourceRef": "main",
       "settingsShortcut": {
         "path": "valenced/settings-shortcut.cjs",
-        "sha256": "5cd712260bb17a62e4b8034bb685ea4017034f017e139b265ced61c37a52fca1",
+        "sha256": "26a1537113c04a5875109937f30ef05480ff8bc3b352c50a2e70fb56901a104f",
         "section": "VALENCED",
         "title": "Friends List"
       }
@@ -113,7 +113,7 @@
       "sourceRef": "main",
       "settingsShortcut": {
         "path": "valenced/settings-shortcut.cjs",
-        "sha256": "5cd712260bb17a62e4b8034bb685ea4017034f017e139b265ced61c37a52fca1",
+        "sha256": "26a1537113c04a5875109937f30ef05480ff8bc3b352c50a2e70fb56901a104f",
         "section": "VALENCED",
         "title": "Message Logger"
       }
@@ -154,7 +154,7 @@
       "sourceRef": "main",
       "settingsShortcut": {
         "path": "valenced/settings-shortcut.cjs",
-        "sha256": "5cd712260bb17a62e4b8034bb685ea4017034f017e139b265ced61c37a52fca1",
+        "sha256": "26a1537113c04a5875109937f30ef05480ff8bc3b352c50a2e70fb56901a104f",
         "section": "VALENCED",
         "title": "Relationship Notifier"
       }
@@ -174,7 +174,7 @@
       "sourceRef": "main",
       "settingsShortcut": {
         "path": "valenced/settings-shortcut.cjs",
-        "sha256": "5cd712260bb17a62e4b8034bb685ea4017034f017e139b265ced61c37a52fca1",
+        "sha256": "26a1537113c04a5875109937f30ef05480ff8bc3b352c50a2e70fb56901a104f",
         "section": "VALENCED",
         "title": "Server Leaver"
       }
@@ -226,38 +226,38 @@
     },
     "dev.fluttershy2008.altitude-theme": {
       "path": "valenced/themes/altitude/index.js",
-      "sha256": "288a5d5e7e20b81609d0438aeebaf503bb46160ad1fb1b3a2435037365d94a6e",
-      "originalVersion": "1.0.0-beta4",
+      "sha256": "f1534aee1f49dc6c31b2d0afa9ea9336aca4a40bb42a790ec347bbb7001e8630",
+      "originalVersion": "1.0.0-beta5",
       "kind": "native-theme"
     },
     "dev.fluttershy2008.fluttershy-theme": {
       "path": "valenced/themes/fluttershy/index.js",
       "sha256": "2270c0a3b0f4ca661d596617842eaca73fc16d5c3069dc503fb8f692bdf63169",
-      "originalVersion": "1.0.0-beta6",
+      "originalVersion": "1.0.0-beta7",
       "kind": "native-theme"
     },
     "dev.fluttershy2008.rainbow-dash-theme": {
       "path": "valenced/themes/rainbow-dash/index.js",
       "sha256": "16c945ce2b0511e885bdf72149c465792e6b9743ef4f44c97bdb9c4dbb0733ff",
-      "originalVersion": "1.1.0",
+      "originalVersion": "1.1.1",
       "kind": "native-theme"
     },
     "dev.fluttershy2008.better-gif-picker": {
       "path": "valenced/plugins/better-gif-picker/index.js",
-      "sha256": "684f18f25971c353cf5aa7f46d82f12576af38be808714395d8523ee475fb287",
-      "originalVersion": "1.0.0-beta3",
+      "sha256": "975c5662cf7624c840f86cddb97be8cee8ad863b209de8ae4c69b43ba08110e7",
+      "originalVersion": "1.0.0-beta4",
       "kind": "native-plugin",
       "upstream": "https://github.com/Vendicated/Vencord/tree/main/src/plugins/betterGifPicker"
     },
     "dev.fluttershy2008.silent-typing": {
       "path": "valenced/plugins/silent-typing/index.js",
-      "sha256": "92c29109a82b95bd6d4c3fde2f7ce0375c810358fb9150021e259b85da8b8ddb",
-      "originalVersion": "1.0.0-beta1",
+      "sha256": "d2a596829533d2917bf76f674c6c1a919dcc08f294e438c32fc02dfc292a7be0",
+      "originalVersion": "1.0.0-beta2",
       "kind": "native-plugin",
       "upstream": "https://github.com/Vendicated/Vencord/tree/main/src/plugins/silentTyping",
       "settingsShortcut": {
         "path": "valenced/settings-shortcut.cjs",
-        "sha256": "5cd712260bb17a62e4b8034bb685ea4017034f017e139b265ced61c37a52fca1",
+        "sha256": "26a1537113c04a5875109937f30ef05480ff8bc3b352c50a2e70fb56901a104f",
         "section": "VALENCED",
         "title": "Silent Typing"
       }
@@ -265,77 +265,77 @@
     "dev.fluttershy2008.hide-nitro-gift-button": {
       "path": "valenced/plugins/hide-nitro-gift-button/index.js",
       "sha256": "ac7dbe5365976ff3f43b0e32e8117083814d3db90d459eb97e877406182ae35a",
-      "originalVersion": "1.0.0-beta1",
+      "originalVersion": "1.0.0-beta2",
       "kind": "native-plugin"
     },
     "dev.fluttershy2008.message-load-retry": {
       "path": "valenced/plugins/message-load-retry/index.js",
       "sha256": "4c658cfaa03aa9ae9b8f60d6eca8bdd7c424fd63ffc6017168aabef4aab46324",
-      "originalVersion": "1.0.0-beta2",
+      "originalVersion": "1.0.0-beta3",
       "kind": "native-plugin"
     },
     "dev.fluttershy2008.purge-my-messages": {
       "path": "valenced/plugins/purge-my-messages/index.js",
-      "sha256": "e7a6cab0e92cbc2775c7e9de8d4ec8bd89857f1f1466bb1d1d6a3f5377a3d9ad",
-      "originalVersion": "1.0.0-beta2",
+      "sha256": "43657e976009e1ff8e22b55ac2bdd5617581b9177f64756b0ac54f1a8da6506b",
+      "originalVersion": "1.0.0-beta3",
       "kind": "native-plugin"
     },
     "dev.fluttershy2008.birthday-badge": {
       "path": "valenced/plugins/birthday-badge/index.js",
-      "sha256": "eb44fd11908ed92cf2472c9ec84e56486b3ffc9b687ad4eb66ed6dcbf97d20c2",
-      "originalVersion": "1.0.0-beta3",
+      "sha256": "64619b77a0017f3616accae989f39fee10ccce6900d29e5079f250c870bcd1b4",
+      "originalVersion": "1.0.0-beta4",
       "kind": "native-plugin",
       "settingsShortcut": {
         "path": "valenced/settings-shortcut.cjs",
-        "sha256": "5cd712260bb17a62e4b8034bb685ea4017034f017e139b265ced61c37a52fca1",
+        "sha256": "26a1537113c04a5875109937f30ef05480ff8bc3b352c50a2e70fb56901a104f",
         "section": "VALENCED",
         "title": "Birthday Badge"
       }
     },
     "dev.fluttershy2008.friend-tags": {
       "path": "valenced/plugins/friend-tags/index.js",
-      "sha256": "92231a20fe4d2bdbb47a651eaae71504f6cf91bb0a193b5a3dc032831ec2592c",
-      "originalVersion": "1.1.0-beta1",
+      "sha256": "c13deef88cb561d4aecd9489928930a68a26837caca5d3eb8e0e6339f309637b",
+      "originalVersion": "1.1.0-beta2",
       "kind": "native-plugin",
       "settingsShortcut": {
         "path": "valenced/settings-shortcut.cjs",
-        "sha256": "5cd712260bb17a62e4b8034bb685ea4017034f017e139b265ced61c37a52fca1",
+        "sha256": "26a1537113c04a5875109937f30ef05480ff8bc3b352c50a2e70fb56901a104f",
         "section": "VALENCED",
         "title": "Friend Tags"
       }
     },
     "dev.fluttershy2008.long-video-share": {
       "path": "valenced/plugins/long-video-share/index.js",
-      "sha256": "a3b0a5f7a8191349f077ebab775896acb1394cab767e26bd080389a06610f034",
-      "originalVersion": "1.0.0-beta2",
+      "sha256": "0f244ff9ee85265a04f99fea2eec5f2e51c64da5f3111665d66cfd857826ece2",
+      "originalVersion": "1.0.0-beta3",
       "kind": "native-plugin",
       "settingsShortcut": {
         "path": "valenced/settings-shortcut.cjs",
-        "sha256": "5cd712260bb17a62e4b8034bb685ea4017034f017e139b265ced61c37a52fca1",
+        "sha256": "26a1537113c04a5875109937f30ef05480ff8bc3b352c50a2e70fb56901a104f",
         "section": "VALENCED",
         "title": "Long Video Share"
       }
     },
     "dev.fluttershy2008.auto-quest": {
       "path": "valenced/plugins/auto-quest/index.js",
-      "sha256": "72ddf9b5082932bc85b7d2047672c64d4b89365bd530aaf0ab5a0c86b7a7fea2",
-      "originalVersion": "1.2.2",
+      "sha256": "ec839e5c8097ba7e483b59631af0f7637cd71aa9d6d43396da0860f0d283c516",
+      "originalVersion": "1.2.3",
       "kind": "native-plugin",
       "settingsShortcut": {
         "path": "valenced/settings-shortcut.cjs",
-        "sha256": "5cd712260bb17a62e4b8034bb685ea4017034f017e139b265ced61c37a52fca1",
+        "sha256": "26a1537113c04a5875109937f30ef05480ff8bc3b352c50a2e70fb56901a104f",
         "section": "VALENCED",
         "title": "Auto Quest"
       }
     },
     "dev.fluttershy2008.quick-delete": {
       "path": "valenced/plugins/quick-delete/index.js",
-      "sha256": "8b5e352f6354d653fb10fbcfa28a72912dd7d1b18d6b2bb6e7809770a7442915",
-      "originalVersion": "1.2.2",
+      "sha256": "eb497d8f7c7913c1617507f637513029ff833ddabfa59037f39706ac9ebf4823",
+      "originalVersion": "1.2.3",
       "kind": "native-plugin",
       "settingsShortcut": {
         "path": "valenced/settings-shortcut.cjs",
-        "sha256": "5cd712260bb17a62e4b8034bb685ea4017034f017e139b265ced61c37a52fca1",
+        "sha256": "26a1537113c04a5875109937f30ef05480ff8bc3b352c50a2e70fb56901a104f",
         "section": "VALENCED",
         "title": "Quick Delete"
       }
@@ -343,11 +343,11 @@
     "dev.fluttershy2008.math-ai": {
       "path": "valenced/plugins/math-ai/index.js",
       "sha256": "e4d2e24f6efa215c432bed8571d1e2281d1268c77c2afdaf0a6d30d15d7f16bb",
-      "originalVersion": "2.2.3",
+      "originalVersion": "2.2.4",
       "kind": "native-plugin",
       "settingsShortcut": {
         "path": "valenced/settings-shortcut.cjs",
-        "sha256": "5cd712260bb17a62e4b8034bb685ea4017034f017e139b265ced61c37a52fca1",
+        "sha256": "26a1537113c04a5875109937f30ef05480ff8bc3b352c50a2e70fb56901a104f",
         "section": "VALENCED",
         "title": "Math AI"
       }
@@ -355,88 +355,88 @@
     "dev.fluttershy2008.double-tap-edit": {
       "path": "valenced/plugins/double-tap-edit/index.js",
       "sha256": "f3b8fa8d8d3e0fb835ed8ed328480c955cd747edb4a4ae271124cd4b165014d0",
-      "originalVersion": "1.1.0",
+      "originalVersion": "1.1.1",
       "kind": "native-plugin"
     },
     "dev.fluttershy.read-all-plus": {
       "path": "valenced/plugins/read-all-plus/index.js",
-      "sha256": "7b4f6142d733f8ab0e818af74b0c87da652be77db14124f86e73e7c45f0f1690",
-      "originalVersion": "2.1.2",
+      "sha256": "b0d3c96a9ecaca0daae90d7ed4550729901ad21e940fc394d3de3f919067656f",
+      "originalVersion": "2.1.3",
       "kind": "native-plugin",
       "upstream": "https://github.com/aeongdesu/slimplugins"
     },
     "dev.fluttershy2008.scrollbar": {
       "path": "valenced/plugins/scrollbar/index.js",
       "sha256": "2c936fab155b1f6144f3bc350014f141f7df4e4651c8e185932f2defb22712e0",
-      "originalVersion": "1.0.0-beta3",
+      "originalVersion": "1.0.0-beta4",
       "kind": "native-plugin"
     },
     "fluttershy.show-hidden-channels": {
       "path": "valenced/plugins/show-hidden-channels/index.js",
-      "sha256": "9e2b1b449841dae299ee0f7a3f5a22926d85cef364ffd464bb37b61b6feca5c1",
-      "originalVersion": "1.0.0-beta11",
+      "sha256": "62c82ec690d00a4a5c407a0418ab4e5490da4b6d9073e1d1440d8213c3a1dc39",
+      "originalVersion": "1.0.0-beta12",
       "kind": "native-plugin"
     },
     "dev.fluttershy2008.translate-message": {
       "path": "valenced/plugins/translate-message/index.js",
-      "sha256": "62fc5df8a87130345a031a679c7f07921bf34876f4a9d24cdf686be8de2c60a4",
-      "originalVersion": "2.0.5",
+      "sha256": "8d0519f17d6a405cdeed99ad85d73cd8eb8767526a17a7667a57772b65516206",
+      "originalVersion": "2.0.6",
       "kind": "native-plugin"
     },
     "mlemception.chatbuttons": {
       "path": "valenced/plugins/chat-buttons/index.js",
-      "sha256": "a0a63fd5432ac582f08efcffb68ec1c7acdf8a85473f2d78ff0efbc8caa1a7e3",
-      "originalVersion": "1.0.13",
+      "sha256": "09b2e0e9a73faf474c59ecc33e956d01991461acad0ce1c49b339ff7a6fc3a0b",
+      "originalVersion": "1.0.14",
       "kind": "native-plugin"
     },
     "dev.fluttershy2008.message-bubbles": {
       "path": "valenced/plugins/message-bubbles/index.js",
       "sha256": "379a1068fd94dad91c7dd05fd2fc88912afeff151861947ba7409bcf7fb46a0c",
-      "originalVersion": "1.0.0-beta3",
+      "originalVersion": "1.0.0-beta4",
       "kind": "native-plugin"
     },
     "fluttershy2008.always-animate": {
       "path": "valenced/plugins/always-animate/index.js",
-      "sha256": "53d7b1a9c9b21fca92b1e14579dd1b052c6cfe484187848c155fe466b4c6b6f7",
-      "originalVersion": "1.1.0-beta1",
+      "sha256": "ef4a2e559cdeebfb4a0bfd81b839deb427f1b002647d944a8af8a467a2661798",
+      "originalVersion": "1.1.0-beta2",
       "kind": "native-plugin"
     },
     "rosie.voice-messages": {
       "path": "valenced/plugins/voice-messages/index.js",
-      "sha256": "898f9e49d757e52ff9f3b9596ec9b3b5a56c32f012de081144633d0fc7acf7c0",
-      "originalVersion": "1.0.2",
+      "sha256": "df4ac8dd7d13cc1352a9d5f5ffb875aaccb45d26e29ce456f00850568256b0d9",
+      "originalVersion": "1.0.3",
       "kind": "native-plugin",
       "upstream": "https://github.com/Vendicated/Vencord/tree/main/src/plugins/voiceMessages"
     },
     "dev.fluttershy2008.better-font-scale": {
       "path": "valenced/plugins/better-font-scale/index.js",
       "sha256": "4a4b80683175c86d3600ce85646daa9c5db3e4b91c58fc420a5daebd3f26dcde",
-      "originalVersion": "1.0.0-beta5",
+      "originalVersion": "1.0.0-beta6",
       "kind": "native-plugin",
       "upstream": "https://github.com/RazerTexz/my-plugins/tree/main/BetterFontScale"
     },
     "dev.fluttershy2008.streak-tracker": {
       "path": "valenced/plugins/streak-tracker/index.js",
       "sha256": "4b4db8c4d900d8f5b45f9168bc18eb62fa2e38d877844d3a9fb637ab3d7453ee",
-      "originalVersion": "1.0.0-beta4",
+      "originalVersion": "1.0.0-beta5",
       "kind": "native-plugin",
       "upstream": "https://github.com/TermitJs/Streak-Tracker-for-Discord",
       "settingsShortcut": {
         "path": "valenced/settings-shortcut.cjs",
-        "sha256": "5cd712260bb17a62e4b8034bb685ea4017034f017e139b265ced61c37a52fca1",
+        "sha256": "26a1537113c04a5875109937f30ef05480ff8bc3b352c50a2e70fb56901a104f",
         "section": "VALENCED",
         "title": "Streak Tracker"
       }
     },
     "dev.fluttershy2008.more-alts": {
       "path": "valenced/plugins/more-alts/index.js",
-      "sha256": "a3649bb48df638a92cd5636af25b849c3493c497bd3e259a30134ffc3bd2f647",
-      "originalVersion": "1.2.2-beta1",
+      "sha256": "91ab73868fefa066d84eaa969c7dd29701eed3a1f7889de0fe9fd2b2e6eb9b3b",
+      "originalVersion": "1.2.3-beta1",
       "kind": "native-plugin",
       "upstream": "https://code.is-your.app/SheWhoReignsSupreme/Valenced-Plugins/src/commit/19b5f3267c05e24c12c65c59c5bcdaf3e21dc104/plugins/more-alts",
       "settingsShortcut": {
         "path": "valenced/settings-shortcut.cjs",
-        "sha256": "5cd712260bb17a62e4b8034bb685ea4017034f017e139b265ced61c37a52fca1",
+        "sha256": "26a1537113c04a5875109937f30ef05480ff8bc3b352c50a2e70fb56901a104f",
         "section": "VALENCED",
         "title": "More Alts!"
       }
