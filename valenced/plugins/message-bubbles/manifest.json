@@ -5,7 +5,7 @@
   "description": "Rounded Android chat bubbles with your messages on the left and everyone else’s on the right.",
   "author": "fluttershy_simper67 <753962426407452713>",
   "icon": "ChatIcon",
-  "version": "1.0.0-beta3",
+  "version": "1.0.0-beta4",
   "dependencies": {
     "valenced.api": { "version": ">=1 <2" },
     "discord": { "version": ">=352.2" }

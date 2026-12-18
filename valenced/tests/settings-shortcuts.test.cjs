@@ -152,3 +152,14 @@ test('failed plugin startup never publishes a settings row', async t => {
     assert.equal(w.registeredScreens.size, 0);
     assert.deepEqual(w.registry.section.settings, w.registry.core);
 });
+
+test('a missing Discord settings target leaves plugin settings usable', async () => {
+    const { withValencedSettingsShortcut } = require('../settings-shortcut.cjs');
+    const w = createWorld(), warnings = [];
+    w.U.discord.modules.settings = new Proxy({}, { get: (_, key) => Reflect.get(undefined, key) });
+    const options = withValencedSettingsShortcut({ SettingsComponent: () => 'Ready' }, { id: 'startup', title: 'Example' });
+    await options.start({ unscoped: w.U, cleanup() {}, logger: { warn: message => warnings.push(message) } });
+    assert.equal(warnings.length, 1);
+    assert.equal(options.SettingsComponent(), 'Ready');
+    options.stop();
+});

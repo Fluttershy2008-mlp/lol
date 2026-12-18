@@ -24,7 +24,7 @@ function createVencordTranslator(env = globalThis, notice = () => {}) {
         });
         try {
             return await Promise.race([
-                (async () => {
+                (async function () {
                     const response = await env.fetch(url, { credentials: 'omit', ...options,
                         ...(native ? { signal: native.signal } : {}) });
                     const status = Number(response.status);
@@ -131,7 +131,7 @@ function createVencordTranslator(env = globalThis, notice = () => {}) {
 // Compatibility helper for the v1 transport's test and developer interface.
 function createTranslator(env = globalThis) {
     const service = createVencordTranslator(env);
-    return async (text, target, signal) => {
+    return async function (text, target, signal) {
         const result = await service('received', text, { receivedOutput: target }, signal);
         return { ...result, source: result.sourceLanguage };
     };

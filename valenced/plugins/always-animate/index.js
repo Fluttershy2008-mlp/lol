@@ -198,7 +198,7 @@
     var count = features.filter(function (feature) { return enabled(feature.key); }).length;
     function text(value, muted, style, extra) {
       if (Design.Text) return h(Design.Text, Object.assign({
-        variant: muted ? 'text-sm/normal' : 'text-md/normal',
+        variant: muted ? 'body-sm/normal' : 'body-md/normal',
         style: style
       }, muted ? { color: 'text-muted' } : {}, extra || {}), value);
       return h(RN.Text, Object.assign({ style: Object.assign({
@@ -216,7 +216,7 @@
       redraw(function (value) { return value + 1; });
     }
     function report() {
-      return JSON.stringify({ build: '1.1.0-beta1', android: native[0], javascript: stats }, null, 2);
+      return JSON.stringify({ build: '1.1.0-beta2', android: native[0], javascript: stats }, null, 2);
     }
     function readStatus() {
       var token = ++request.current;
@@ -297,7 +297,7 @@
             text('Playback status and help with reporting a problem.', true, { marginTop: 4, lineHeight: 18 })),
           text(expanded[0] ? '\u2212' : '+', true, { fontSize: 23, fontFamily: 'sans-serif' })),
         expanded[0] ? h(RN.View, { key: 'details', style: { padding: 16, paddingTop: 0, gap: 6 } },
-          detail('Version', '1.1.0-beta1'),
+          detail('Version', '1.1.0-beta2'),
           detail('Frame player', data && data.decorationState === 'ready' ? 'Ready' : loading[0] ? 'Checking' : 'Unavailable'),
           detail('Frame images loaded', data && data.decorationLoaded || 0),
           detail('Playback errors', (data && data.errors || 0) + (data && data.decorationErrors || 0) + (stats.errors || 0)),
@@ -311,7 +311,7 @@
           fullReport[0] ? h(RN.ScrollView, { nestedScrollEnabled: true, style: { maxHeight: 260 }, contentContainerStyle: { paddingVertical: 4 } },
             text(report(), true, { fontFamily: 'monospace', fontSize: 11, lineHeight: 16 }, { selectable: true })) : null) : null
       ], 'support'),
-      text('Always Animate \u00b7 1.1 beta1', true, { fontSize: 11, textAlign: 'center', marginTop: 22 }));
+      text('Always Animate \u00b7 1.1 beta2', true, { fontSize: 11, textAlign: 'center', marginTop: 22 }));
   }
 
   return { default: plugin({

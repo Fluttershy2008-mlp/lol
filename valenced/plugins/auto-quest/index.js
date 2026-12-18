@@ -470,7 +470,7 @@
                     text(nameOf(quest), { fontWeight: '600' }), text(detail, { color: muted, marginTop: 5 }));
             }),
             !quests.length && text('No quests loaded. Open Discord’s Quests page once, then return here.', { color: muted }),
-            text('Auto Quest 1.2.2 • Original by Rosie • Valenced fixes by fluttershy_simper67', { color: muted, fontSize: 12, marginTop: 20 }));
+            text('Auto Quest 1.2.3 • Original by Rosie • Valenced fixes by fluttershy_simper67', { color: muted, fontSize: 12, marginTop: 20 }));
     }
     return { default: { jsonStorage: { load: true, default: { ...DEFAULTS, ignoredQuestIds: {} } },
         start, stop() { stopSession(current); }, SettingsComponent } };

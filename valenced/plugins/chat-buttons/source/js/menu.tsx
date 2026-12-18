@@ -180,7 +180,7 @@ function Row({ label, Icon, on, press, held }: RowProps) {
 			)}
 			{Tinted && <Tinted />}
 			<Design.Text
-				variant="text-md/medium"
+				variant="body-md/medium"
 				color="text-strong"
 				numberOfLines={1}
 				style={s.label}

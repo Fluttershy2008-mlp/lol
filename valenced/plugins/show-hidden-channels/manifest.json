@@ -4,7 +4,7 @@
   "name": "ShowHiddenChannels",
   "description": "Show hidden channels with original channel names, themed lock screens, avatars, server profiles, channel details and a permission inspector.",
   "author": "fluttershy_simper67 <753962426407452713>",
-  "version": "1.0.0-beta11",
+  "version": "1.0.0-beta12",
   "icon": "LockIcon",
   "dependencies": {
     "valenced.api": {

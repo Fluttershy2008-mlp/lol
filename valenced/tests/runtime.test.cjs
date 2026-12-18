@@ -411,3 +411,31 @@ test('AutoText supports the separate late-loaded forum body through the Valenced
     assert.equal(ns.default.type, ForumComposer);
     assert.equal(w.pathWaiters.size, 0);
 });
+
+for (const resolver of [true, false]) test('unresolved Discord design proxy recovers after startup (unproxify ' + resolver + ')', async t => {
+    const w = scenario(t, { curatedOnly: true });
+    const design = w.U.discord.design.Design;
+    let target, confirmed = false;
+    const proxy = new Proxy({}, { get: (_, key) => Reflect.get(target, key) });
+    w.U.discord.design.Design = proxy;
+    if (resolver) w.U.utils.proxy = { unproxify: value => value === proxy ? target : value };
+    const bridge = createLegacyAdapter({ unscoped: w.U, jsonStorage: { cache: {}, async set() {} } },
+        { id: 'startup', legacyManifest: {} }, w.host);
+    t.after(() => bridge.dispose());
+    const { components, alerts } = bridge.adapter.ui;
+    assert.equal(components.Forms.FormText, w.RN.Text);
+    assert.equal(components.General.Button({ text: 'Ready' }).props.title, 'Ready');
+    assert.equal(bridge.adapter.metro.common.stylesheet, undefined);
+    const prompt = { title: 'Test', content: h(w.RN.Text, null, 'Confirm'), onConfirm: () => { confirmed = true; } };
+    alerts.showConfirmationAlert(prompt);
+    alerts.showInputAlert(prompt);
+    assert.equal(w.alerts.length, 2);
+    assert.ok(w.alerts.every(([, text]) => typeof text === 'string'));
+    assert.equal(confirmed, false);
+    target = design;
+    assert.equal(components.Forms.FormText, design.Text);
+    assert.equal(components.General.Button, design.Button);
+    assert.equal(bridge.adapter.metro.common.stylesheet.createStyles, design.createStyles);
+    alerts.showConfirmationAlert(prompt);
+    assert.equal(w.alerts.at(-1)[1].type, design.AlertModal);
+});

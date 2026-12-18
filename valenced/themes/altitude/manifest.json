@@ -8,10 +8,10 @@
     "fluttershy_simper67 <753962426407452713> (https://github.com/Fluttershy2008-mlp \"Valenced port\")"
   ],
   "icon": "PaintPaletteIcon",
-  "version": "1.0.0-beta4",
+  "version": "1.0.0-beta5",
   "dependencies": {
     "valenced.api": {
-      "version": ">=1.2.4 <2"
+      "version": ">=1.1 <2"
     },
     "discord": {
       "version": ">=352.2"

@@ -87,8 +87,10 @@ class ValencedPackages(unittest.TestCase):
             item = index[manifest["id"]]
             version = item["channels"]["latest"]
             with zipfile.ZipFile(HERE / "pool" / f"{manifest['id']}@{version}.zip") as package:
-                for name in ("manifest.json", "index.js", "LICENSE", "NOTICE.txt"):
+                for name in ("manifest.json", "LICENSE", "NOTICE.txt"):
                     self.assertEqual(package.read(name), (directory / name).read_bytes())
+                script = (directory / "index.js").read_text()
+                self.assertEqual(package.read("index.js").decode(), builder.with_patcher_compat(script))
                 for path in (directory / "assets").rglob("*"):
                     if path.is_file():
                         self.assertEqual(package.read(path.relative_to(directory).as_posix()), path.read_bytes())

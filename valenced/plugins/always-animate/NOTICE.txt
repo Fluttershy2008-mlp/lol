@@ -1,4 +1,4 @@
-Always Animate for Valenced, 1.1.0-beta1
+Always Animate for Valenced, 1.1.0-beta2
 
 Original concept: Vencord AlwaysAnimate by FieryFlames, Vendicated and contributors.
 https://github.com/Vendicated/Vencord/tree/main/src/plugins/alwaysAnimate

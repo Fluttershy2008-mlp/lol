@@ -1,10 +1,11 @@
 {
   "repository": "https://github.com/Valenced/valenced",
-  "commit": "706dae437058922a10246a1df0a614328db79a5c",
+  "commit": "1fb0c1083d12f417acd84fa0300aa31abcd0bb6c",
   "files": {
     "instead.ts": "bundle/lib/patcher/src/hooks/instead.ts",
     "_internal.ts": "bundle/lib/patcher/src/_internal.ts",
     "LICENSE": "LICENSE",
+    "PATCHER-LICENSE": "bundle/lib/patcher/LICENSE",
     "after.ts": "bundle/lib/patcher/src/hooks/after.ts"
   }
 }

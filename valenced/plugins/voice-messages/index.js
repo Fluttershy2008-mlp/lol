@@ -450,7 +450,7 @@
           extraContent: /* @__PURE__ */jsxs(View, {
             style: styles.panel,
             children: [time !== void 0 && /* @__PURE__ */jsx(Design.Text, {
-              variant: "text-sm/medium",
+              variant: "body-sm/medium",
               children: formatTime(time)
             }), draft && !recording && /* @__PURE__ */jsx(View, {
               accessibilityElementsHidden: true,
@@ -463,7 +463,7 @@
                 }]
               }, index))
             }), notice ? /* @__PURE__ */jsx(Design.Text, {
-              variant: "text-sm/medium",
+              variant: "body-sm/medium",
               accessibilityLiveRegion: "polite",
               children: notice
             }) : null, recording ? /* @__PURE__ */jsx(Design.Button, {

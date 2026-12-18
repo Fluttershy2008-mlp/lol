@@ -985,7 +985,7 @@
               }]
             }]
           }), Tinted && /* @__PURE__ */jsx(Tinted, {}), /* @__PURE__ */jsx(Design.Text, {
-            variant: "text-md/medium",
+            variant: "body-md/medium",
             color: "text-strong",
             numberOfLines: 1,
             style: s.label,

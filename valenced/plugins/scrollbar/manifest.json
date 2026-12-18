@@ -4,7 +4,7 @@
   "name": "Scrollbar",
   "description": "Single draggable scrollbar for compatible chat, inbox and channel lists; prevents duplicate bars and checks actual scroll movement.",
   "author": "fluttershy_simper67 <753962426407452713>",
-  "version": "1.0.0-beta3",
+  "version": "1.0.0-beta4",
   "icon": "ListIcon",
   "dependencies": {
     "valenced.api": { "version": ">=1 <2" },

@@ -1,3 +1,13 @@
+## Discord 358.15 Stable
+
+Use [Valenced 1.4.0](https://github.com/Valenced/valenced/releases/tag/1.4.0) with Discord 358.15. Refresh [this repository](https://fluttershy2008-mlp.github.io/lol/valenced/index.json), update your installed plugins, then restart Discord. If Valenced disabled a failed plugin, enable it again after updating. Keep your current release channel.
+
+These releases fix a startup error when plugins hook a Discord method that another plugin has already wrapped. The error mentions `getOwnPropertyDescriptor` and `createProxyTarget`. The regression test starts ExpressionCloner, Hide Blocked & Ignored Messages, SaveAsSticker, ValidUser and Translate together in both orders. It checks that Discord still handles each message and menu exactly once and that disabling the plugins restores the previous methods.
+
+If Discord fails **before** plugins load with `target is not an object`, check the Valenced module version. Manager's **Current** and **Target** show the Discord version. For a stale module with a custom patch bundle, leave that bundle selected, use **Settings → Developer only → Reset module location**, then **Advanced → Clear cache** in Manager and **Reinstall**. Keep the same package name and signing key.
+
+### Previous updates
+
 **Message Logger 1.0.0-beta8** saves Discord's Android notification previews. Open **Message Logger → Open message history → Notifications** after restarting Discord. [Usage and source](plugins/message-logger/README.md).
 
 **More Alts! 1.2.2-beta1** moves token entry into a separate dialog, fixes clipboard paste, and keeps the save result visible. Refresh this repository, select the Beta channel for More Alts!, then restart Discord. [Usage and source](plugins/more-alts/README.md).
@@ -249,6 +259,8 @@ The Valenced catalogue lives under `/valenced/index.json`. The existing root cat
 ### Releasing Valenced updates
 
 Bump the plugin version in its `manifest.json` or the matching version entry in `repo.config.json` for a compatibility port. Commit the source and any regenerated script or Android payload. The release workflow checks every package on `main`, publishes new ZIPs with the updated index, refreshes GitHub Pages, and creates a GitHub release per new version. Existing ZIPs stay available at their original URLs and keep their original checksums.
+
+Rebuild the Valenced image codecs whenever the shared SaveAsSticker bundle changes. In `valenced/plugins/save-as-sticker`, run `npm ci --ignore-scripts` and `npm run build`. The build records the shared source hash so a stale copy cannot be released. After editing the shared patcher template, also run `python3 valenced/plugins/translate-message/build.py` from the repository root to refresh Translate's standalone package.
 
 Run `python3 valenced/build.py --release` to try the release build locally. Use **Actions → Release Valenced plugins → Run workflow** on `main` to retry publication or refresh the Pages index.
 

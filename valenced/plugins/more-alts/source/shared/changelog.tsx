@@ -187,10 +187,10 @@ function Bullets({ changes }: { changes: string[] }) {
 		<View style={{ gap: 4 }}>
 			{changes.map((change, i) => (
 				<View key={i} style={{ flexDirection: 'row' }}>
-					<Text variant="text-sm/normal" color="text-muted" style={{ width: 14 }}>
+					<Text variant="body-sm/normal" color="text-muted" style={{ width: 14 }}>
 						•
 					</Text>
-					<Text variant="text-sm/normal" color="text-muted" style={{ flex: 1 }}>
+					<Text variant="body-sm/normal" color="text-muted" style={{ flex: 1 }}>
 						{change}
 					</Text>
 				</View>
@@ -226,14 +226,14 @@ function showWhatsNew(plugin: Registered, entries: ChangelogEntry[], openChangel
 			<View style={{ gap: 12 }}>
 				{shown.map(entry => (
 					<View key={entry.version} style={{ gap: 4 }}>
-						<Text variant="text-sm/semibold" color="text-default">
+						<Text variant="body-sm/semibold" color="text-default">
 							{versionHeading(entry)}
 						</Text>
 						<Bullets changes={entry.changes} />
 					</View>
 				))}
 				{more > 0 ? (
-					<Text variant="text-sm/normal" color="text-muted">
+					<Text variant="body-sm/normal" color="text-muted">
 						And {more} more version{more === 1 ? '' : 's'} in the full changelog.
 					</Text>
 				) : null}
@@ -315,7 +315,7 @@ function ChangelogPage() {
 		<Page>
 			<ScrollView contentContainerStyle={{ paddingBottom: bottom }}>
 				<Stack spacing={24}>
-					<Text color="text-muted" variant="text-sm/normal">
+					<Text color="text-muted" variant="body-sm/normal">
 						Every version of {plugin.name}, newest first. You have {plugin.current}.
 					</Text>
 					{plugin.entries.map(entry => {

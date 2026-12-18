@@ -1,4 +1,4 @@
-# Long Video Share · 1.0.0-beta2
+# Long Video Share · 1.0.0-beta3
 
 **Installation fix:** beta2 corrects the package's dependency declarations to
 Valenced Plugin API **1.x** and Discord **any supported version**. Beta1

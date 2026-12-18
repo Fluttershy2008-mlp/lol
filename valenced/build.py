@@ -67,6 +67,15 @@ def manifest_for(slug, legacy, version, theme=False):
     return manifest
 
 
+def with_patcher_compat(script):
+    """Give packages using Valenced hooks a local, descriptor-safe patcher."""
+    text = script.decode() if isinstance(script, bytes) else script
+    if not re.search(r"\bpatcher\b", text):
+        return text
+    template = (HERE / "patcher-compat.cjs").read_text()
+    return template.replace("/* VALENCED_SCRIPT */", text.rstrip().rstrip(";") + ";")
+
+
 def archive(files):
     stream = io.BytesIO()
     with zipfile.ZipFile(stream, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as z:
@@ -195,6 +204,11 @@ def build(check=False, release=False):
         source = source_path.read_text()
         slug = "addon-list" if directory.name == "addonList" else directory.name
         adapted_source = source
+        if slug == "save-as-sticker":
+            adapted_source = (HERE / "plugins" / slug / "bundle.js").read_text()
+            source_hash = hashlib.sha256(source.encode()).hexdigest()
+            if not adapted_source.startswith(f"/* Source SHA-256 {source_hash} */"):
+                raise RuntimeError("Run npm ci and npm run build in valenced/plugins/save-as-sticker")
         if slug == "view-icons":
             profile_path = HERE / "plugins" / slug / "profile-components.js"
             profile_source = profile_path.read_text()
@@ -518,6 +532,10 @@ def build(check=False, release=False):
             unread_source = unread_path.read_text()
             plugin_start = transformed.index("function createPlugin(V")
             transformed = transformed[:plugin_start] + unread_source + "\n" + transformed[plugin_start:]
+        if slug == "info-commands":
+            # Only the Valenced build targets Discord's new typography names.
+            manifest["dependencies"]["discord"]["version"] = ">=358.15"
+            transformed = re.sub(r"\btext-(xs|sm|md|lg)/(normal|medium|semibold)\b", r"body-\1/\2", transformed)
         factory = f"function({factory_args}) {{ return (\n" + transformed + "\n); }"
         script = "(() => {\n" + plugin_runtime + "\nreturn { default: createValencedPlugin(" + factory + ", " + json.dumps(metadata, ensure_ascii=False) + ") };\n})()\n"
         if shortcut:
@@ -702,6 +720,15 @@ def build(check=False, release=False):
 
     for slug, manifest, files in entries:
         validate_manifest(manifest)
+        if slug == "translate-message":
+            # Translate's standalone ZIP must carry the same local patcher.
+            template = (HERE / "patcher-compat.cjs").read_bytes()
+            prefix, suffix = template.split(b"/* VALENCED_SCRIPT */")
+            if not files["index.js"].startswith(prefix) or not files["index.js"].endswith(suffix):
+                raise RuntimeError("Run python3 valenced/plugins/translate-message/build.py")
+            files["patcher-compat.cjs"] = template
+        else:
+            files["index.js"] = with_patcher_compat(files["index.js"])
         write(HERE / ".build" / "plugins" / slug / "manifest.json", dump(manifest), False)
         write(HERE / ".build" / "plugins" / slug / "index.js", files["index.js"], False)
         path = HERE / "pool" / f"{manifest['id']}@{manifest['version']}.zip"

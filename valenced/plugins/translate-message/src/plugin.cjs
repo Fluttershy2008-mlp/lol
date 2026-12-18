@@ -25,7 +25,7 @@ function createPluginOptions(env = globalThis) {
     async function shutdown(session) {
         if (!session) return;
         if (session.stopping) return session.stopping;
-        session.stopping = (async () => {
+        session.stopping = (async function () {
             await session.outgoing?.dispose();
             await session.controller?.dispose();
             session.active = false;
@@ -125,7 +125,7 @@ function createPluginOptions(env = globalThis) {
             React.useEffect(() => subscribe(() => redraw(value => value + 1)), []);
             const { entry, pending } = session.controller.status(ref);
             const revertIcon = asset(['ArrowCounterClockwiseIcon', 'HistoryIcon', 'ic_history_24px', 'ic_reply_24px']);
-            const action = async () => {
+            const action = async function () {
                 if (!live()) return;
                 // Recheck at press time: an open menu may outlive a request or edit.
                 const state = session.controller.status(ref);
@@ -192,7 +192,7 @@ function createPluginOptions(env = globalThis) {
             function wrapEdit(node) {
                 if (!isRow(node) || !(/^(?:edit|edit message)$/i.test(labelOf(node)) || /(?:^|[.:-])edit(?:$|[.:-])/i.test(String(node.key ?? '')))) return node;
                 const original = node.props.onPress;
-                return React.cloneElement(node, { onPress: async (...args) => {
+                return React.cloneElement(node, { onPress: async function (...args) {
                     if (!live()) return;
                     await session.controller.revert(ref, false);
                     if (session.controller.status(ref).entry) {

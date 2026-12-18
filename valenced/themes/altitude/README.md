@@ -11,7 +11,7 @@ High Altitude and Low Altitude by [nyraki / myumichi](https://github.com/myumich
    https://raw.githubusercontent.com/Fluttershy2008-mlp/lol/main/valenced/index.json
    ```
 
-3. Search for **Altitude**, install it and enable it. Keep **Themes API** enabled and the default **Valenced Community Plugins** repository available. Valenced **1.2.4 or newer**, Themes API **1.0.0** and Discord **352.2 or newer** are required.
+3. Search for **Altitude**, install it and enable it. Keep **Themes API** enabled and the default **Valenced Community Plugins** repository available. Valenced **1.4.0 or newer**, Themes API **1.0.0** and Discord **352.2 or newer** are required.
 4. Fully restart Discord. Open **Themes → Colors → Altitude**, then choose **High Altitude** or **Low Altitude**.
 5. Under **Themes → Fonts**, choose **Altitude · Lexend Deca** and reload once more to apply the fonts.
 
@@ -56,7 +56,7 @@ reload Discord. This release adds square native chat and profile avatars with
 files are bundled. Existing High/Low choices, the Lexend Deca pack ID, the clear
 background setting and Settings wallpaper integration remain available.
 
-Requires Valenced 1.2.4 or later and Themes API 1.0.0. Select the optional
+Requires Valenced 1.4.0 or later (Plugin API 1.1) and Themes API 1.0.0. Select the optional
 Rawson Pro display pack under individual fonts if desired. Native lifecycle
 regressions run with `python3 valenced/themes/altitude/source/test_native.py`.
 This is a prerelease checked with local fixtures; device rendering is unverified.

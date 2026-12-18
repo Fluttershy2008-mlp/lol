@@ -12,7 +12,7 @@ const argb = value => '#' + (value >>> 0).toString(16).padStart(8, '0').slice(2)
 
 function load() {
   const groups = new Map(), themes = new Map(), fonts = new Map();
-  const script = fs.readFileSync(path.join(ROOT, 'index.js'), 'utf8');
+  const script = fs.readFileSync(path.resolve(ROOT, '../../.build/plugins/altitude-theme/index.js'), 'utf8');
   const sandbox = Object.create(null);
   const factory = vm.runInNewContext('(function(valenced, plugin) { return ' + script + '\n})', sandbox, { timeout: 1000 });
   const options = factory({}, value => value).default;
@@ -35,7 +35,9 @@ test('Altitude loads through the lexical Valenced contract and registers native 
   assert.deepEqual([...fonts.keys()], ['lexend-deca', 'rawson-pro']);
   assert.equal(Object.keys(sandbox).length, 0);
   const built = fs.readFileSync(path.resolve(ROOT, '../../.build/plugins/altitude-theme/index.js'), 'utf8');
-  assert.equal(built, fs.readFileSync(path.join(ROOT, 'index.js'), 'utf8'));
+  const source = fs.readFileSync(path.join(ROOT, 'index.js'), 'utf8').trimEnd().replace(/;$/, '');
+  const template = fs.readFileSync(path.resolve(ROOT, '../../patcher-compat.cjs'), 'utf8');
+  assert.equal(built, template.replace('/* VALENCED_SCRIPT */', () => source + ';'));
 });
 
 for (const id of ['high', 'low']) test(id + ' preserves source colours and displays the background without added blur', () => {

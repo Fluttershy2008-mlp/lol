@@ -1,6 +1,6 @@
 {
   "repository": "https://github.com/Valenced/valenced",
-  "commit": "730ed4815a5ab77fe5e867eb6dc915d093721e33",
+  "commit": "1fb0c1083d12f417acd84fa0300aa31abcd0bb6c",
   "files": {
     "_internal.ts": "bundle/lib/patcher/src/_internal.ts",
     "instead.ts": "bundle/lib/patcher/src/hooks/instead.ts",

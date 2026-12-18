@@ -5,10 +5,10 @@
   "description": "Organize saved GIFs into custom categories in Discord mobile's GIF picker.",
   "author": "Fluttershy2008-mlp <753962426407452713>",
   "icon": "GifIcon",
-  "version": "1.0.0-beta3",
+  "version": "1.0.0-beta4",
   "dependencies": {
     "valenced.api": { "version": ">=1 <2" },
-    "discord": { "version": "*" }
+    "discord": { "version": ">=358.15" }
   },
   "dist": { "script": "index.js" }
 }

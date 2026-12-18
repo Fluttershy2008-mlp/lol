@@ -32,6 +32,20 @@ function createLegacyAdapter(api, metadata, host = globalThis) {
     };
     const rawFind = (...props) => finders.lookupModule(filters.withProps(...props), { initialize: false })[0];
     const hasProps = (value, props) => value && props.every(key => safe(() => value[key] != null));
+    // A lazy Valenced proxy can be truthy while its target is still missing.
+    // Resolve it again on the next read rather than caching a failed lookup.
+    function hostModule(get) {
+        return safe(() => {
+            const value = get();
+            const resolve = U.utils?.proxy?.unproxify;
+            return value != null && typeof resolve === 'function' ? resolve(value) : value;
+        });
+    }
+    function designModule() {
+        const design = hostModule(() => U.discord.design.Design);
+        return hasProps(design, ['Button']) ? design : safe(() => rawFind('TableRow', 'Button'));
+    }
+    const designComponent = key => safe(() => designModule()?.[key]);
     // Discord has shipped both flat REST exports and { HTTP, getAPIBaseURL }.
     // Bind each method to its actual owner; a spread loses lazy getters/receivers.
     let httpSource, httpFacade;
@@ -131,10 +145,10 @@ function createLegacyAdapter(api, metadata, host = globalThis) {
         }
         const found = rawFind(...props);
         if (found) return found;
-        // Use Next's curated modules when the corresponding Metro barrel is lazy.
+        // Use Valenced's curated modules when the corresponding Metro barrel is lazy.
         for (const get of [() => U.discord.design.Design, () => U.discord.actions.ActionSheetActionCreators,
             () => U.discord.actions.AlertActionCreators]) {
-            const candidate = safe(get);
+            const candidate = hostModule(get);
             if (hasProps(candidate, props)) return candidate;
         }
     }
@@ -267,7 +281,7 @@ function createLegacyAdapter(api, metadata, host = globalThis) {
         messageUtil: () => findByProps('sendMessage', 'receiveMessage') ?? findByProps('sendMessage'),
         i18n: () => findByProps('Messages', 'setLocale'),
         url: () => findByProps('openURL', 'openDeeplink'),
-        stylesheet: () => U.discord.design.Design,
+        stylesheet: designModule,
         lodash: () => findByProps('cloneDeep', 'isEqual'),
         moment: () => findByProps('isMoment'),
         chroma: () => findByProps('valid', 'rgb'),
@@ -298,8 +312,14 @@ function createLegacyAdapter(api, metadata, host = globalThis) {
         return walk(root, 0);
     }
     const findInReactTree = (tree, predicate) => findInTree(tree, predicate, { walkable: ['props', 'children', 'child', 'sibling'] });
-    const design = U.discord.design.Design;
     const h = React.createElement;
+    function alertComponents(title, action) {
+        const alerts = hostModule(() => U.discord.actions.AlertActionCreators);
+        const Modal = designComponent('AlertModal'), Button = designComponent(action);
+        if (Modal && Button && hasProps(alerts, ['openAlert', 'dismissAlert'])) return { alerts, Modal, Button };
+        // An input or rich confirmation must never be accepted without its content.
+        RN.Alert.alert(title, 'Discord is still loading. Please try again.');
+    }
     function showConfirmationAlert(options) {
         const { title, content, confirmText = 'Confirm', cancelText = 'Cancel', onConfirm, onCancel } = options;
         const confirm = () => { if (active) Promise.resolve().then(() => onConfirm?.()).catch(log); };
@@ -309,36 +329,48 @@ function createLegacyAdapter(api, metadata, host = globalThis) {
                 { text: confirmText, style: options.confirmColor === 'red' ? 'destructive' : 'default', onPress: confirm },
             ]);
         }
-        const alerts = U.discord.actions.AlertActionCreators;
+        const ui = alertComponents(title, 'AlertActionButton');
+        if (!ui) return;
+        const { alerts, Modal, Button } = ui;
         const key = metadata.id + '.alert.' + sequence++;
         const close = own(() => alerts.dismissAlert(key));
-        alerts.openAlert(key, h(design.AlertModal, { title, content, actions: h(RN.View, null,
-            h(design.AlertActionButton, { text: cancelText, onPress: () => { close(); if (active) onCancel?.(); } }),
-            h(design.AlertActionButton, { text: confirmText, onPress: () => { close(); confirm(); } })) }));
+        alerts.openAlert(key, h(Modal, { title, content, actions: h(RN.View, null,
+            h(Button, { text: cancelText, onPress: () => { close(); if (active) onCancel?.(); } }),
+            h(Button, { text: confirmText, onPress: () => { close(); confirm(); } })) }));
     }
     function showInputAlert(options) {
+        const ui = alertComponents(options.title, 'Button');
+        if (!ui) return;
+        const { alerts, Modal, Button } = ui;
         function Input() {
             const [value, setValue] = React.useState(options.initialValue ?? '');
             return h(RN.View, { style: { padding: 12 } },
                 h(RN.TextInput, { value, onChangeText: setValue, placeholder: options.placeholder, autoCapitalize: 'none' }),
-                h(design.Button, { text: options.confirmText ?? 'Confirm', onPress: () => { close(); if (active) options.onConfirm?.(value); } }));
+                h(Button, { text: options.confirmText ?? 'Confirm', onPress: () => { close(); if (active) options.onConfirm?.(value); } }));
         }
-        const key = metadata.id + '.input.' + sequence++, alerts = U.discord.actions.AlertActionCreators;
+        const key = metadata.id + '.input.' + sequence++;
         const close = own(() => alerts.dismissAlert(key));
-        alerts.openAlert(key, h(design.AlertModal, { title: options.title, content: h(Input) }));
+        alerts.openAlert(key, h(Modal, { title: options.title, content: h(Input) }));
     }
+    function NativeButton({ text, title, ...props }) {
+        return h(RN.Button, { ...props, title: title ?? text ?? '' });
+    }
+    const getButton = () => designComponent('Button') ?? NativeButton;
     const components = {
-        // Define an own property so React Native's inherited getter is never
-        // assigned to. Keep the other native exports lazy and unchanged.
+        // React Native exposes Button through an inherited getter.
         General: Object.create(RN, {
-            Button: { value: design.Button, enumerable: true, writable: true, configurable: true },
+            Button: { get: getButton, enumerable: true, configurable: true },
         }),
-        Forms: { FormRow: ({ leading, ...props }) => h(design.TableRow, { ...props, icon: props.icon ?? leading }),
-            FormSection: design.TableRowGroup,
-            FormSwitchRow: ({ leading, ...props }) => h(design.TableSwitchRow, { ...props, icon: props.icon ?? leading }),
+        Forms: {
+            FormRow: ({ leading, ...props }) => h(designComponent('TableRow') ?? RN.View, { ...props, icon: props.icon ?? leading }),
+            get FormSection() { return designComponent('TableRowGroup') ?? RN.View; },
+            FormSwitchRow: ({ leading, ...props }) => h(designComponent('TableSwitchRow') ?? RN.View, { ...props, icon: props.icon ?? leading }),
             FormIcon: props => h(RN.Image, { ...props, style: [{ width: 24, height: 24 }, props.style] }),
-            FormInput: design.TextInput, FormText: design.Text, FormDivider: RN.View },
-        Button: design.Button,
+            get FormInput() { return designComponent('TextInput') ?? RN.TextInput; },
+            get FormText() { return designComponent('Text') ?? RN.Text; },
+            FormDivider: RN.View,
+        },
+        get Button() { return getButton(); },
     };
     if (React.Component) components.ErrorBoundary = class extends React.Component {
         constructor(props) { super(props); this.state = { error: null }; }

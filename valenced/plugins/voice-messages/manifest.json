@@ -6,10 +6,10 @@
 	"author": "Rosie",
 	"contributors": ["V", "Vap0r1ze", "Nickyux"],
 	"icon": "MicrophoneIcon",
-	"version": "1.0.2",
+	"version": "1.0.3",
 	"dependencies": {
 		"valenced.api": { "version": ">=1 <2" },
-		"discord": { "version": "*" }
+		"discord": { "version": ">=358.15" }
 	},
 	"dist": {
 		"script": "index.js",

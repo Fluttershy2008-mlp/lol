@@ -1,4 +1,4 @@
-Quick Delete 1.2.2 is an original Valenced-native plugin.
+Quick Delete 1.2.3 is an original Valenced-native plugin.
 Source: https://github.com/Fluttershy2008-mlp/lol/tree/main/valenced/plugins/quick-delete
 
 Valenced API reference: Valenced/valenced revision 17008ad2eb170da4b7aaca35ad8154bb09a60a8a.

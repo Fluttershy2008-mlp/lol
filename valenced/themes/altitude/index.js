@@ -184,7 +184,7 @@
                 text('Square avatars use the original 3dp corners. Both wallpapers and all five original font files are bundled.'),
                 text(status === null ? 'Checking native chat styling…' : status.active
                     ? 'Square avatar styling is active. Chat fonts are ' + (status.fontLoaded ? 'loaded' : 'unavailable') + '.'
-                    : 'Native styling is unavailable. Update Valenced to 1.2.4 or later and reload Discord.'),
+                    : 'Native styling is unavailable. Update Valenced to 1.4.0 or later and reload Discord.'),
             ));
     }
 

@@ -4,7 +4,7 @@
   "name": "Fluttershy - Pink & Yellow (Valenced)",
   "description": "Fluttershy scrapbook wallpaper with Rainbow Dash sky-blue text, navy panels, lavender categories and sunny mentions. Wallpaper included for offline use.",
   "author": "Fluttershy2008",
-  "version": "1.0.0-beta6",
+  "version": "1.0.0-beta7",
   "dependencies": {
     "valenced.api": {
       "version": ">=1 <2"

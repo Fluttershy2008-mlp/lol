@@ -1,4 +1,87 @@
 (() => {
+    // SPDX-License-Identifier: MIT
+    'use strict';
+    // Valenced 1.4.0 inspects the prototype descriptor before registering a
+    // hook. Hermes rejects that lookup on certain existing function proxies.
+    // Keep the native hook list, including priorities, on a private method
+    // when this happens. Never change the host patcher or Object intrinsics.
+    const relayKey = Symbol.for('dev.fluttershy2008.valenced.methodRelay.v1');
+
+    function register(patcher, kind, parent, key, hook, options) {
+        const original = parent[key];
+        try {
+            return patcher[kind](parent, key, hook, options);
+        } catch (error) {
+            const message = String(error?.message ?? '');
+            if (error?.name !== 'TypeError' || typeof original !== 'function' || parent[key] !== original ||
+                !/getOwnPropertyDescriptor.*(?:not configurable|non-configurability)/i.test(message)) throw error;
+        }
+
+        const existing = original[relayKey];
+        if (existing?.parent === parent && existing.key === key && existing.relay === original)
+            return existing.add(patcher, kind, hook, options);
+
+        // A bound callable has no prototype property. Reflect calls preserve
+        // the actual receiver, constructor and the original plugin chain.
+        const base = new Proxy((function () {}).bind(null), {
+            apply: (_, receiver, args) => Reflect.apply(original, receiver, args),
+            construct: (_, args, ctor) => Reflect.construct(original, args, ctor),
+        });
+        const slot = { invoke: base, parent, key, add };
+        const relay = new Proxy(original, {
+            get(target, name, receiver) {
+                return name === relayKey ? slot : Reflect.get(target, name, receiver);
+            },
+            apply: (_, receiver, args) => Reflect.apply(slot.invoke, receiver, args),
+            construct: (_, args, ctor) => Reflect.construct(slot.invoke, args, ctor),
+        });
+        slot.relay = relay;
+        function add(owner, type, callback, config) {
+            const remove = owner[type](slot, 'invoke', callback, config);
+            let active = true;
+            return () => {
+                if (!active) return;
+                active = false;
+                remove();
+                if (slot.invoke === base && parent[key] === relay) parent[key] = original;
+            };
+        }
+        const remove = add(patcher, kind, hook, options);
+        try {
+            parent[key] = relay;
+            if (parent[key] !== relay) throw new TypeError('Cannot install a hook on ' + String(key));
+        } catch (error) { remove(); throw error; }
+        return remove;
+    }
+
+    const hosts = new WeakMap();
+    function localHost(host) {
+        if (!host) return host;
+        if (hosts.has(host)) return hosts.get(host);
+        // Reading patcher before plugin startup is unsafe on a cold launch.
+        let local;
+        // Keep shared plugin symbols and lazy getters on the real API.
+        const facade = new Proxy(host, { get(target, key) {
+            if (key !== 'patcher') return Reflect.get(target, key, target);
+            if (local) return local;
+            const patcher = host.patcher;
+            if (!patcher) return patcher;
+            local = Object.create(patcher);
+            function expose(kind) {
+                if (typeof patcher[kind] !== 'function') return;
+                Object.defineProperty(local, kind, { value: (parent, key, hook, options) =>
+                    register(patcher, kind, parent, key, hook, options) });
+            }
+            expose('before');
+            expose('after');
+            expose('instead');
+            return local;
+        } });
+        hosts.set(host, facade);
+        return facade;
+    }
+    const pluginModule = (function (valenced) {
+        return (() => {
 /*
  * Vencord, a modification for Discord's desktop app
  * Copyright (c) 2023 Vendicated and contributors
@@ -901,7 +984,7 @@ function createVencordTranslator(env = globalThis, notice = () => {}) {
         });
         try {
             return await Promise.race([
-                (async () => {
+                (async function () {
                     const response = await env.fetch(url, { credentials: 'omit', ...options,
                         ...(native ? { signal: native.signal } : {}) });
                     const status = Number(response.status);
@@ -1008,7 +1091,7 @@ function createVencordTranslator(env = globalThis, notice = () => {}) {
 // Compatibility helper for the v1 transport's test and developer interface.
 function createTranslator(env = globalThis) {
     const service = createVencordTranslator(env);
-    return async (text, target, signal) => {
+    return async function (text, target, signal) {
         const result = await service('received', text, { receivedOutput: target }, signal);
         return { ...result, source: result.sourceLanguage };
     };
@@ -1188,7 +1271,7 @@ function createOutgoingController(io, env = globalThis) {
             return active && owner === io.account() && now.autoTranslate
                 && ['service', 'sentInput', 'sentOutput', 'deeplApiKey', 'kagiSession'].every(key => now[key] === config[key]);
         };
-        const promise = Promise.resolve().then(async () => {
+        const promise = Promise.resolve().then(async function () {
             try {
                 const translated = await Promise.race([io.translate('sent', content, config, controller.signal), stopped]);
                 if (!unchanged() || controller.signal.aborted) throw cancelled();
@@ -1414,7 +1497,7 @@ function createPluginOptions(env = globalThis) {
     async function shutdown(session) {
         if (!session) return;
         if (session.stopping) return session.stopping;
-        session.stopping = (async () => {
+        session.stopping = (async function () {
             await session.outgoing?.dispose();
             await session.controller?.dispose();
             session.active = false;
@@ -1514,7 +1597,7 @@ function createPluginOptions(env = globalThis) {
             React.useEffect(() => subscribe(() => redraw(value => value + 1)), []);
             const { entry, pending } = session.controller.status(ref);
             const revertIcon = asset(['ArrowCounterClockwiseIcon', 'HistoryIcon', 'ic_history_24px', 'ic_reply_24px']);
-            const action = async () => {
+            const action = async function () {
                 if (!live()) return;
                 // Recheck at press time: an open menu may outlive a request or edit.
                 const state = session.controller.status(ref);
@@ -1581,7 +1664,7 @@ function createPluginOptions(env = globalThis) {
             function wrapEdit(node) {
                 if (!isRow(node) || !(/^(?:edit|edit message)$/i.test(labelOf(node)) || /(?:^|[.:-])edit(?:$|[.:-])/i.test(String(node.key ?? '')))) return node;
                 const original = node.props.onPress;
-                return React.cloneElement(node, { onPress: async (...args) => {
+                return React.cloneElement(node, { onPress: async function (...args) {
                     if (!live()) return;
                     await session.controller.revert(ref, false);
                     if (session.controller.status(ref).entry) {
@@ -1681,4 +1764,19 @@ function createPluginOptions(env = globalThis) {
 
 
 return { default: createPluginOptions() };
+})();
+    })(localHost(typeof valenced === 'undefined' ? undefined : valenced));
+    const options = pluginModule.default;
+    function adapt(fn) {
+        return function (api, ...rest) {
+            const context = api?.unscoped
+                ? Object.create(api, { unscoped: { value: localHost(api.unscoped) } })
+                : api;
+            return fn.call(this, context, ...rest);
+        };
+    }
+    for (const phase of ['preInit', 'init', 'start']) {
+        if (typeof options[phase] === 'function') options[phase] = adapt(options[phase]);
+    }
+    return pluginModule;
 })()

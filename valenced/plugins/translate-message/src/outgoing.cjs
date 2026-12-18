@@ -29,7 +29,7 @@ function createOutgoingController(io, env = globalThis) {
             return active && owner === io.account() && now.autoTranslate
                 && ['service', 'sentInput', 'sentOutput', 'deeplApiKey', 'kagiSession'].every(key => now[key] === config[key]);
         };
-        const promise = Promise.resolve().then(async () => {
+        const promise = Promise.resolve().then(async function () {
             try {
                 const translated = await Promise.race([io.translate('sent', content, config, controller.signal), stopped]);
                 if (!unchanged() || controller.signal.aborted) throw cancelled();

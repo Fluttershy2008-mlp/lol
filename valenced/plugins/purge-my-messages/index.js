@@ -482,7 +482,7 @@
     }
 
     function label(text, bold = false) {
-      return h(Text, { color: "text-default", variant: bold ? "text-md/semibold" : "text-md/normal" }, text);
+      return h(Text, { color: "text-default", variant: bold ? "body-md/semibold" : "body-md/normal" }, text);
     }
 
     const children = [];

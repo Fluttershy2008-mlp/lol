@@ -9,13 +9,13 @@
     "MarkLong0467 (uploaded Always Animate 2.1.0 reference: native APNG switch and collectibles-shop asset routes)"
   ],
   "icon": "ActivityIcon",
-  "version": "1.1.0-beta1",
+  "version": "1.1.0-beta2",
   "dependencies": {
     "valenced.api": {
       "version": ">=1 <2"
     },
     "discord": {
-      "version": "*"
+      "version": ">=358.15"
     }
   },
   "dist": {

@@ -5,7 +5,7 @@
   "description": "Recovers stuck Load More Messages pages and retries failed message loads in the open chat.",
   "author": "Fluttershy2008-mlp <753962426407452713>",
   "icon": "ChatIcon",
-  "version": "1.0.0-beta2",
+  "version": "1.0.0-beta3",
   "dependencies": {
     "valenced.api": { "version": ">=1 <2" },
     "discord": { "version": "*" }

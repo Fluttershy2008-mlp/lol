@@ -184,7 +184,7 @@
             notify();
         }
         function profileDiagnostics() {
-            return 'ShowHiddenChannels 1.0.0-beta11\n' + (profileTrace.length ? profileTrace.join('\n') : 'No profile attempt recorded.');
+            return 'ShowHiddenChannels 1.0.0-beta12\n' + (profileTrace.length ? profileTrace.join('\n') : 'No profile attempt recorded.');
         }
         function storeModuleId(name, props) {
             const filter = safe(() => U.discord.flux.withStoreName?.(name));

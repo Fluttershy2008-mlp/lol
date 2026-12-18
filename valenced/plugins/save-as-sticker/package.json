@@ -1,0 +1,11 @@
+{
+  "name": "valenced-save-as-sticker-build",
+  "private": true,
+  "scripts": {
+    "build": "node build.cjs"
+  },
+  "devDependencies": {
+    "@babel/core": "7.29.7",
+    "@babel/plugin-transform-classes": "7.29.20"
+  }
+}

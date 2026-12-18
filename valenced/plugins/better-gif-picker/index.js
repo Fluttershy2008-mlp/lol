@@ -66,15 +66,15 @@
 
     function createPickerUI(session, { React, ReactNative: RN }, Design) {
         const h = React.createElement;
-        const text = (value, variant = 'text-sm/medium', props = {}) => h(Design.Text, { variant, ...props }, value);
+        const text = (value, variant = 'body-sm/medium', props = {}) => h(Design.Text, { variant, ...props }, value);
         const action = (label, onPress, color) => h(RN.Pressable, {
             accessibilityRole: 'button', accessibilityLabel: label, onPress, hitSlop: 5,
             style: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 10, paddingVertical: 10 },
-        }, text(label, 'text-sm/semibold', { color }));
+        }, text(label, 'body-sm/semibold', { color }));
         const empty = label => h(RN.View, { style: { alignItems: 'center', padding: 24 } }, text(label, undefined, { color: 'text-muted' }));
         const header = (title, back, right) => h(RN.View, { style: {
             flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 8, minHeight: 48,
-        } }, action('Back', back), h(RN.View, { style: { flex: 1 } }, text(title, 'text-md/semibold', { numberOfLines: 1 })), right);
+        } }, action('Back', back), h(RN.View, { style: { flex: 1 } }, text(title, 'body-md/semibold', { numberOfLines: 1 })), right);
 
         function Editor({ account, accountId, category, favorites, onBack, onSaved, onDeleted }) {
             const [name, setName] = React.useState(category?.name ?? '');
@@ -98,7 +98,7 @@
             }
             if (confirmDelete && category) {
                 return h(RN.ScrollView, { style: { flex: 1 }, contentContainerStyle: { padding: 16, gap: 8 } },
-                    text('Delete category?', 'text-md/semibold'),
+                    text('Delete category?', 'body-md/semibold'),
                     text(`GIFs in “${category.name}” will return to Favorites.`, undefined, { color: 'text-muted' }),
                     action('Delete and return GIFs to Favorites', () => {
                         if (removeCategory(session, accountId, category.id)) onDeleted();
@@ -140,7 +140,7 @@
                                 preview,
                                 checked || owner ? h(RN.View, { style: { position: 'absolute', left: 0, right: 0, bottom: 0,
                                     paddingHorizontal: 4, paddingVertical: 3, backgroundColor: '#11131DCC' } },
-                                    text(checked ? '✓ Selected' : owner, 'text-xs/semibold', { numberOfLines: 1, color: 'text-overlay-light' })) : null));
+                                    text(checked ? '✓ Selected' : owner, 'body-xs/semibold', { numberOfLines: 1, color: 'text-overlay-light' })) : null));
                     },
                 }));
         }
@@ -235,7 +235,7 @@
             return h(RN.Pressable, { key: item.type, accessibilityRole: 'button', accessibilityLabel: item.name,
                 onPress: () => choose(item.type), style: { flex: 1, margin: 4, borderRadius: 7, justifyContent: 'center',
                     alignItems: 'center', backgroundColor: '#343740', minHeight: 52 } },
-                text(item.name, 'text-md/semibold', { color: 'text-overlay-light', numberOfLines: 2 }));
+                text(item.name, 'body-md/semibold', { color: 'text-overlay-light', numberOfLines: 2 }));
         }
         function PickerWithAccount(props) {
             const accountId = React.useSyncExternalStore(session.subscribeUser, session.accountId);

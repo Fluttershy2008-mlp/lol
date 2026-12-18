@@ -290,7 +290,7 @@ function VoicePanel({ channel, userId }: { channel: Channel; userId: string }) {
 			extraContent={
 				<View style={styles.panel}>
 					{time !== undefined && (
-						<Design.Text variant="text-sm/medium">
+						<Design.Text variant="body-sm/medium">
 							{formatTime(time)}
 						</Design.Text>
 					)}
@@ -316,7 +316,7 @@ function VoicePanel({ channel, userId }: { channel: Channel; userId: string }) {
 					)}
 					{notice ? (
 						<Design.Text
-							variant="text-sm/medium"
+							variant="body-sm/medium"
 							accessibilityLiveRegion="polite"
 						>
 							{notice}

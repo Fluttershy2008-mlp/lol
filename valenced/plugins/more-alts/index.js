@@ -1991,13 +1991,13 @@ ${frames}`;
             flexDirection: "row"
           }
         }, /* @__PURE__ */valenced.react.React.createElement(Text, {
-          variant: "text-sm/normal",
+          variant: "body-sm/normal",
           color: "text-muted",
           style: {
             width: 14
           }
         }, "\u2022"), /* @__PURE__ */valenced.react.React.createElement(Text, {
-          variant: "text-sm/normal",
+          variant: "body-sm/normal",
           color: "text-muted",
           style: {
             flex: 1
@@ -2044,12 +2044,12 @@ ${frames}`;
             gap: 4
           }
         }, /* @__PURE__ */valenced.react.React.createElement(Text, {
-          variant: "text-sm/semibold",
+          variant: "body-sm/semibold",
           color: "text-default"
         }, versionHeading(entry)), /* @__PURE__ */valenced.react.React.createElement(Bullets, {
           changes: entry.changes
         }))), more > 0 ? /* @__PURE__ */valenced.react.React.createElement(Text, {
-          variant: "text-sm/normal",
+          variant: "body-sm/normal",
           color: "text-muted"
         }, "And ", more, " more version", more === 1 ? "" : "s", " in the full changelog.") : null));
         try {
@@ -2132,7 +2132,7 @@ ${frames}`;
           spacing: 24
         }, /* @__PURE__ */valenced.react.React.createElement(Text, {
           color: "text-muted",
-          variant: "text-sm/normal"
+          variant: "body-sm/normal"
         }, "Every version of ", plugin2.name, ", newest first. You have ", plugin2.current, "."), plugin2.entries.map(entry => {
           var tag = entry.version === plugin2.current ? " \xB7 installed" : "";
           return /* @__PURE__ */valenced.react.React.createElement(TableRowGroup, {

@@ -1,6 +1,6 @@
 {
   "repository": "https://github.com/Valenced/valenced",
-  "commit": "706dae437058922a10246a1df0a614328db79a5c",
+  "commit": "1fb0c1083d12f417acd84fa0300aa31abcd0bb6c",
   "files": {
     "script.ts": "bundle/lib/plugins/src/_internal/script.ts",
     "LICENSE": "LICENSE"

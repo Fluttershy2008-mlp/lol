@@ -3,6 +3,7 @@ process.env.PLUGIN_TEST_TARGET = 'valenced';
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const semver = require('semver');
 const path = require('node:path');
 const { stripTypeScriptTypes } = require('node:module');
 const { execFileSync } = require('node:child_process');
@@ -125,12 +126,24 @@ test('every current catalogue package passes the actual options resolver with He
     }
 });
 
-test('every catalogue options object resolves before React and Discord APIs initialize', () => {
+test('all active channels support Discord 358.15 and resolve before Valenced 1.4.0 starts React', () => {
     const coldApi = new Proxy({}, { get(_target, key) { throw Error('API is not initialized: ' + String(key)); } });
     const factory = realLoader(coldApi);
-    for (const slug of fs.readdirSync(path.join(root, '.build/plugins'))) {
-        const script = fs.readFileSync(path.join(root, '.build/plugins', slug, 'index.js'), 'utf8');
-        assert.equal(typeof factory(slug, hermesScopes(script))(), 'object', slug);
+    // Valenced tracks its plugin API separately from the app's release number.
+    const host = { discord: '358.15.0', 'valenced.api': '1.1.0', 'valenced.api.themes': '1.0.0' };
+    const { plugins } = JSON.parse(fs.readFileSync(path.join(root, 'index.json'), 'utf8'));
+    for (const [id, entry] of Object.entries(plugins)) {
+        for (const version of new Set(Object.values(entry.channels))) {
+            const name = id + '@' + version;
+            const { dependencies } = entry.versions[version];
+            for (const [key, installed] of Object.entries(host)) {
+                if (key === 'valenced.api.themes' && !dependencies[key]) continue;
+                assert.ok(semver.satisfies(installed, dependencies[key].version), name + ' requires incompatible ' + key);
+            }
+            const script = archiveScript(name + '.zip');
+            assert.doesNotMatch(script, /\btext-(xs|sm|md|lg)\/(normal|medium|semibold)\b/, name);
+            assert.equal(typeof factory(id, hermesScopes(script))(), 'object', name);
+        }
     }
 });
 

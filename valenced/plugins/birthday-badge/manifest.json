@@ -5,10 +5,10 @@
   "description": "Save someone's birthday and see a cake countdown beside their profile badges.",
   "author": "Fluttershy2008-mlp <753962426407452713>",
   "icon": "GiftIcon",
-  "version": "1.0.0-beta3",
+  "version": "1.0.0-beta4",
   "dependencies": {
     "valenced.api": { "version": ">=1 <2" },
-    "discord": { "version": "*" }
+    "discord": { "version": ">=358.15" }
   },
   "dist": { "script": "index.js" }
 }

@@ -173,7 +173,7 @@
             setError('');
         }
 
-        const labelStyle = { color: 'text-muted', variant: 'text-xs/semibold' };
+        const labelStyle = { color: 'text-muted', variant: 'body-xs/semibold' };
         const fieldSurface = {
             minHeight: 44, borderRadius: 8, backgroundColor: colors.surface, paddingHorizontal: 12,
         };
@@ -225,14 +225,14 @@
                         justifyContent: 'center', alignItems: 'center',
                         backgroundColor: pressed || option === month ? colors.active : colors.surface,
                     }),
-                }, h(Design.Text, { color: 'text-default', variant: 'text-sm/semibold', numberOfLines: 1 },
+                }, h(Design.Text, { color: 'text-default', variant: 'body-sm/semibold', numberOfLines: 1 },
                     monthName(option, 'short')));
             })))) : null;
 
         return h(Design.AlertModal, {
             title: saved ? 'Edit birthday' : editor.userId ? 'Set birthday' : 'Add birthday',
             content: editor.userId
-                ? h(Design.Text, { color: 'text-muted', variant: 'text-sm/medium', numberOfLines: 1 }, person(session, editor.userId))
+                ? h(Design.Text, { color: 'text-muted', variant: 'body-sm/medium', numberOfLines: 1 }, person(session, editor.userId))
                 : null,
             extraContent: h(RN.View, { style: { gap: 8 } },
                 editor.userId ? null : field('Discord user ID', userInput, changeUserInput, 22, 'Paste user ID'),
@@ -248,16 +248,16 @@
                         }, h(RN.View, { style: { flexDirection: 'row', alignItems: 'center', gap: 4 } },
                             h(Design.Text, {
                                 color: month ? 'text-default' : 'text-muted',
-                                variant: 'text-sm/medium', numberOfLines: 1, style: { flex: 1 },
+                                variant: 'body-sm/medium', numberOfLines: 1, style: { flex: 1 },
                             }, month ? monthName(month) : 'Choose month'),
-                            h(Design.Text, { color: 'text-muted', variant: 'text-sm/medium' }, '⌄')))),
+                            h(Design.Text, { color: 'text-muted', variant: 'body-sm/medium' }, '⌄')))),
                     field('Day', day, setDay, 2, month ? '1–' + new Date(2000, month, 0).getDate() : '1–31')),
                 monthPicker,
                 error ? h(Design.Text, { accessibilityLiveRegion: 'polite', color: 'text-feedback-critical' }, error) : null,
                 saved ? h(RN.Pressable, {
                     accessibilityRole: 'button', accessibilityLabel: 'Remove birthday', disabled: busy,
                     onPress: () => submit(true), style: { alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center' },
-                }, h(Design.Text, { color: 'text-feedback-critical', variant: 'text-sm/medium' }, 'Remove birthday')) : null),
+                }, h(Design.Text, { color: 'text-feedback-critical', variant: 'body-sm/medium' }, 'Remove birthday')) : null),
             actions: h(RN.View, { style: { width: '100%', flexDirection: 'row', gap: 8 } },
                 h(RN.View, { style: { flex: 1 } },
                     h(Design.Button, { text: 'Cancel', variant: 'secondary', disabled: busy, onPress: () => closeEditor(session, editor) })),
@@ -295,7 +295,7 @@
             },
         }, h(Design.Text, {
             numberOfLines: 1, maxFontSizeMultiplier: 1.4,
-            color: 'text-default', variant: 'text-xs/semibold',
+            color: 'text-default', variant: 'body-xs/semibold',
         }, '🎂 ' + badge));
     }
 
@@ -451,17 +451,17 @@
         return h(RN.ScrollView, { contentContainerStyle: { paddingHorizontal: 16, paddingBottom: 24, gap: 8 }, keyboardShouldPersistTaps: 'handled' },
             h(RN.View, { style: { minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 } },
                 h(Design.Text, {
-                    accessibilityRole: 'header', color: 'text-default', variant: 'text-md/semibold', style: { flex: 1 },
+                    accessibilityRole: 'header', color: 'text-default', variant: 'body-md/semibold', style: { flex: 1 },
                 }, 'Saved birthdays'),
                 ready ? h(RN.Pressable, {
                     accessibilityRole: 'button', accessibilityLabel: 'Add birthday by user ID', onPress: () => openEditor(session),
                     style: { minHeight: 44, minWidth: 64, alignItems: 'center', justifyContent: 'center' },
                 }, h(Design.Text, {
-                    color: 'text-default', variant: 'text-sm/semibold',
+                    color: 'text-default', variant: 'body-sm/semibold',
                     style: { backgroundColor: colors.surface, borderRadius: 14, paddingHorizontal: 10, paddingVertical: 5 },
                 }, '+ Add')) : null),
             session?.storageError ? h(Design.Text, { color: 'text-feedback-critical' }, 'Saved birthdays could not be loaded. Reopen Discord to try again.') : null,
-            ready && !records.length ? h(Design.Text, { color: 'text-muted', variant: 'text-sm/medium' }, 'No birthdays saved yet.') : null,
+            ready && !records.length ? h(Design.Text, { color: 'text-muted', variant: 'body-sm/medium' }, 'No birthdays saved yet.') : null,
             records.length ? h(RN.View, { style: { backgroundColor: colors.surface, borderRadius: 12, overflow: 'hidden' } },
                 records.map(({ userId, date, name }, index) => h(RN.Pressable, {
                     key: userId, accessibilityRole: 'button', accessibilityLabel: name + ', ' + dateLabel(date),
@@ -473,9 +473,9 @@
                         backgroundColor: pressed ? colors.surface : 'transparent',
                     }),
                 }, h(Design.Text, {
-                    color: 'text-default', variant: 'text-sm/semibold', numberOfLines: 1, style: { flex: 1 },
-                }, name), h(Design.Text, { color: 'text-muted', variant: 'text-sm/medium' }, dateLabel(date, 'short')),
-                h(Design.Text, { color: 'text-muted', variant: 'text-md/medium' }, '›')))) : null,
+                    color: 'text-default', variant: 'body-sm/semibold', numberOfLines: 1, style: { flex: 1 },
+                }, name), h(Design.Text, { color: 'text-muted', variant: 'body-sm/medium' }, dateLabel(date, 'short')),
+                h(Design.Text, { color: 'text-muted', variant: 'body-md/medium' }, '›')))) : null,
         );
     }
 

@@ -2,7 +2,7 @@
 'use strict';
 
 // Add a native Valenced overview row while retaining the plugin-manager settings
-// entry. Included only in the four packages configured for these shortcuts.
+// entry. Included only in packages configured for these shortcuts.
 function withValencedSettingsShortcut(options, config) {
     let current;
     function dispose(session) {
@@ -31,11 +31,14 @@ function withValencedSettingsShortcut(options, config) {
             catch (error) { dispose(session); throw error; }
             if (!live()) return;
             const U = api.unscoped, { React, ReactNative: RN } = U.react;
-            const settings = U.discord.modules?.settings;
-            if (!settings?.onSettingsModulesLoaded || !settings.registerSettingsItem || !settings.addSettingsItemToSection) {
-                session.warn('Native settings registration is unavailable; use the plugin settings button.');
-                return;
-            }
+            let settings;
+            try {
+                settings = U.discord.modules?.settings;
+                if (!settings?.onSettingsModulesLoaded || !settings.registerSettingsItem || !settings.addSettingsItemToSection) {
+                    session.warn('Native settings registration is unavailable; use the plugin settings button.');
+                    return;
+                }
+            } catch (error) { session.warn(error); return; }
             session.refresh = () => { try { settings.refreshSettings?.(); } catch (error) { session.warn(error); } };
             const subscribe = listener => { session.listeners.add(listener); return () => session.listeners.delete(listener); };
             function SettingsPage({ navigation } = {}) {
@@ -48,8 +51,10 @@ function withValencedSettingsShortcut(options, config) {
                 let id;
                 try { id = U.assets.getAssetIdByName(config.icon) ?? U.assets.getAssetIdByName('PuzzlePieceIcon'); } catch {}
                 if (id == null) return null;
-                return U.components?.TableRowAssetIcon
-                    ? React.createElement(U.components.TableRowAssetIcon, { ...props, id })
+                let AssetIcon;
+                try { AssetIcon = U.components?.TableRowAssetIcon; } catch {}
+                return AssetIcon
+                    ? React.createElement(AssetIcon, { ...props, id })
                     : React.createElement(RN.Image, { source: id, style: { width: 24, height: 24 } });
             }
             const key = config.id + '.valenced-settings';

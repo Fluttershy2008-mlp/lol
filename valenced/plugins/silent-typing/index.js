@@ -126,7 +126,7 @@
                     status: error ? 'error' : 'default', errorMessage: error || undefined,
                     onChange: value => { setInput(value); setError(''); setNotice(''); } }),
                 h(Design.Button, { text: 'Save exceptions', onPress: saveExceptions }),
-                notice ? h(Design.Text, { variant: 'text-sm/medium', accessibilityLiveRegion: 'polite' }, notice) : null));
+                notice ? h(Design.Text, { variant: 'body-sm/medium', accessibilityLiveRegion: 'polite' }, notice) : null));
     }
 
     function SettingsComponent({ api }) {

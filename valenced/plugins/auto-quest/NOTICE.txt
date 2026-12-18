@@ -1,4 +1,4 @@
-Auto Quest 1.2.2 — Valenced compatibility fork, modified 2026-11-01.
+Auto Quest 1.2.3 — Valenced compatibility fork, modified 2026-11-01.
 Original Auto Quest 1.1.1 by Rosie (SheWhoReignsSupreme).
 Upstream: https://code.is-your.app/SheWhoReignsSupreme/Valenced-Plugins
 Source revision: 0e4a47195e669278f0bdf60609ab043497933baf

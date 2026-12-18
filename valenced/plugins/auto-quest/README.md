@@ -1,4 +1,4 @@
-# Auto Quest 1.2.2
+# Auto Quest 1.2.3
 
 Valenced compatibility fork of Rosie's [Auto Quest](https://code.is-your.app/SheWhoReignsSupreme/Valenced-Plugins/src/commit/0e4a47195e669278f0bdf60609ab043497933baf/plugins/auto-quest).
 
