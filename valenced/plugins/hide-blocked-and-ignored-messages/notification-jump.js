@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: CC0-1.0 */
 // A notification opens one message, never an author. Nothing is written to
 // settings, RelationshipStore, the message cache or the notification inbox.
-function installNotificationJump(V, getMessage, serverHidden, refresh) {
+function installNotificationJump(V, getMessage, serverHidden, names, refresh) {
   const safe = read => { try { return read(); } catch {} };
   const store = name => safe(() => V.metro.findByStoreName(name));
   const owner = () => safe(() => store('UserStore').getCurrentUser()?.id);
@@ -132,11 +132,13 @@ function installNotificationJump(V, getMessage, serverHidden, refresh) {
 
   // Only decorate actual inbox controls. Reading the list, receiving a ping
   // and tapping a username elsewhere must never create an exception.
-  function entryFor(props) {
-    const entry = props.notificationCenterItem ?? props.notifCenterItem ?? props.notification ?? props.notificationItem;
-    if (entry) return entry;
+  function entryKey(props) {
+    if (props.notificationCenterItem) return 'notificationCenterItem';
+    if (props.notifCenterItem) return 'notifCenterItem';
+    if (props.notification) return 'notification';
+    if (props.notificationItem) return 'notificationItem';
     const item = props.item;
-    if (item?.message_channel_id || item?.messageChannelId) return item;
+    if (item?.message_channel_id || item?.messageChannelId) return 'item';
   }
   function withTap(element, entry) {
     const props = element.props;
@@ -148,9 +150,12 @@ function installNotificationJump(V, getMessage, serverHidden, refresh) {
   }
   function decorate(_args, element) {
     const props = element?.props;
-    if (typeof props?.onPress !== 'function') return;
-    const entry = entryFor(props);
-    if (entry && address(entry)) return withTap(element, entry);
+    if (!props) return;
+    const key = entryKey(props);
+    if (!key || !address(props[key])) return;
+    const entry = props[key];
+    const view = names.render(element, entry, key);
+    return typeof props.onPress === 'function' ? withTap(view, entry) : view;
   }
   // Some Android rows receive only an inbox item and construct the press
   // handler inside their render function. Follow only the single outer
@@ -164,8 +169,10 @@ function installNotificationJump(V, getMessage, serverHidden, refresh) {
   function attachRow(module) {
     function rendered([props], element) {
       if (!props) return;
-      const entry = entryFor(props) ?? props.item ?? props.message;
-      if (address(entry)) return rowControl(element, entry, 0);
+      const entry = props[entryKey(props)] ?? props.item ?? props.message;
+      if (!address(entry)) return;
+      const view = names.render(element, entry);
+      return rowControl(view, entry, 0) ?? view;
     }
     for (const key of Object.keys(module ?? {})) {
       if (key !== 'default' && !/(notification|mention).*?(item|row)$/i.test(key)) continue;

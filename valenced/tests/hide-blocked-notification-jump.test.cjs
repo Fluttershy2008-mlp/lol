@@ -78,8 +78,8 @@ async function fixture(t, options = {}) {
     manager: new ChatManager(), route: value => { route = value; } };
 }
 
-test('tapping a direct Notifications ping reveals only that message, including the original group mentions', async t => {
-  const f = await fixture(t);
+test('with name filters off a tapped ping keeps the original group mentions', async t => {
+  const f = await fixture(t, { hidePingNames: false, removeMentions: false });
   const { w, store, items, list } = f;
   assert.deepEqual(f.shown(), []);
   assert.equal(w.stores.NotificationCenterItemsStore.items, items);
@@ -90,7 +90,7 @@ test('tapping a direct Notifications ping reveals only that message, including t
   assert.equal(message.blocked, false);
   assert.equal(message.content, f.one.content);
   assert.equal(store.getMessage(CHANNEL, first).content, f.one.content);
-  assert.equal(store.getMessage(CHANNEL, second).content.includes(IGNORED), false);
+  assert.equal(store.getMessage(CHANNEL, second), f.two);
   assert.equal(f.read()._map.get(first), message);
   assert.equal(f.read()._map.has(second), false);
   assert.equal(list._map.get(first).blocked, true);
@@ -102,6 +102,30 @@ test('tapping a direct Notifications ping reveals only that message, including t
   assert.deepEqual(f.shown(), [third]);
   assert.equal(f.read()._array[0].ignored, false);
   assert.equal(f.three.ignored, true);
+});
+
+test('a masked inbox ping still opens only its message and honours mention filtering in both chat paths', async t => {
+  const f = await fixture(t);
+  const inbox = f.w.stores.NotificationCenterItemsStore.items;
+  assert.equal(inbox[0].message.author.globalName, 'Hidden user');
+  assert.equal(inbox[0].message.author.id, BLOCKED);
+  assert.equal(inbox[0].message.content, '<@' + ACCOUNT + '> group ping');
+  assert.equal(inbox[2].message.author.username, 'Hidden user');
+  assert.equal(f.items[0].message.author.username, 'blocked');
+  assert.deepEqual(f.shown(), []);
+  assert.equal(f.press(inbox[0]), 'opened');
+  assert.deepEqual(f.shown(), [first]);
+  const row = f.read()._array[0];
+  assert.equal(row.content, '<@' + ACCOUNT + '>  group ping');
+  assert.equal(f.store.getMessage(CHANNEL, first), row);
+  assert.equal(f.store.getMessage(CHANNEL, second).content.includes(IGNORED), false);
+  assert.equal(row.blocked, false);
+  assert.equal(f.read()._map.get(first), row);
+  assert.ok(f.one.content.includes(IGNORED));
+  assert.deepEqual(Array.from(row.mentions, user => user.id), [ACCOUNT]);
+  assert.equal(f.w.stores.RelationshipStore.isBlocked(BLOCKED), true);
+  await f.w.dispatcher.dispatch({ type: 'CHANNEL_SELECT', channelId: other });
+  assert.deepEqual(f.shown(), []);
 });
 
 test('a lazy Android notification row can create its own tap handler without exposing its siblings', async t => {

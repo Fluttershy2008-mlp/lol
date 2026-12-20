@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: CC0-1.0 */
 // Intercept the preview components themselves. Discord still renders the card,
 // channel row and its actions, including on clients using a different list implementation.
-function installHiddenPreviews(V, filter, servers, getMessage, refreshMessages) {
+function installHiddenPreviews(V, filter, servers, getMessage, refreshMessages, pingNames) {
   const { isServerRecordSelected } = servers;
   const { React } = V.metro.common;
   const jsxRuntime = valenced.react.jsxRuntime;
@@ -17,7 +17,7 @@ function installHiddenPreviews(V, filter, servers, getMessage, refreshMessages) 
   let active = true;
   let isMessageContentPreviewable;
   let searchTarget;
-  const ping = installNotificationJump(V, getMessage, servers.isServerMessageHidden, () => {
+  const ping = installNotificationJump(V, getMessage, servers.isServerMessageHidden, pingNames, () => {
     searchTarget = undefined;
     refreshMessages();
   });

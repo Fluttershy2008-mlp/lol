@@ -382,6 +382,8 @@ def build(check=False, release=False):
             previews_source = previews_path.read_text()
             ping_path = previews_path.with_name("notification-jump.js")
             ping_source = ping_path.read_text()
+            names_path = previews_path.with_name("ping-names.js")
+            names_source = names_path.read_text()
             # Mobile scroll callbacks can close over a filtered or stale page.
             # Keep action discovery, cursor repair and retries under one owner.
             pagination_path = HERE / "plugins" / slug / "pagination.js"
@@ -402,7 +404,8 @@ def build(check=False, release=False):
                 end = transformed.index(end_marker, start)
                 transformed = transformed[:start] + replacement + transformed[end:]
             plugin_start = transformed.index("function createPlugin(V) {")
-            transformed = transformed[:plugin_start] + ping_source + "\n" + previews_source + "\n" + transformed[plugin_start:]
+            transformed = (transformed[:plugin_start] + names_source + "\n" + ping_source + "\n"
+                           + previews_source + "\n" + transformed[plugin_start:])
             # Wire the mobile preview renderers into the existing filter lifecycle.
             for old, new in (
                 ("function isServerMessageHidden(message) {\n"
@@ -418,9 +421,36 @@ def build(check=False, release=False):
                     "    if (typeof storage.hideServers !== 'boolean') storage.hideServers = true;\n"
                     "    if (typeof storage.hideServerVoiceActivity !== 'boolean') storage.hideServerVoiceActivity = storage.hideServers;"),
                 ("let filter, lists, mentions, pagination, search,", "let previews, unreadDots, filter, lists, mentions, pagination, search,"),
+                ("hiddenPings = installHiddenPings(V, servers);",
+                    "const pingNames = createPingNames(V, filter.isFilteredUser, mentions);\n"
+                    "      hiddenPings = installHiddenPings(V, servers, pingNames);"),
+                ("function installHiddenPings(V, servers) {", "function installHiddenPings(V, servers, names) {"),
+                ("function createPingProjection(servers) {", "function createPingProjection(servers, names) {"),
+                ("const projection = createPingProjection(servers),", "const projection = createPingProjection(servers, names),"),
+                ("function clear() { arrays = new WeakMap(); entries = new WeakMap(); }",
+                    "function clear() { arrays = new WeakMap(); entries = new WeakMap(); names.clear(); }"),
+                ("if (!enabled() || !Array.isArray(value) || !value.length) return value;",
+                    "const filterServers = enabled();\n"
+                    "    if (!Array.isArray(value) || !value.length || (!filterServers && !names.enabled())) return value;"),
+                ("const next = value.filter(item => !hidden(item));\n    cached.view = next.length === value.length ? value : next;",
+                    "cached.view = names.list(value, filterServers ? hidden : undefined);"),
+                ("return active && projection.hidden(result) ? null : result;",
+                    "return active ? (projection.hidden(result) ? null : names.project(result)) : result;"),
+                ("return { refresh, invalidate: projection.clear, observe, stop };",
+                    "return { refresh, invalidate: projection.clear, observe, stop,\n"
+                    "    relationshipsChanged() { if (names.changed()) refresh(); } };"),
+                # Hermes shares loop bindings across callbacks. Keep the right
+                # store and counter for delayed imports and badge reads.
+                ("watch(path, module => attachStore(name, module));", "watch(path, attachStore.bind(null, name));"),
+                ("for (const [key, field] of [['getTotalMentionCount', 'highImportanceMentionCount'], "
+                    "['getTotalNotificationsMentionCount', 'ncMentionCount']]) {",
+                    "[['getTotalMentionCount', 'highImportanceMentionCount'], "
+                    "['getTotalNotificationsMentionCount', 'ncMentionCount']].forEach(([key, field]) => {"),
+                ("      }\n    }\n    if (name === 'InAppNotificationStore')",
+                    "      });\n    }\n    if (name === 'InAppNotificationStore')"),
                 ("    hiddenPings?.refresh();", "    hiddenPings?.refresh();\n    previews?.refresh();\n    unreadDots?.refresh();"),
                 ("      cleanup.push(installChatSettings(V, refresh));", "      cleanup.push(installChatSettings(V, refresh));\n"
-                    "      previews = installHiddenPreviews(V, filter, servers, originalGetMessage, refreshMessages);\n"
+                    "      previews = installHiddenPreviews(V, filter, servers, originalGetMessage, refreshMessages, pingNames);\n"
                     "      cleanup.push(previews.stop);\n"
                     "      try {\n"
                     "        unreadDots = installHiddenUnreadDots(V, messageStore, getChannel, filter.shouldHide);\n"
@@ -440,10 +470,10 @@ def build(check=False, release=False):
                     "        try {\n          return lists.project(result);",
                     "        try {\n          return pagination.present(channelId, result, lists.project(result));"),
                 ("    }, mentions.project);",
-                    "    }, message => previews?.isPingTarget(message) ? previews.unmask(message)\n"
-                    "      : mentions.project(previews ? previews.projectMessage(message) : message));"),
+                    "    }, message => mentions.project(previews?.isPingTarget(message) ? previews.unmask(message)\n"
+                    "      : previews ? previews.projectMessage(message) : message));"),
                 ("try { return mentions.project(result); } catch { return result; }",
-                    "try { return previews.isPingTarget(result) ? previews.unmask(result) : mentions.project(result); }\n"
+                    "try { return mentions.project(previews.isPingTarget(result) ? previews.unmask(result) : result); }\n"
                     "        catch { return result; }"),
                 ("      cleanup.push(V.patcher.after('getMessages', messageStore, ([channelId], result) => {\n"
                     "        if (!active || pagination.isNative()) return;",
@@ -484,6 +514,7 @@ def build(check=False, release=False):
                     "installNativeRows(V, storage, filter.isFilteredUser, servers.isServerMessageHidden, previews)"),
                 ("const relationshipsChanged = () => { refreshMessages(); channelMembers?.refresh(); };",
                     "const relationshipsChanged = () => {\n"
+                    "        hiddenPings?.relationshipsChanged();\n"
                     "        refreshMessages(); channelMembers?.refresh(); previews?.refresh(); unreadDots?.refresh();\n"
                     "      };"),
                 ("    filter = lists = mentions = pagination = search =", "    previews = unreadDots = filter = lists = mentions = pagination = search ="),
@@ -676,7 +707,8 @@ def build(check=False, release=False):
                                     "Shared logger source: https://github.com/Fluttershy2008-mlp/lol/tree/main/vendetta-plugins/plugins/message-logger\n")
         if slug == "hide-blocked-and-ignored-messages":
             for name, path, content in (("settings", settings_path, settings_source), ("previews", previews_path, previews_source),
-                                        ("pagination", pagination_path, pagination_source), ("notificationJump", ping_path, ping_source)):
+                                        ("pagination", pagination_path, pagination_source), ("notificationJump", ping_path, ping_source),
+                                        ("pingNames", names_path, names_source)):
                 source_info[manifest["id"]][name] = {
                     "path": path.relative_to(ROOT).as_posix(),
                     "sha256": hashlib.sha256(content.encode()).hexdigest(),

@@ -114,6 +114,40 @@ test('Message Logger removes retained rows after stopping during Flux dispatch',
     }
 });
 
+test('Hide Blocked keeps late inbox imports and the two notification counters distinct under Hermes', async () => {
+    const { BLOCKED, CHANNEL, GUILD } = require('../../revenge-next/tests/next-harness.cjs');
+    const w = createWorld(), cleanup = [];
+    installChatButtonsHost(w);
+    const file = path.join(root, '.build/plugins/hide-blocked-and-ignored-messages/index.js');
+    const options = realLoader(w.U)('hide-blocked-and-ignored-messages', hermesScopes(fs.readFileSync(file, 'utf8')))();
+    const api = { unscoped: w.U, cleanup: fn => cleanup.push(fn), plugin: {}, logger: { error: assert.fail, warn() {} },
+        jsonStorage: { loaded: true, cache: { hiddenServerIds: [GUILD] }, async set(value) { this.cache = value; } } };
+    const other = '300000000000000022';
+    const raw = [{ id: 'm1', channel_id: CHANNEL }, { id: 'm2', channel_id: other, author: w.users[BLOCKED] }];
+    const recent = { getMentions: () => raw };
+    const center = { get items() { return raw; } };
+    const counts = { getMutableGuildStates: () => ({ [GUILD]: { highImportanceMentionCount: 2, ncMentionCount: 9 } }),
+        getTotalMentionCount: () => 6, getTotalNotificationsMentionCount: () => 10 };
+    await options.start(api);
+    try {
+        w.addModule({ default: recent }, 'modules/inbox/RecentMentionsStore.tsx');
+        w.addModule(center, 'modules/notification_center/NotificationCenterItemsStore.tsx');
+        w.addModule(counts, 'stores/GuildReadStateStore.tsx');
+        for (const rows of [recent.getMentions(), center.items]) {
+            assert.equal(rows.length, 1);
+            assert.equal(rows[0].author.username, 'Hidden user');
+        }
+        assert.equal(counts.getTotalMentionCount(), 4);
+        assert.equal(counts.getTotalNotificationsMentionCount(), 1);
+    } finally {
+        await options.stop();
+        for (const remove of cleanup.reverse()) await remove();
+    }
+    assert.equal(center.items, raw);
+    assert.equal(recent.getMentions(), raw);
+    assert.equal(w.pathWaiters.size, 0);
+});
+
 test('every current catalogue package passes the actual options resolver with Hermes bindings', () => {
     const factory = realLoader(api());
     for (const slug of fs.readdirSync(path.join(root, '.build/plugins'))) {
