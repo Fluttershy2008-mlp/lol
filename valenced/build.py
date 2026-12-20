@@ -130,7 +130,7 @@ def write(path, value, check):
         path.write_bytes(data)
 
 
-PROFILE_PLUGINS = ("friends-list", "blocked-user-list", "relationship-notifier")
+PROFILE_PLUGINS = ("friends-list", "blocked-user-list", "relationship-notifier", "valid-user")
 
 
 def adapt_relationship_notifier(source, mobile, profile, version):
@@ -305,14 +305,27 @@ def build(check=False, release=False):
         plugin_runtime = runtime
         factory_args = "vendetta, setTimeout, clearTimeout, setInterval, clearInterval"
         if slug in PROFILE_PLUGINS:
-            # Build these three from one native opener. Leave the Classic and
+            # Build these plugins from one native opener. Leave the Classic and
             # Next bundles intact and fail the build if their helper changes.
             original = (ROOT / "compatibility/user-profile.mjs").read_text().replace("export ", "").strip()
             native_profile_path = HERE / "native-user-profile.js"
             native_profile = native_profile_path.read_text()
             if transformed.count(original) != 1:
                 raise RuntimeError(f"Update the profile adapter for {slug}")
-            transformed = transformed.replace(original, native_profile)
+            opener = native_profile
+            if slug == "valid-user":
+                # mentionTarget has already validated the optional guild and
+                # channel IDs. Other callers intentionally send only userId.
+                for old, new in (
+                    ("openUserProfile(V, { userId }, isCurrent) {",
+                     "openUserProfile(V, options, isCurrent) {\n    const { userId } = options;"),
+                    ("[{ userId }, 'stack']", "[options, 'stack']"),
+                    ("Pass only the snowflake.", "Keep the validated mention context."),
+                ):
+                    if opener.count(old) != 1:
+                        raise RuntimeError("Update ValidUser's native profile context")
+                    opener = opener.replace(old, new)
+            transformed = transformed.replace(original, opener)
             transformed = transformed.replace("Profile buttons are unavailable on this Discord version.",
                                               "Open a profile in Discord chat, then try again.")
             factory_args += ", valencedApi"
@@ -367,6 +380,25 @@ def build(check=False, release=False):
                 + transformed[button_end:])
             previews_path = HERE / "plugins" / slug / "previews.js"
             previews_source = previews_path.read_text()
+            # Mobile scroll callbacks can close over a filtered or stale page.
+            # Keep action discovery, cursor repair and retries under one owner.
+            pagination_path = HERE / "plugins" / slug / "pagination.js"
+            pagination_source = pagination_path.read_text()
+            original = (directory / "src/pagination.js").read_text().replace("export ", "").strip()
+            if transformed.count(original) != 1:
+                raise RuntimeError("Update the mobile message history adapter")
+            transformed = transformed.replace(original, pagination_source.rstrip())
+            for start_marker, end_marker, replacement in (
+                ("    const originalGetMessages = messageStore.getMessages.bind(messageStore);",
+                 "    mentions = createMentionFilter(",
+                 "    pagination = createMobilePagination(V, messageStore, list => lists.project(list),\n"
+                 "      servers.isChannelHidden, getChannel);\n"),
+                ("      if (method(actions, 'fetchMessages')) {", "      const dispatcher = V.metro.common.FluxDispatcher;",
+                 "      pagination.start();\n"),
+            ):
+                start = transformed.index(start_marker)
+                end = transformed.index(end_marker, start)
+                transformed = transformed[:start] + replacement + transformed[end:]
             plugin_start = transformed.index("function createPlugin(V) {")
             transformed = transformed[:plugin_start] + previews_source + "\n" + transformed[plugin_start:]
             # Wire the mobile preview renderers into the existing filter lifecycle.
@@ -397,6 +429,11 @@ def build(check=False, release=False):
                     "      !previews?.isJumpTarget(message, collection) && filter.shouldHide(message), () => {"),
                 ("raw.filter(message => !shouldHide(message)).map(projectMessage)",
                     "raw.filter(message => !shouldHide(message, collection)).map(projectMessage)"),
+                ("    const projected = { ...descriptors };",
+                    "    const projected = { ...descriptors };\n    preserveHistoryFlags(projected, collection);"),
+                ("        try { pagination.consider(channelId); } catch {}\n"
+                    "        try {\n          return lists.project(result);",
+                    "        try {\n          return pagination.present(channelId, result, lists.project(result));"),
                 ("    }, mentions.project);",
                     "    }, message => mentions.project(previews ? previews.projectMessage(message) : message));"),
                 ("      cleanup.push(V.patcher.after('getMessages', messageStore, ([channelId], result) => {\n"
@@ -621,7 +658,8 @@ def build(check=False, release=False):
             files["NOTICE.txt"] += ("Valenced mobile source and build: https://github.com/Fluttershy2008-mlp/lol/tree/main/valenced/plugins/message-logger\n"
                                     "Shared logger source: https://github.com/Fluttershy2008-mlp/lol/tree/main/vendetta-plugins/plugins/message-logger\n")
         if slug == "hide-blocked-and-ignored-messages":
-            for name, path, content in (("settings", settings_path, settings_source), ("previews", previews_path, previews_source)):
+            for name, path, content in (("settings", settings_path, settings_source), ("previews", previews_path, previews_source),
+                                        ("pagination", pagination_path, pagination_source)):
                 source_info[manifest["id"]][name] = {
                     "path": path.relative_to(ROOT).as_posix(),
                     "sha256": hashlib.sha256(content.encode()).hexdigest(),

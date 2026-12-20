@@ -11,7 +11,7 @@ const flush = async () => { for (let i = 0; i < 20; i++) await Promise.resolve()
 
 function fixture(t, options = {}) {
     const w = createWorld({ splitHTTP: true, ...options });
-    const cold = installColdProfileModule(w);
+    const cold = installColdProfileModule(w, { android35815: options.android35815 });
     const contentHandlers = { onTapMention: (...args) => w.calls.push(['originalMention', ...args]), onLongPressLink() {} };
     const original = contentHandlers.onTapMention;
     const add = () => w.addModule({ contentHandlers }, PATH);
@@ -102,4 +102,72 @@ test('auto-resolution can be disabled without disabling direct mention taps', as
     item.api.jsonStorage.cache.autoResolve = false;
     await f.contentHandlers.onTapMention(event({ userId: FRIEND }));
     assert.equal(f.opened().length, 1);
+});
+
+test('Android 358.15 opens a newly resolved log mention without a previous profile or logger metadata', async t => {
+    const f = fixture(t, { android35815: true, http: () => ({ status: 200, body: { id: ID, username: 'example' } }) });
+    delete f.w.RN.Linking;
+    delete f.w.U.discord.common.logger;
+    delete f.w.U.discord.common.importTracker;
+    await f.w.start('valid-user');
+    assert.equal(f.cold.initializedFactories(), 0);
+    await f.contentHandlers.onTapMention(event({ guildId: GUILD }));
+    assert.deepEqual(f.w.toasts, []);
+    assert.equal(f.cold.unrelatedFactories(), 0);
+    assert.equal(f.cold.initializedFactories(), 1);
+    assert.equal(f.opened().length, 1);
+    assert.deepEqual({ ...f.opened()[0][1] }, { userId: ID, channelId: CHANNEL, guildId: GUILD });
+    assert.equal(f.opened()[0][2], 'stack');
+    assert.equal(f.w.calls.filter(([name]) => name === 'openLazy').length, 1);
+});
+
+test('a rejected sheet uses Discord’s own profile route just once for a resolved mention', async t => {
+    const f = fixture(t);
+    const routed = [];
+    f.cold.namespace.default = async () => { throw Error('sheet unavailable'); };
+    f.w.addModule({ default: request => routed.push(request.payload.userId) },
+        'modules/links/native/handleSupportedURL.tsx');
+    await f.w.start('valid-user');
+    await f.contentHandlers.onTapMention(event({ userId: FRIEND }));
+    assert.deepEqual(routed, [FRIEND]);
+    assert.deepEqual(f.w.toasts, []);
+    assert.equal(f.w.calls.some(([name]) => name === 'openURL'), false);
+});
+
+test('leaving the channel while the sheet opens cancels the profile link fallback', async t => {
+    const f = fixture(t);
+    let reject;
+    f.cold.namespace.default = () => new Promise((_, fail) => { reject = fail; });
+    await f.w.start('valid-user');
+    const task = f.contentHandlers.onTapMention(event({ userId: FRIEND }));
+    await flush();
+    f.w.stores.SelectedChannelStore.getChannelId = () => '300000000000000002';
+    reject(Error('late rejection'));
+    await task;
+    assert.equal(f.w.calls.some(([name]) => name === 'openURL'), false);
+    assert.deepEqual(f.w.toasts, []);
+});
+
+test('a resolved avatar log mention opens the correct profile with the message filter active', async t => {
+    const f = fixture(t, { android35815: true });
+    const { w } = f;
+    w.users[ID] = { id: ID, username: 'example' };
+    class ChatManager { createRow(row) { return row; } }
+    w.addModule({ default: ChatManager }, 'modules/messages/native/renderer/ChatManager.tsx');
+    await w.start('hide-blocked-and-ignored-messages');
+    await w.start('valid-user');
+    const mention = { type: 'mention', parsedUserId: ID, channelId: CHANNEL,
+        content: [{ type: 'text', content: '<@' + ID + '>' }] };
+    const row = new ChatManager().createRow({ type: 1, changeType: 0, message: {
+        id: '900000000000000002', authorId: FRIEND, channelId: CHANNEL,
+        embeds: [{ type: 'rich', title: 'Avatar update', description: [mention] }],
+    } });
+    const label = row.message.embeds[0].description[0];
+    assert.equal(label.content[0].content, '@example');
+    assert.equal(label.userId, ID);
+    await f.contentHandlers.onTapMention({ nativeEvent: label });
+    assert.equal(f.opened().length, 1);
+    assert.equal(f.opened()[0][1].userId, ID);
+    assert.deepEqual(w.toasts, []);
+    assert.equal(w.calls.some(([name]) => name === 'http'), false);
 });

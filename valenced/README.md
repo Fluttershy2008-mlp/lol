@@ -1,5 +1,9 @@
 ## Discord 358.15 Stable
 
+**Hide Blocked & Ignored Messages 1.0.0-beta31** fixes **Load More Messages** getting stuck when hidden messages sit at the top or bottom of the chat. It uses the actual message IDs to load more history and keeps hidden messages out of view. It can follow up to five hidden pages at a time. You can still load more manually.
+
+**ValidUser 1.0.0-beta10** opens Discord’s profile screen when you tap a resolved user mention, including in bot logs. You can open the first profile after restarting Discord directly from the mention. If the profile screen fails to open, the plugin tries Discord’s profile link.
+
 **Discord profiles on Android 358.15** — Friends List 1.0.0-beta7, Blocked User List 1.0.0-beta8 and Relationship Notifier 1.0.0-beta11 use Discord’s own profile screen. Tap a friend, a blocked user’s name or **Profile** button, or **View profile** in your notification history. Discord may ask you to confirm before showing a blocked user’s profile. Viewing a profile leaves the block in place. The separate **View here** preview has been removed.
 
 **[Bulk Attachments 1.0.11](plugins/bulk-attachments/README.md)** lets you select up to 100 files and sends them in groups of up to 10. Your caption and reply stay with the first group. Long-press your own message and choose **Add Attachments** to add files within the 10-file limit.
@@ -196,7 +200,7 @@ Five native theme plugins are included: Altitude (High and Low), Fluttershy, Rai
 
 **ExpressionCloner beta3:** looks up `createGuildSticker` at clone time and does not require `fetchSticker` or `updateGuildSticker` on the same export. When unavailable, it posts multipart data to `/guilds/{guild.id}/stickers` through the canonical signed-in HTTP client. PNG/APNG/GIF uploads retain their format and use an owned local cache file on mobile. Cleanup runs after success, failure and cancellation. Duplicate confirmations are suppressed; a failed or unconfirmed POST never causes a second creation request. Plugin/account checks and a final permission/slot check precede creation. The same source ships as Classic 1.1.3 and Next beta5; all other packages are unchanged.
 
-**Native profiles in Discord 358.15** use the shared [Valenced profile action](native-user-profile.js). The first tap can load Discord’s profile screen even if no profiles have been viewed yet. The three plugins preserve the exact user ID and check the active account before opening a profile.
+**Native profiles in Discord 358.15** use the shared [Valenced profile action](native-user-profile.js). The first tap can load Discord’s profile screen even if no profiles have been viewed yet. Friends List, Blocked User List, Relationship Notifier and ValidUser preserve the exact user ID and check the active account before opening a profile.
 
 **Five native settings entries (since beta3):** Blocked User List, CustomRPC, Friends List, More Alts! and Server Leaver use Valenced's native `registerSettingsItem` and `addSettingsItemToSection` APIs. The route is registered before its row is added to `VALENCED`. Settings loading can happen after plugin startup; pending callbacks are cancelled on disable. Disabling one plugin removes only its own row and route. Cached pages stop rendering that plugin after disable. The regular settings button on the Plugins page remains available.
 
