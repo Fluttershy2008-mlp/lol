@@ -92,6 +92,10 @@
         "path": "valenced/plugins/hide-blocked-and-ignored-messages/previews.js",
         "sha256": "036412aa6d38953c48e2ffc0f98649a3a4df8e774d6209d4e5200c12fe564996"
       },
+      "pagination": {
+        "path": "valenced/plugins/hide-blocked-and-ignored-messages/pagination.js",
+        "sha256": "0b13be7192e289be54a825a07975adfa9b6a21cf4b5da10a0a2f467a9ebf1eb8"
+      },
       "unread": {
         "path": "valenced/plugins/hide-blocked-and-ignored-messages/unread.js",
         "sha256": "473acedbbf6e8806c837388a5001336b327522860d18db4797b74886dd8450df"
@@ -207,6 +211,10 @@
       "sha256": "2424b1ebfd10cd81cd079b6e513df296621a8e5884c085b1a6a1ffb98282e8ed",
       "originalVersion": "2.1.6",
       "kind": "compatibility-preview",
+      "nativeProfile": {
+        "path": "valenced/native-user-profile.js",
+        "sha256": "8c9a728530e1d5cb87c00ac142eb1601cd56d8d54eefdcb22b3965b63cc82afd"
+      },
       "mentionLabels": {
         "path": "valenced/plugins/valid-user/mention-labels.js",
         "sha256": "af84b82679eb12a8bb619a02baab675ee701c0052ed2e19433817f46c3bd1809"

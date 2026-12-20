@@ -1697,6 +1697,19 @@
             }
           }
         },
+        "1.0.0-beta31": {
+          "url": "https://raw.githubusercontent.com/Fluttershy2008-mlp/lol/main/valenced/pool/dev.fluttershy2008.hide-blocked-and-ignored-messages@1.0.0-beta31.zip",
+          "sha256": "57a2874e4dbb4871e0a05592254e690c8b138766ee9d3efde321dc5bd1fa26f7",
+          "size": 47951,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
+        },
         "1.0.0-beta4": {
           "url": "https://raw.githubusercontent.com/Fluttershy2008-mlp/lol/main/valenced/pool/dev.fluttershy2008.hide-blocked-and-ignored-messages@1.0.0-beta4.zip",
           "sha256": "c417071177bbb3810d57c686501f91343ecdb7a469885863291beb3bbb70191f",
@@ -1777,8 +1790,8 @@
         }
       },
       "channels": {
-        "latest": "1.0.0-beta30",
-        "beta": "1.0.0-beta30"
+        "latest": "1.0.0-beta31",
+        "beta": "1.0.0-beta31"
       },
       "name": "Hide Blocked & Ignored Messages (Valenced)",
       "description": "Valenced preview. Hides blocked and ignored users, plus messages, channels, icons, in-app pings and voice activity cards from selected server IDs. Explicit search stays available.",
@@ -4396,6 +4409,19 @@
             }
           }
         },
+        "1.0.0-beta10": {
+          "url": "https://raw.githubusercontent.com/Fluttershy2008-mlp/lol/main/valenced/pool/dev.fluttershy2008.valid-user@1.0.0-beta10.zip",
+          "sha256": "1d0834fb84faf8756f0a20d3d74b9c6062db0738f7889119135ba111879ef884",
+          "size": 31098,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
+        },
         "1.0.0-beta2": {
           "url": "https://raw.githubusercontent.com/Fluttershy2008-mlp/lol/main/valenced/pool/dev.fluttershy2008.valid-user@1.0.0-beta2.zip",
           "sha256": "986ab625b94c7273c21160778b60f7de5ce4a1208b0b95a63542e832d437cd6e",
@@ -4502,8 +4528,8 @@
         }
       },
       "channels": {
-        "latest": "1.0.0-beta9",
-        "beta": "1.0.0-beta9"
+        "latest": "1.0.0-beta10",
+        "beta": "1.0.0-beta10"
       },
       "name": "ValidUser (Valenced)",
       "description": "Shows usernames for unresolved user mentions in messages, bot log embeds, replies, forwards and components. Tap a mention to open the user's profile.",
