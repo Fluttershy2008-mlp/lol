@@ -90,11 +90,15 @@
       },
       "previews": {
         "path": "valenced/plugins/hide-blocked-and-ignored-messages/previews.js",
-        "sha256": "036412aa6d38953c48e2ffc0f98649a3a4df8e774d6209d4e5200c12fe564996"
+        "sha256": "c4f826c49c4d4ab7e015ffdd16cac35242d9b90d48079c207927ed62864b4e97"
       },
       "pagination": {
         "path": "valenced/plugins/hide-blocked-and-ignored-messages/pagination.js",
         "sha256": "0b13be7192e289be54a825a07975adfa9b6a21cf4b5da10a0a2f467a9ebf1eb8"
+      },
+      "notificationJump": {
+        "path": "valenced/plugins/hide-blocked-and-ignored-messages/notification-jump.js",
+        "sha256": "4a054f50dbe501c6575157db7180d1d9c2a4ccaf475e0e697690ff1a1b95effa"
       },
       "unread": {
         "path": "valenced/plugins/hide-blocked-and-ignored-messages/unread.js",
