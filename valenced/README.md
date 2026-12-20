@@ -1,5 +1,7 @@
 ## Discord 358.15 Stable
 
+**Hide Blocked & Ignored Messages 1.0.0-beta32** lets you tap a **mentioned you** notification to see that one message in chat, even if you blocked or ignored the sender. It works when the sender tags you alongside other people. Other messages stay hidden, and leaving the chat clears the exception. Role pings, @everyone and replies without a direct tag do not reveal messages.
+
 **Hide Blocked & Ignored Messages 1.0.0-beta31** fixes **Load More Messages** getting stuck when hidden messages sit at the top or bottom of the chat. It uses the actual message IDs to load more history and keeps hidden messages out of view. It can follow up to five hidden pages at a time. You can still load more manually.
 
 **ValidUser 1.0.0-beta10** opens Discord’s profile screen when you tap a resolved user mention, including in bot logs. You can open the first profile after restarting Discord directly from the mention. If the profile screen fails to open, the plugin tries Discord’s profile link.

@@ -1,7 +1,8 @@
 /* SPDX-License-Identifier: CC0-1.0 */
 // Intercept the preview components themselves. Discord still renders the card,
 // channel row and its actions, including on clients using a different list implementation.
-function installHiddenPreviews(V, filter, isServerRecordSelected, getMessage) {
+function installHiddenPreviews(V, filter, servers, getMessage, refreshMessages) {
+  const { isServerRecordSelected } = servers;
   const { React } = V.metro.common;
   const jsxRuntime = valenced.react.jsxRuntime;
   const SearchMessage = React.createContext(null);
@@ -16,9 +17,18 @@ function installHiddenPreviews(V, filter, isServerRecordSelected, getMessage) {
   let active = true;
   let isMessageContentPreviewable;
   let searchTarget;
+  const ping = installNotificationJump(V, getMessage, servers.isServerMessageHidden, () => {
+    searchTarget = undefined;
+    refreshMessages();
+  });
+  disposers.push(ping.stop);
 
   function projectMessage(message) {
-    if ((!message?.blocked && !message?.ignored) || !isUserWhitelisted(storage, message.author?.id)) return message;
+    return isUserWhitelisted(storage, message?.author?.id) ? unmask(message) : message;
+  }
+
+  function unmask(message) {
+    if (!message?.blocked && !message?.ignored) return message;
     let projected = normalMessages.get(message);
     if (!projected) {
       const properties = Object.getOwnPropertyDescriptors(message);
@@ -43,6 +53,7 @@ function installHiddenPreviews(V, filter, isServerRecordSelected, getMessage) {
     undefined, projectMessage);
 
   function acceptSearchEvent(event) {
+    try { ping.observe(event); } catch {}
     if (event?.type === 'LOGOUT' || event?.type === 'CONNECTION_OPEN') {
       searchTarget = undefined;
       return true;
@@ -246,6 +257,7 @@ function installHiddenPreviews(V, filter, isServerRecordSelected, getMessage) {
       own(V.patcher.instead('fetchMessages', actions, function (args, original) {
         const [channelId, id] = args;
         if (typeof channelId !== 'string' || typeof id !== 'string') return original.apply(this, args);
+        ping.reset();
         const previous = searchTarget;
         const target = { channelId, id };
         searchTarget = target;
@@ -259,7 +271,8 @@ function installHiddenPreviews(V, filter, isServerRecordSelected, getMessage) {
         }
       }));
     });
-    const controls = { acceptSearchEvent, isJumpTarget, projectMessage, projectReply, rebindNativeRow, refresh, stop };
+    const controls = { acceptSearchEvent, isJumpTarget, isPingTarget: ping.matches, unmask, projectMessage,
+      projectReply, rebindNativeRow, refresh, stop };
     if (!jsxRuntime?.afterJSX) return controls;
     watchStore('ThreadMessageStore', 'modules/threads/ThreadMessageStore.tsx', 'getMostRecentMessage');
     watch('components_native/common/MessagePreview.tsx', module => {

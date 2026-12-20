@@ -380,6 +380,8 @@ def build(check=False, release=False):
                 + transformed[button_end:])
             previews_path = HERE / "plugins" / slug / "previews.js"
             previews_source = previews_path.read_text()
+            ping_path = previews_path.with_name("notification-jump.js")
+            ping_source = ping_path.read_text()
             # Mobile scroll callbacks can close over a filtered or stale page.
             # Keep action discovery, cursor repair and retries under one owner.
             pagination_path = HERE / "plugins" / slug / "pagination.js"
@@ -400,7 +402,7 @@ def build(check=False, release=False):
                 end = transformed.index(end_marker, start)
                 transformed = transformed[:start] + replacement + transformed[end:]
             plugin_start = transformed.index("function createPlugin(V) {")
-            transformed = transformed[:plugin_start] + previews_source + "\n" + transformed[plugin_start:]
+            transformed = transformed[:plugin_start] + ping_source + "\n" + previews_source + "\n" + transformed[plugin_start:]
             # Wire the mobile preview renderers into the existing filter lifecycle.
             for old, new in (
                 ("function isServerMessageHidden(message) {\n"
@@ -418,7 +420,7 @@ def build(check=False, release=False):
                 ("let filter, lists, mentions, pagination, search,", "let previews, unreadDots, filter, lists, mentions, pagination, search,"),
                 ("    hiddenPings?.refresh();", "    hiddenPings?.refresh();\n    previews?.refresh();\n    unreadDots?.refresh();"),
                 ("      cleanup.push(installChatSettings(V, refresh));", "      cleanup.push(installChatSettings(V, refresh));\n"
-                    "      previews = installHiddenPreviews(V, filter, servers.isServerRecordSelected, originalGetMessage);\n"
+                    "      previews = installHiddenPreviews(V, filter, servers, originalGetMessage, refreshMessages);\n"
                     "      cleanup.push(previews.stop);\n"
                     "      try {\n"
                     "        unreadDots = installHiddenUnreadDots(V, messageStore, getChannel, filter.shouldHide);\n"
@@ -426,16 +428,23 @@ def build(check=False, release=False):
                     "      } catch {}"),
                 ("lists = createCollectionFilter(filter.shouldHide, () => {",
                     "lists = createCollectionFilter((message, collection) =>\n"
-                    "      !previews?.isJumpTarget(message, collection) && filter.shouldHide(message), () => {"),
+                    "      !previews?.isJumpTarget(message, collection) && !previews?.isPingTarget(message, collection)\n"
+                    "        && filter.shouldHide(message), () => {"),
                 ("raw.filter(message => !shouldHide(message)).map(projectMessage)",
                     "raw.filter(message => !shouldHide(message, collection)).map(projectMessage)"),
                 ("    const projected = { ...descriptors };",
                     "    const projected = { ...descriptors };\n    preserveHistoryFlags(projected, collection);"),
+                ("if (collection._map instanceof Map) {",
+                    "if (collection._map instanceof Map || Object.prototype.toString.call(collection._map) === '[object Map]') {"),
                 ("        try { pagination.consider(channelId); } catch {}\n"
                     "        try {\n          return lists.project(result);",
                     "        try {\n          return pagination.present(channelId, result, lists.project(result));"),
                 ("    }, mentions.project);",
-                    "    }, message => mentions.project(previews ? previews.projectMessage(message) : message));"),
+                    "    }, message => previews?.isPingTarget(message) ? previews.unmask(message)\n"
+                    "      : mentions.project(previews ? previews.projectMessage(message) : message));"),
+                ("try { return mentions.project(result); } catch { return result; }",
+                    "try { return previews.isPingTarget(result) ? previews.unmask(result) : mentions.project(result); }\n"
+                    "        catch { return result; }"),
                 ("      cleanup.push(V.patcher.after('getMessages', messageStore, ([channelId], result) => {\n"
                     "        if (!active || pagination.isNative()) return;",
                     "      cleanup.push(V.patcher.after('getMessages', messageStore, ([channelId], result) => {\n"
@@ -445,10 +454,18 @@ def build(check=False, release=False):
                     "          try { filter.observe(args[0]); hiddenPings?.observe(args[0]); } catch {}"),
                 ("function installNativeRows(V, storage, isFilteredUser, isServerMessageHidden) {",
                     "function installNativeRows(V, storage, isFilteredUser, isServerMessageHidden, previews) {"),
+                ("function projectNativeRows(row, storage, isFilteredUser, isServerMessageHidden = () => false) {",
+                    "function projectNativeRows(row, storage, isFilteredUser, isServerMessageHidden, isPing) {\n"
+                    "  const hidden = message => isServerMessageHidden(message) || (isFilteredUser(message?.authorId) && !isPing(message));"),
+                ("isServerMessageHidden(child.message) || isFilteredUser(child.message.authorId)",
+                    "hidden(child.message)"),
+                ("children.some(child => isUserWhitelisted(storage, child.message.authorId))",
+                    "children.some(child => isPing(child.message) || isUserWhitelisted(storage, child.message.authorId))"),
                 ("      try { rows = projectNativeRows(args[0], storage, isFilteredUser, isServerMessageHidden); }",
                     "      try {\n"
                     "        rows = projectNativeRows(args[0], storage, isFilteredUser, message =>\n"
-                    "          !previews.isJumpTarget(message, this.messages) && isServerMessageHidden(message));\n"
+                    "          !previews.isJumpTarget(message, this.messages) && isServerMessageHidden(message),\n"
+                    "          message => previews.isPingTarget(message, this.messages));\n"
                     "      }"),
                 ("      if (rows.length === 1 && rows[0] === args[0]) return original.apply(this, args);\n"
                     "      let result;\n"
@@ -471,7 +488,7 @@ def build(check=False, release=False):
                     "      };"),
                 ("    filter = lists = mentions = pagination = search =", "    previews = unreadDots = filter = lists = mentions = pagination = search ="),
                 ("if (row?.type === 1 && isServerMessageHidden(row.message)) return [];",
-                    "if (row?.type === 1 && (isServerMessageHidden(row.message) || isFilteredUser(row.message?.authorId))) return [];"),
+                    "if (row?.type === 1 && hidden(row.message)) return [];"),
             ):
                 if transformed.count(old) != 1:
                     raise RuntimeError("Hide Blocked & Ignored Messages preview integration needs updating")
@@ -659,7 +676,7 @@ def build(check=False, release=False):
                                     "Shared logger source: https://github.com/Fluttershy2008-mlp/lol/tree/main/vendetta-plugins/plugins/message-logger\n")
         if slug == "hide-blocked-and-ignored-messages":
             for name, path, content in (("settings", settings_path, settings_source), ("previews", previews_path, previews_source),
-                                        ("pagination", pagination_path, pagination_source)):
+                                        ("pagination", pagination_path, pagination_source), ("notificationJump", ping_path, ping_source)):
                 source_info[manifest["id"]][name] = {
                     "path": path.relative_to(ROOT).as_posix(),
                     "sha256": hashlib.sha256(content.encode()).hexdigest(),
