@@ -1723,6 +1723,19 @@
             }
           }
         },
+        "1.0.0-beta33": {
+          "url": "https://raw.githubusercontent.com/Fluttershy2008-mlp/lol/main/valenced/pool/dev.fluttershy2008.hide-blocked-and-ignored-messages@1.0.0-beta33.zip",
+          "sha256": "91e9ae69d4a580c3b88672ccb16d19dc6f37b84523ca8382996aecf7c104b58d",
+          "size": 55667,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
+        },
         "1.0.0-beta4": {
           "url": "https://raw.githubusercontent.com/Fluttershy2008-mlp/lol/main/valenced/pool/dev.fluttershy2008.hide-blocked-and-ignored-messages@1.0.0-beta4.zip",
           "sha256": "c417071177bbb3810d57c686501f91343ecdb7a469885863291beb3bbb70191f",
@@ -1803,8 +1816,8 @@
         }
       },
       "channels": {
-        "latest": "1.0.0-beta32",
-        "beta": "1.0.0-beta32"
+        "latest": "1.0.0-beta33",
+        "beta": "1.0.0-beta33"
       },
       "name": "Hide Blocked & Ignored Messages (Valenced)",
       "description": "Valenced preview. Hides blocked and ignored users, plus messages, channels, icons, in-app pings and voice activity cards from selected server IDs. Explicit search stays available.",

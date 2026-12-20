@@ -86,11 +86,11 @@
       "kind": "compatibility-preview",
       "settings": {
         "path": "valenced/plugins/hide-blocked-and-ignored-messages/settings.js",
-        "sha256": "3d0711c43cacddced1b2617cd27bb4bdc87d511243de8e691053bb62b6538ac4"
+        "sha256": "ae1b009e66a5652975f7adcc3cc68bc1e29df110d74c0fd15e4a37e17a1420b4"
       },
       "previews": {
         "path": "valenced/plugins/hide-blocked-and-ignored-messages/previews.js",
-        "sha256": "c4f826c49c4d4ab7e015ffdd16cac35242d9b90d48079c207927ed62864b4e97"
+        "sha256": "0896d894b9e40f4831012627d2bd3b73f482ebbd40b2f702807979c95606ddb7"
       },
       "pagination": {
         "path": "valenced/plugins/hide-blocked-and-ignored-messages/pagination.js",
@@ -98,7 +98,11 @@
       },
       "notificationJump": {
         "path": "valenced/plugins/hide-blocked-and-ignored-messages/notification-jump.js",
-        "sha256": "4a054f50dbe501c6575157db7180d1d9c2a4ccaf475e0e697690ff1a1b95effa"
+        "sha256": "68633ed0af0d9b218fe4a4a7db3832e0bac587fb67096e94b491cf1c78a1150c"
+      },
+      "pingNames": {
+        "path": "valenced/plugins/hide-blocked-and-ignored-messages/ping-names.js",
+        "sha256": "75221baac22d6d329c91b269416882cd638755c4170c839ad308ddeaf779fe90"
       },
       "unread": {
         "path": "valenced/plugins/hide-blocked-and-ignored-messages/unread.js",
