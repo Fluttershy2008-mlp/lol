@@ -1,0 +1,9 @@
+{
+  "entryPoint": "dev.fluttershy2008.statusbar.SeamlessBar",
+  "minAndroidApi": 23,
+  "sources": {
+    "source/native/SeamlessBar.java": "96a4a275c2b439af57d24058790878dc3ef90328dedace1c0a94b56db103cb67",
+    "source/native/WindowBar.java": "37967743635ddcfee145879ab00df859ec23718362f8cf9569993d910b468a34"
+  },
+  "sha256": "9d6096d52df74cf63840acb0628d670cd55b7316cdde1fff96e68a269fd779fa"
+}

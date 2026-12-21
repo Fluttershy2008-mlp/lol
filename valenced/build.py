@@ -788,6 +788,11 @@ def build(check=False, release=False):
                 files[name] = (directory / name).read_bytes()
         if slug == "better-font-scale":
             files["native-source.json"] = (directory / "native-source.json").read_bytes()
+        if slug == "seamless-status-bar":
+            files["native-source.json"] = (directory / "native-source.json").read_bytes()
+            for path in sorted((directory / "source").rglob("*")):
+                if path.is_file() and path.suffix in (".java", ".py"):
+                    files[path.relative_to(directory).as_posix()] = path.read_bytes()
         if slug == "voice-messages":
             api = HERE / "plugins" / "more-alts" / "source" / "valenced-api"
             for path in sorted(api.rglob("*.kt")):

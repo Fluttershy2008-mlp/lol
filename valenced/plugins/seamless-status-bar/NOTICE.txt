@@ -1,0 +1,5 @@
+Seamless Status Bar for Valenced
+
+Original implementation for Fluttershy's Valenced Repository.
+The Android payload uses the Android SDK and Valenced PluginBuilder.
+The compile-time API declarations are excluded from the DEX.

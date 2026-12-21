@@ -152,6 +152,9 @@
     "scrollbar": {
       "path": "valenced/plugins/scrollbar"
     },
+    "seamless-status-bar": {
+      "path": "valenced/plugins/seamless-status-bar"
+    },
     "show-hidden-channels": {
       "path": "valenced/plugins/show-hidden-channels"
     },

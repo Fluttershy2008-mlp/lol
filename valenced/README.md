@@ -1,5 +1,7 @@
 ## Discord 358.15 Stable
 
+**[Seamless Status Bar 1.0.0-beta1](plugins/seamless-status-bar/README.md)** removes the dark strip behind the clock and battery on Android. After enabling it, restart Discord. Automatic mode lets your theme show through and fills a remaining gap. If Discord still draws a dark band, open the plugin settings and select **Solid colour**. The default navy matches Rainbow Skies.
+
 **Hide Blocked & Ignored Messages 1.0.0-beta33** brings a 2027 settings refresh with **All**, **Pings**, **People** and **Servers** tabs. Open **Hidden users & servers → Pings** to preview your choices. **Hide sender names** shows “Hidden user” for blocked or ignored senders in Discord Notifications. **Hide their @mentions** removes their tags from notification previews and chat, including a message you open from a direct ping. Your own tag and whitelisted users stay visible. Both switches default to on for new installs. Updates keep your existing mention setting.
 
 **Hide Blocked & Ignored Messages 1.0.0-beta32** lets you tap a **mentioned you** notification to see that one message in chat, even if you blocked or ignored the sender. It works when the sender tags you alongside other people. Other messages stay hidden, and leaving the chat clears the exception. Role pings, @everyone and replies without a direct tag do not reveal messages.
