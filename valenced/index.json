@@ -3874,6 +3874,31 @@
       "author": "fluttershy_simper67 <753962426407452713>",
       "icon": "ListIcon"
     },
+    "dev.fluttershy2008.seamless-status-bar": {
+      "versions": {
+        "1.0.0-beta1": {
+          "url": "https://raw.githubusercontent.com/Fluttershy2008-mlp/lol/main/valenced/pool/dev.fluttershy2008.seamless-status-bar@1.0.0-beta1.zip",
+          "sha256": "c5ce94da8b2f38cf79b3c017bc24be1a14d693d22c949dedea6ba61f8f9b35ae",
+          "size": 21138,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=358.15"
+            }
+          }
+        }
+      },
+      "channels": {
+        "latest": "1.0.0-beta1",
+        "beta": "1.0.0-beta1"
+      },
+      "name": "Seamless Status Bar (Valenced)",
+      "description": "Extend Discord under the Android clock and battery, with a colour fallback for opaque status strips.",
+      "author": "Fluttershy2008-mlp <753962426407452713>",
+      "icon": "MobilePhoneIcon"
+    },
     "dev.fluttershy2008.server-leaver": {
       "versions": {
         "1.0.0-beta1": {

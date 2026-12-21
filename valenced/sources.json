@@ -409,6 +409,12 @@
       "originalVersion": "1.0.0-beta5",
       "kind": "native-plugin"
     },
+    "dev.fluttershy2008.seamless-status-bar": {
+      "path": "valenced/plugins/seamless-status-bar/index.js",
+      "sha256": "81ee68a20c96cbccbceb50503ed23eb4ff5db94e5e9c13eb3b1937f0fbc50290",
+      "originalVersion": "1.0.0-beta1",
+      "kind": "native-plugin"
+    },
     "fluttershy.show-hidden-channels": {
       "path": "valenced/plugins/show-hidden-channels/index.js",
       "sha256": "b8b77691bd533d1ecd9ef95c98bbd05d489172a95293b6b45f46e7eb8512410f",
