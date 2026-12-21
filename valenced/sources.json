@@ -94,7 +94,7 @@
       },
       "pagination": {
         "path": "valenced/plugins/hide-blocked-and-ignored-messages/pagination.js",
-        "sha256": "0b13be7192e289be54a825a07975adfa9b6a21cf4b5da10a0a2f467a9ebf1eb8"
+        "sha256": "0468525e24c91c1ffda1b273e0b28c669d51549bc386a09dff9e5a20424fabdb"
       },
       "notificationJump": {
         "path": "valenced/plugins/hide-blocked-and-ignored-messages/notification-jump.js",
@@ -308,8 +308,8 @@
     },
     "dev.fluttershy2008.message-load-retry": {
       "path": "valenced/plugins/message-load-retry/index.js",
-      "sha256": "4c658cfaa03aa9ae9b8f60d6eca8bdd7c424fd63ffc6017168aabef4aab46324",
-      "originalVersion": "1.0.0-beta4",
+      "sha256": "20219692484d7ce4bb32f85e7ec3a9e27912c45b32c28199bdbf7aa0032eb8fe",
+      "originalVersion": "1.0.0-beta5",
       "kind": "native-plugin"
     },
     "dev.fluttershy2008.purge-my-messages": {

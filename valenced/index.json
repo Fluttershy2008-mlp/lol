@@ -1736,6 +1736,19 @@
             }
           }
         },
+        "1.0.0-beta34": {
+          "url": "https://raw.githubusercontent.com/Fluttershy2008-mlp/lol/main/valenced/pool/dev.fluttershy2008.hide-blocked-and-ignored-messages@1.0.0-beta34.zip",
+          "sha256": "afc974b7cc2927fbdb26104df359d6a02e12da8fdaecced459045e1e2ed8996f",
+          "size": 56813,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
+        },
         "1.0.0-beta4": {
           "url": "https://raw.githubusercontent.com/Fluttershy2008-mlp/lol/main/valenced/pool/dev.fluttershy2008.hide-blocked-and-ignored-messages@1.0.0-beta4.zip",
           "sha256": "c417071177bbb3810d57c686501f91343ecdb7a469885863291beb3bbb70191f",
@@ -1816,8 +1829,8 @@
         }
       },
       "channels": {
-        "latest": "1.0.0-beta33",
-        "beta": "1.0.0-beta33"
+        "latest": "1.0.0-beta34",
+        "beta": "1.0.0-beta34"
       },
       "name": "Hide Blocked & Ignored Messages (Valenced)",
       "description": "Valenced preview. Hides blocked and ignored users, plus messages, channels, icons, in-app pings and voice activity cards from selected server IDs. Explicit search stays available.",
@@ -2399,14 +2412,27 @@
               "version": "*"
             }
           }
+        },
+        "1.0.0-beta5": {
+          "url": "https://raw.githubusercontent.com/Fluttershy2008-mlp/lol/main/valenced/pool/dev.fluttershy2008.message-load-retry@1.0.0-beta5.zip",
+          "sha256": "904b622dd06ac678356e1d3a42d7baac41cc97a7df2683ba4ef56faceaec571b",
+          "size": 8393,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
         }
       },
       "channels": {
-        "latest": "1.0.0-beta4",
-        "beta": "1.0.0-beta4"
+        "latest": "1.0.0-beta5",
+        "beta": "1.0.0-beta5"
       },
       "name": "Message Load Retry",
-      "description": "Recovers stuck Load More Messages pages and retries failed message loads in the open chat.",
+      "description": "Loads older history in short or empty chats and retries stalled Load More Messages requests.",
       "author": "Fluttershy2008-mlp <753962426407452713>",
       "icon": "ChatIcon"
     },
