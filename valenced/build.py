@@ -449,6 +449,12 @@ def build(check=False, release=False):
                 ("      }\n    }\n    if (name === 'InAppNotificationStore')",
                     "      });\n    }\n    if (name === 'InAppNotificationStore')"),
                 ("    hiddenPings?.refresh();", "    hiddenPings?.refresh();\n    previews?.refresh();\n    unreadDots?.refresh();"),
+                # A channel's last-message metadata can change on every load.
+                # Redraw the filter without resetting the in-flight page or its budget.
+                ("  function refreshMessages() {", "  function refreshMessages(keepHistory = false) {"),
+                ("    pagination?.reset();", "    if (keepHistory !== true) pagination?.reset();"),
+                ("          hiddenPings?.invalidate();\n          refreshMessages();",
+                 "          hiddenPings?.invalidate();\n          refreshMessages(true);"),
                 ("      cleanup.push(installChatSettings(V, refresh));", "      cleanup.push(installChatSettings(V, refresh));\n"
                     "      previews = installHiddenPreviews(V, filter, servers, originalGetMessage, refreshMessages, pingNames);\n"
                     "      cleanup.push(previews.stop);\n"
@@ -459,7 +465,8 @@ def build(check=False, release=False):
                 ("lists = createCollectionFilter(filter.shouldHide, () => {",
                     "lists = createCollectionFilter((message, collection) =>\n"
                     "      !previews?.isJumpTarget(message, collection) && !previews?.isPingTarget(message, collection)\n"
-                    "        && filter.shouldHide(message), () => {"),
+                    "        && (filter.shouldHide(message) || (!message?.author?.id\n"
+                    "          && filter.isFilteredUser(message?.authorId ?? message?.author_id))), () => {"),
                 ("raw.filter(message => !shouldHide(message)).map(projectMessage)",
                     "raw.filter(message => !shouldHide(message, collection)).map(projectMessage)"),
                 ("    const projected = { ...descriptors };",

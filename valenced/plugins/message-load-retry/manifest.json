@@ -2,10 +2,10 @@
   "format": 1,
   "id": "dev.fluttershy2008.message-load-retry",
   "name": "Message Load Retry",
-  "description": "Recovers stuck Load More Messages pages and retries failed message loads in the open chat.",
+  "description": "Loads older history in short or empty chats and retries stalled Load More Messages requests.",
   "author": "Fluttershy2008-mlp <753962426407452713>",
   "icon": "ChatIcon",
-  "version": "1.0.0-beta4",
+  "version": "1.0.0-beta5",
   "dependencies": {
     "valenced.api": { "version": ">=1 <2" },
     "discord": { "version": "*" }

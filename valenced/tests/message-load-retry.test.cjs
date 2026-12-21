@@ -328,3 +328,96 @@ test('resumes a stalled page retry once Discord finishes a concurrent load', asy
     assert.equal(requests[1].options.before, oldest);
     await finish(true, { hasMoreBefore: false });
 });
+
+test('a ready four-message live chat fetches one older page even without a failed request or scroll', async t => {
+    const { w, requests, setMessages, finish } = await fixture(t);
+    const ids = [oldest, '900000000000000002', '900000000000000003', newest];
+    const short = page(ids, { hasMoreAfter: false });
+    setMessages(CHANNEL, short);
+    await w.advance(firstDelay - 1);
+    assert.equal(requests.length, 0);
+    await w.advance(1);
+    assert.deepEqual(requests.map(r => r.options.before), [oldest]);
+    await finish(true, page(['900000000000000000', ...ids], { hasMoreAfter: false }));
+    await w.advance(30000);
+    assert.equal(requests.length, 1);
+});
+
+test('array-backed pages honour loading flags, find the real oldest ID and recheck after a manual load', async t => {
+    const { w, requests, actions, setMessages, finish } = await fixture(t);
+    const value = { ready: true, _array: [{ id: newest }, { id: oldest }], hasMoreBefore: true, hasMoreAfter: false };
+    setMessages(CHANNEL, { ...value, loadingMoreBefore: true });
+    await w.advance(10000);
+    assert.equal(requests.length, 0);
+    setMessages(CHANNEL, value);
+    await w.advance(firstDelay);
+    assert.equal(requests[0]?.options.before, oldest);
+    await finish(true, { hasMoreBefore: false });
+    setMessages(CHANNEL, value);
+    actions.fetchMessages({ channelId: CHANNEL, before: oldest, limit: 40 });
+    await finish(true, { _array: [{ id: '900000000000000000' }, ...value._array] });
+    await w.advance(30000);
+    assert.equal(requests.length, 2);
+});
+
+test('short chat recovery cancels on a jump, lost permissions, new history, a full screen or a real manual request', async t => {
+    const { w, requests, actions, setMessages, finish, show } = await fixture(t);
+    const short = page([oldest, newest], { hasMoreAfter: false });
+    for (const changes of [{ jumpTargetId: oldest }, { isSearch: true }, { loadingMoreAfter: true },
+        { hasMoreBefore: false }, { hasMoreAfter: true }, { length: 32 }, { ready: false }]) {
+        show(CHANNEL);
+        setMessages(CHANNEL, short);
+        setMessages(CHANNEL, { ...short, ...changes });
+        await w.advance(30000);
+        assert.equal(requests.length, 0);
+        show(null);
+    }
+    show(CHANNEL);
+    setMessages(CHANNEL, short);
+    w.stores.PermissionStore.can = () => false;
+    await w.advance(30000);
+    assert.equal(requests.length, 0);
+    w.stores.PermissionStore.can = () => true;
+    actions.fetchMessages({ channelId: CHANNEL, before: oldest, limit: 40 });
+    await finish(true, page(['900000000000000000', oldest, newest], { hasMoreAfter: false }));
+    await w.advance(30000);
+    assert.equal(requests.length, 1);
+});
+
+test('an unresponsive one-sided history control gets one live request even on a full page', async t => {
+    const { w, requests, setMessages, finish } = await fixture(t);
+    const current = page([oldest, newest], { length: 30, hasMoreAfter: false });
+    setMessages(CHANNEL, current);
+    const scroll = w.importedPathFinders.lookupModuleWithImportedPath(scrollPath)[0];
+    const controls = scroll.default({ messages: current, channel: w.channels[CHANNEL], fetchMoreBefore() {} });
+    controls.loadMoreBefore();
+    controls.loadMoreBefore();
+    await w.advance(1000);
+    assert.deepEqual(requests.map(r => r.options.before), [oldest]);
+    await finish(true, { hasMoreBefore: false });
+    await w.advance(30000);
+    assert.equal(requests.length, 1);
+});
+
+test('standalone queued taps expire when leaving and returning to the same chat', async t => {
+    const { w, requests, setMessages, select } = await fixture(t);
+    const current = page([oldest, newest], { length: 30, hasMoreAfter: false });
+    setMessages(CHANNEL, current);
+    const scroll = w.importedPathFinders.lookupModuleWithImportedPath(scrollPath)[0];
+    const controls = scroll.default({ messages: current, channelId: CHANNEL, fetchMoreBefore() {} });
+    controls.loadMoreBefore();
+    select(dm);
+    select(CHANNEL);
+    await w.advance(1000);
+    assert.equal(requests.length, 0);
+});
+
+test('a changing short cache advances from the latest boundary without a second notification', async t => {
+    const { w, requests, setMessages, finish } = await fixture(t);
+    setMessages(CHANNEL, page([oldest, newest], { hasMoreAfter: false }));
+    const older = '900000000000000000';
+    setMessages(CHANNEL, page([older, oldest, newest], { hasMoreAfter: false }));
+    await w.advance(5000);
+    assert.deepEqual(requests.map(r => r.options.before), [older]);
+    await finish(true, { hasMoreBefore: false });
+});
