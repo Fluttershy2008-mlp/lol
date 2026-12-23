@@ -146,7 +146,7 @@ test('the Pings tab has two independent live controls, a local preview and persi
   const f = await scene(t);
   const { ui, get, press, toggle, words } = await f.mount();
   const count = () => ui.root.findAllByType('Switch').length;
-  assert.equal(count(), 12);
+  assert.equal(count(), 13);
   await press('Pings');
   assert.equal(get('Pressable', 'Pings').props.accessibilityState.selected, true);
   assert.equal(count(), 2);
@@ -165,11 +165,11 @@ test('the Pings tab has two independent live controls, a local preview and persi
   assert.equal(f.inbox.items[0].message.content, f.message.content);
   assert.equal(f.inbox.items[0].message.author.username, 'Hidden user');
   await press('People');
-  assert.equal(count(), 5);
+  assert.equal(count(), 6);
   await press('Servers');
   assert.equal(count(), 5);
   await press('All');
-  assert.equal(count(), 12);
+  assert.equal(count(), 13);
   const saved = structuredClone(f.item.api.jsonStorage.cache);
   await f.w.stop(f.item);
   await f.w.start(slug, saved);

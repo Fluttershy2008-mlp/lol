@@ -237,6 +237,7 @@ function createSettings(V, refresh) {
         group('People', 'People', [
           ['blocked', 'Hide blocked users', 'Hide their messages and member list entries.'],
           ['ignored', 'Hide ignored users', 'Hide their messages and member list entries.'],
+          ['hideReactions', 'Hide their reactions', 'Hide their emoji and Super Reactions in chat and the list of people who reacted. Discord may load that list in the open chat.'],
           ['removeReplies', 'Hide replies to them', 'Hide messages that reply to a hidden user.'],
           ['removeBotCommands', 'Hide their bot commands', 'Hide bot responses to their commands.', 'Hide bot responses'],
           ['whitelistEnabled', 'Show whitelisted users', 'Keep their messages and @mentions visible.'],

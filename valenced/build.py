@@ -363,7 +363,7 @@ def build(check=False, release=False):
         if slug == "hide-blocked-and-ignored-messages":
             manifest["name"] = "Hide Blocked & Ignored Messages (Valenced)"
             manifest["description"] = (
-                "Valenced preview. Hides blocked and ignored users, plus messages, channels, icons, in-app pings "
+                "Hides blocked and ignored users’ messages and reactions, plus messages, channels, icons, in-app pings "
                 "and voice activity cards from selected server IDs. Explicit search stays available."
             )
             # Keep filtering on the shared bundle and use Valenced's composer
@@ -384,6 +384,8 @@ def build(check=False, release=False):
             ping_source = ping_path.read_text()
             names_path = previews_path.with_name("ping-names.js")
             names_source = names_path.read_text()
+            reactions_path = previews_path.with_name("reactions.js")
+            reactions_source = reactions_path.read_text()
             # Mobile scroll callbacks can close over a filtered or stale page.
             # Keep action discovery, cursor repair and retries under one owner.
             pagination_path = HERE / "plugins" / slug / "pagination.js"
@@ -405,7 +407,7 @@ def build(check=False, release=False):
                 transformed = transformed[:start] + replacement + transformed[end:]
             plugin_start = transformed.index("function createPlugin(V) {")
             transformed = (transformed[:plugin_start] + names_source + "\n" + ping_source + "\n"
-                           + previews_source + "\n" + transformed[plugin_start:])
+                           + previews_source + "\n" + reactions_source + "\n" + transformed[plugin_start:])
             # Wire the mobile preview renderers into the existing filter lifecycle.
             for old, new in (
                 ("function isServerMessageHidden(message) {\n"
@@ -420,9 +422,11 @@ def build(check=False, release=False):
                 ("    if (typeof storage.hideServers !== 'boolean') storage.hideServers = true;",
                     "    if (typeof storage.hideServers !== 'boolean') storage.hideServers = true;\n"
                     "    if (typeof storage.hideServerVoiceActivity !== 'boolean') storage.hideServerVoiceActivity = storage.hideServers;"),
-                ("let filter, lists, mentions, pagination, search,", "let previews, unreadDots, filter, lists, mentions, pagination, search,"),
+                ("let filter, lists, mentions, pagination, search,", "let previews, unreadDots, reactions, filter, lists, mentions, pagination, search,"),
                 ("hiddenPings = installHiddenPings(V, servers);",
-                    "const pingNames = createPingNames(V, filter.isFilteredUser, mentions);\n"
+                    "reactions = installHiddenReactions(V, filter.isFilteredUser, originalGetMessage, refreshMessages);\n"
+                    "      cleanup.push(reactions.stop);\n"
+                    "      const pingNames = createPingNames(V, filter.isFilteredUser, mentions);\n"
                     "      hiddenPings = installHiddenPings(V, servers, pingNames);"),
                 ("function installHiddenPings(V, servers) {", "function installHiddenPings(V, servers, names) {"),
                 ("function createPingProjection(servers) {", "function createPingProjection(servers, names) {"),
@@ -448,7 +452,7 @@ def build(check=False, release=False):
                     "['getTotalNotificationsMentionCount', 'ncMentionCount']].forEach(([key, field]) => {"),
                 ("      }\n    }\n    if (name === 'InAppNotificationStore')",
                     "      });\n    }\n    if (name === 'InAppNotificationStore')"),
-                ("    hiddenPings?.refresh();", "    hiddenPings?.refresh();\n    previews?.refresh();\n    unreadDots?.refresh();"),
+                ("    hiddenPings?.refresh();", "    hiddenPings?.refresh();\n    reactions?.refresh();\n    previews?.refresh();\n    unreadDots?.refresh();"),
                 # A channel's last-message metadata can change on every load.
                 # Redraw the filter without resetting the in-flight page or its budget.
                 ("  function refreshMessages() {", "  function refreshMessages(keepHistory = false) {"),
@@ -477,10 +481,10 @@ def build(check=False, release=False):
                     "        try {\n          return lists.project(result);",
                     "        try {\n          return pagination.present(channelId, result, lists.project(result));"),
                 ("    }, mentions.project);",
-                    "    }, message => mentions.project(previews?.isPingTarget(message) ? previews.unmask(message)\n"
-                    "      : previews ? previews.projectMessage(message) : message));"),
+                    "    }, message => reactions.project(mentions.project(previews?.isPingTarget(message) ? previews.unmask(message)\n"
+                    "      : previews ? previews.projectMessage(message) : message)));"),
                 ("try { return mentions.project(result); } catch { return result; }",
-                    "try { return mentions.project(previews.isPingTarget(result) ? previews.unmask(result) : result); }\n"
+                    "try { return reactions.project(mentions.project(previews.isPingTarget(result) ? previews.unmask(result) : result)); }\n"
                     "        catch { return result; }"),
                 ("      cleanup.push(V.patcher.after('getMessages', messageStore, ([channelId], result) => {\n"
                     "        if (!active || pagination.isNative()) return;",
@@ -488,9 +492,10 @@ def build(check=False, release=False):
                     "        if (!active || pagination.isNative() || unreadDots?.readingHistory()) return;"),
                 ("          try { filter.observe(args[0]); hiddenPings?.observe(args[0]); } catch {}",
                     "          if (!previews.acceptSearchEvent(args[0])) return Promise.resolve();\n"
+                    "          try { reactions.observe(args[0]); } catch {}\n"
                     "          try { filter.observe(args[0]); hiddenPings?.observe(args[0]); } catch {}"),
                 ("function installNativeRows(V, storage, isFilteredUser, isServerMessageHidden) {",
-                    "function installNativeRows(V, storage, isFilteredUser, isServerMessageHidden, previews) {"),
+                    "function installNativeRows(V, storage, isFilteredUser, isServerMessageHidden, previews, reactions) {"),
                 ("function projectNativeRows(row, storage, isFilteredUser, isServerMessageHidden = () => false) {",
                     "function projectNativeRows(row, storage, isFilteredUser, isServerMessageHidden, isPing) {\n"
                     "  const hidden = message => isServerMessageHidden(message) || (isFilteredUser(message?.authorId) && !isPing(message));"),
@@ -515,16 +520,17 @@ def build(check=False, release=False):
                     "          projected = previews.rebindNativeRow(reply, this, row !== args[0] &&\n"
                     "            (args[0]?.type === 2 || args[0]?.type === 6));\n"
                     "        } catch {}\n"
+                    "        try { projected = reactions.nativeRow(projected, this); } catch {}\n"
                     "        result = original.apply(this, projected === args[0] ? args : [projected, ...args.slice(1)]);\n"
                     "      }"),
                 ("installNativeRows(V, storage, filter.isFilteredUser, servers.isServerMessageHidden)",
-                    "installNativeRows(V, storage, filter.isFilteredUser, servers.isServerMessageHidden, previews)"),
+                    "installNativeRows(V, storage, filter.isFilteredUser, servers.isServerMessageHidden, previews, reactions)"),
                 ("const relationshipsChanged = () => { refreshMessages(); channelMembers?.refresh(); };",
                     "const relationshipsChanged = () => {\n"
-                    "        hiddenPings?.relationshipsChanged();\n"
+                    "        hiddenPings?.relationshipsChanged(); reactions?.refresh();\n"
                     "        refreshMessages(); channelMembers?.refresh(); previews?.refresh(); unreadDots?.refresh();\n"
                     "      };"),
-                ("    filter = lists = mentions = pagination = search =", "    previews = unreadDots = filter = lists = mentions = pagination = search ="),
+                ("    filter = lists = mentions = pagination = search =", "    previews = unreadDots = reactions = filter = lists = mentions = pagination = search ="),
                 ("if (row?.type === 1 && isServerMessageHidden(row.message)) return [];",
                     "if (row?.type === 1 && hidden(row.message)) return [];"),
             ):
@@ -715,7 +721,7 @@ def build(check=False, release=False):
         if slug == "hide-blocked-and-ignored-messages":
             for name, path, content in (("settings", settings_path, settings_source), ("previews", previews_path, previews_source),
                                         ("pagination", pagination_path, pagination_source), ("notificationJump", ping_path, ping_source),
-                                        ("pingNames", names_path, names_source)):
+                                        ("pingNames", names_path, names_source), ("reactions", reactions_path, reactions_source)):
                 source_info[manifest["id"]][name] = {
                     "path": path.relative_to(ROOT).as_posix(),
                     "sha256": hashlib.sha256(content.encode()).hexdigest(),

@@ -1,5 +1,9 @@
 ## Discord 358.15 Stable
 
+**[Hide Blocked & Ignored Messages 1.0.0-beta35](plugins/hide-blocked-and-ignored-messages/reactions.js)** hides blocked and ignored users in the reaction list and subtracts their normal and Super Reactions from messages. An emoji disappears when no visible reactions remain. Your own reactions and whitelisted users stay visible. **People → Hide their reactions** is on by default.
+
+For older messages Discord may initially provide only a count. The plugin spaces out Discord’s own lookups for the first page of reactors in the open chat. Counts can take a moment to update. On large or unavailable lists, only identified reactions are hidden. Opening the reaction list can load more names. This changes your view locally and leaves poll votes and other people’s reactions on Discord untouched.
+
 **[Hide Blocked & Ignored Messages 1.0.0-beta34](plugins/hide-blocked-and-ignored-messages/pagination.js)** and **[Message Load Retry 1.0.0-beta5](plugins/message-load-retry/README.md)** address **Load More Messages** getting stuck above a few recent posts. Update both plugins and restart Discord. In a live chat with up to eight messages showing, the plugins load older history using the oldest actual message ID. Hide Blocked can follow up to five pages if most of the messages are hidden. The button stays available for older history.
 
 **[Seamless Status Bar 1.0.0-beta1](plugins/seamless-status-bar/README.md)** removes the dark strip behind the clock and battery on Android. After enabling it, restart Discord. Automatic mode lets your theme show through and fills a remaining gap. If Discord still draws a dark band, open the plugin settings and select **Solid colour**. The default navy matches Rainbow Skies.
