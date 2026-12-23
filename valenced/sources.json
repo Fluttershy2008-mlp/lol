@@ -402,8 +402,8 @@
     },
     "dev.fluttershy.read-all-plus": {
       "path": "valenced/plugins/read-all-plus/index.js",
-      "sha256": "93ce6dd1c006229b018c68f589ec01c9e631f56ceba78ec7d0428250cc935696",
-      "originalVersion": "2.1.4",
+      "sha256": "a452b558ca73edcaa162bf652bf3c0e195c1214310c9601abc976ad34f31c83e",
+      "originalVersion": "2.2.0",
       "kind": "native-plugin",
       "upstream": "https://github.com/aeongdesu/slimplugins"
     },
