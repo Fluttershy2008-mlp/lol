@@ -1,5 +1,7 @@
 ## Discord 358.15 Stable
 
+**[Read All Plus 2.2.0](plugins/read-all-plus/README.md)** includes new forum and media posts, unread replies and other active threads, even if you haven’t joined them. Leave **Include active threads** on and use **Mark everything read** or **Threads & posts only**. Only visible, loaded posts are included. You can exclude a single post or its whole parent channel.
+
 **[Hide Blocked & Ignored Messages 1.0.0-beta35](plugins/hide-blocked-and-ignored-messages/reactions.js)** hides blocked and ignored users in the reaction list and subtracts their normal and Super Reactions from messages. An emoji disappears when no visible reactions remain. Your own reactions and whitelisted users stay visible. **People → Hide their reactions** is on by default.
 
 For older messages Discord may initially provide only a count. The plugin spaces out Discord’s own lookups for the first page of reactors in the open chat. Counts can take a moment to update. On large or unavailable lists, only identified reactions are hidden. Opening the reaction list can load more names. This changes your view locally and leaves poll votes and other people’s reactions on Discord untouched.

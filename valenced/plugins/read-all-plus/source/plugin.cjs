@@ -20,7 +20,7 @@ function createReadAllPlugin(initialApi, definePlugin, createEngine) {
         return () => listeners.delete(listener);
     };
     const getActiveEngine = () => active ? engine : null;
-    const storeNames = ["ChannelStore", "GuildChannelStore", "GuildStore", "ReadStateStore", "ActiveJoinedThreadsStore", "PrivateChannelSortStore", "UserStore", "UserGuildSettingsStore", "NotificationSettingsStore", "SelectedChannelStore", "SelectedGuildStore", "PermissionStore", "ThemeStore"];
+    const storeNames = ["ChannelStore", "GuildChannelStore", "GuildStore", "ReadStateStore", "ActiveJoinedThreadsStore", "ActiveThreadsStore", "ForumActivePostStore", "PrivateChannelSortStore", "UserStore", "UserGuildSettingsStore", "NotificationSettingsStore", "SelectedChannelStore", "SelectedGuildStore", "PermissionStore", "ThemeStore"];
 
     function getStores() {
         const values = {};
@@ -113,10 +113,13 @@ function createReadAllPlugin(initialApi, definePlugin, createEngine) {
         if (plan.guilds) details.push(`${plan.guilds} server${plan.guilds === 1 ? "" : "s"}`);
         if (plan.dms) details.push(`${plan.dms} DM${plan.dms === 1 ? "" : "s"}`);
         if (plan.groups) details.push(`${plan.groups} group chat${plan.groups === 1 ? "" : "s"}`);
+        if (plan.posts) details.push(`${plan.posts} forum/media post${plan.posts === 1 ? "" : "s"}`);
+        const otherThreads = plan.threads - plan.posts;
+        if (otherThreads) details.push(`${otherThreads} thread${otherThreads === 1 ? "" : "s"}`);
         const skipCount = Object.values(plan.skipped).reduce((a, b) => a + b, 0);
         N.Alert.alert(
             `Mark ${plan.total} conversation${plan.total === 1 ? "" : "s"} as read?`,
-            `${details.join(" · ")}${plan.threads ? `\nIncludes ${plan.threads} thread${plan.threads === 1 ? "" : "s"}.` : ""}${skipCount ? `\n${skipCount} skipped by your options or exclusions.` : ""}\n\nThis clears their unread markers up to this preview. Newer messages stay unread. You cannot undo messages already marked as read.`,
+            `${details.join(" · ")}${skipCount ? `\n${skipCount} skipped by your options or exclusions.` : ""}\n\nThis clears their unread markers up to this preview. Newer messages stay unread. You cannot undo messages already marked as read.`,
             [{ text: "Cancel", style: "cancel" }, { text: "Mark as read", onPress: () => startPlan(plan) }],
             { cancelable: true },
         );
@@ -209,7 +212,7 @@ function createReadAllPlugin(initialApi, definePlugin, createEngine) {
             const unsubscribe = subscribe(refresh);
             const unsubs = [];
             const stores = getStores();
-            for (const name of ["ReadStateStore", "ChannelStore", "GuildStore", "UserStore", "UserGuildSettingsStore", "ThemeStore"]) {
+            for (const name of ["ReadStateStore", "ChannelStore", "ActiveJoinedThreadsStore", "ActiveThreadsStore", "ForumActivePostStore", "GuildStore", "UserStore", "UserGuildSettingsStore", "ThemeStore"]) {
                 const store = stores[name];
                 try {
                     store?.addChangeListener?.(refresh);
@@ -339,6 +342,7 @@ function createReadAllPlugin(initialApi, definePlugin, createEngine) {
         }
 
         function home() {
+            const threadCount = eligible.filter(entry => entry.kind === "thread").length;
             const protectedCount = unread.length - eligible.length;
             const loadedUnread = `${unread.length} unread conversation${unread.length === 1 ? "" : "s"}`;
             const stats = [
@@ -358,6 +362,8 @@ function createReadAllPlugin(initialApi, definePlugin, createEngine) {
                         button("DMs + groups", () => ask("dms"), { grow: true, disabled: actionDisabled || !unreadPrivate })),
                     row(button("Current channel", () => ask("current"), { grow: true, disabled: actionDisabled || !engine?.currentChannelId() }),
                         button("Current server", () => ask("guild"), { grow: true, disabled: actionDisabled || !engine?.currentGuildId() })),
+                    button(`Threads & posts only${threadCount ? ` (${threadCount})` : ""}`, () => ask("threads"),
+                        { disabled: actionDisabled || !threadCount, accessibilityLabel: "Threads & posts only" }),
                     button("Choose individual channels", () => goToTab("Channels"), { plain: true })),
                 h(N.View, { key: "recent", style: { gap: 10 } }, history.length ? card(
                     h(N.View, { style: { ...rowStyle, justifyContent: "space-between", flexWrap: "wrap" } },
@@ -371,9 +377,11 @@ function createReadAllPlugin(initialApi, definePlugin, createEngine) {
         function channelRow({ item: entry }) {
             const checked = entry.eligible && selectedSet.has(entry.id);
             const directExclusion = account.channels.includes(entry.id);
-            const kind = { thread: "Thread", group: "Group chat", dm: "DM" }[entry.kind] || "Channel";
+            const kind = entry.postType === "media" ? "Media post" : entry.postType === "forum" ? "Forum post" :
+                { thread: "Thread", group: "Group chat", dm: "DM" }[entry.kind] || "Channel";
             const label = entry.guildId && entry.kind !== "thread" ? `#${entry.name}` : entry.name;
             const metadata = [entry.guildId ? entry.guildName : kind, entry.guildId && entry.kind === "thread" ? kind : null,
+                entry.parentName ? `#${entry.parentName}` : null, entry.newPost ? "NEW" : null,
                 entry.mentions > 0 ? `${entry.mentions} mention${entry.mentions === 1 ? "" : "s"}` : null,
                 entry.muted && entry.skipReason !== "Muted" ? "Muted" : null].filter(Boolean).join(" · ");
             const selectionDisabled = actionDisabled || !entry.eligible;
@@ -404,6 +412,13 @@ function createReadAllPlugin(initialApi, definePlugin, createEngine) {
                 const rows = new Map(entries.map(entry => [entry.id, {
                     id: entry.id, name: entry.name, context: entry.guildName, excluded: account.channels.includes(entry.id), type: "channels",
                 }]));
+                for (const entry of entries) {
+                    if (!entry.postType || !entry.parentId || rows.has(entry.parentId)) continue;
+                    rows.set(entry.parentId, {
+                        id: entry.parentId, name: `#${entry.parentName || entry.parentId}`, context: `${entry.guildName} · All posts`,
+                        excluded: account.channels.includes(entry.parentId), type: "channels",
+                    });
+                }
                 for (const id of account.channels) {
                     if (!rows.has(id)) rows.set(id, { id, name: `Saved conversation (${id})`, context: "Currently unavailable", excluded: true, type: "channels" });
                 }
@@ -429,7 +444,7 @@ function createReadAllPlugin(initialApi, definePlugin, createEngine) {
                 switchGroup("Read rules", [
                     ["includeMuted", "Include muted chats", "Mark muted servers, categories and conversations as read."],
                     ["protectMentions", "Protect mentions", "Keep chats with mentions unread."],
-                    ["includeThreads", "Include active threads", "Mark loaded threads as read with their servers."],
+                    ["includeThreads", "Include active threads", "Include loaded threads, forum posts and media posts, even if you haven’t joined them."],
                 ]),
                 switchGroup("Controls", [
                     ["confirm", "Preview before clearing", "Ask for confirmation before marking messages as read."],
@@ -437,7 +452,7 @@ function createReadAllPlugin(initialApi, definePlugin, createEngine) {
                     ["quiet", "Quiet completion", "Save results in Recent activity without a notification."],
                 ]),
                 h(N.View, { key: "compatibility", style: { gap: 6, alignItems: "flex-start" } },
-                    detail("Read All Plus 2.1.4"), button("Check compatibility", checkCompatibility, { compact: true, plain: true })),
+                    detail("Read All Plus 2.2.0"), button("Check compatibility", checkCompatibility, { compact: true, plain: true })),
             ];
         }
 
@@ -460,7 +475,7 @@ function createReadAllPlugin(initialApi, definePlugin, createEngine) {
         let body, footer;
         if (tab === "Channels") {
             const matching = entries.filter(entry => (!onlyUnread || entry.unread) &&
-                matchesSearch(entry.name, entry.guildName, entry.id) &&
+                matchesSearch(entry.name, [entry.guildName, entry.parentName, entry.parentId, entry.postType].join(" "), entry.id) &&
                 (filter === "All" || (filter === "Servers" && entry.guildId) ||
                  (filter === "DMs" && entry.kind === "dm") || (filter === "Groups" && entry.kind === "group") ||
                  (filter === "Threads" && entry.kind === "thread")));
@@ -496,7 +511,7 @@ function createReadAllPlugin(initialApi, definePlugin, createEngine) {
                         () => changeExclusion(item.type, item.id), actionDisabled)),
                 ItemSeparatorComponent: ListSeparator,
                 ListHeaderComponent: h(N.View, { style: { gap: 8, marginBottom: 8 } },
-                    detail("Excluded chats stay unread. Excluding a server also covers its channels and threads."),
+                    detail("Exclude a server to protect its channels and threads. Exclude a forum or media channel to protect all its posts."),
                     row(...["Servers", "Conversations"].map(label => segment(label, excludeType === label, () => setExcludeType(label)))),
                     searchField("Search exclusions", excludeType === "Servers" ? "Search servers or IDs" : "Search conversations or IDs"),
                     detail(`${account.guilds.length} excluded servers · ${account.channels.length} excluded conversations`)),
@@ -544,7 +559,7 @@ function createReadAllPlugin(initialApi, definePlugin, createEngine) {
                 if (!active) return;
                 cleanup(settings.registerSettingsItem(SETTING, {
                     parent: null, type: "route", useTitle: () => "Read All Plus",
-                    useDescription: () => "Servers, channels, DMs and group chats",
+                    useDescription: () => "Servers, channels, posts, threads, DMs and group chats",
                     screen: { route: SETTING, getComponent: () => SettingsPage },
                 }));
                 try { cleanup(settings.addSettingsItemToSection("VALENCED", SETTING)); }
