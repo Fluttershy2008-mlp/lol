@@ -57,7 +57,11 @@ function createReadAllEngine(env) {
             const cursor = safe(rs, "getTrackedAckMessageId", parent);
             const joined = guild?.joinedAt == null ? NaN : new Date(guild.joinedAt).getTime();
             const created = Math.floor(Number(id) / 4194304) + 1420070400000;
-            newPost = sf(id) && sf(cursor) && !newerOrEqual(cursor, id) && (!Number.isFinite(joined) || created > joined);
+            // A guild without a tracked forum cursor starts at its join date.
+            const afterJoin = Number.isFinite(joined) && created > joined;
+            newPost = sf(id) && (sf(cursor)
+                ? !newerOrEqual(cursor, id) && (!Number.isFinite(joined) || afterJoin)
+                : cursor === null && afterJoin);
         }
         return { newPost, unreadPost: safe(rs, "isForumPostUnread", id) === true };
     }
@@ -70,7 +74,8 @@ function createReadAllEngine(env) {
         const unread = mentions > 0 || newPost || unreadPost || safe(rs, "hasUnread", id) === true;
         // The first message of a forum or media post has the same ID as the post.
         const ids = [safe(rs, "lastMessageId", id), channel.lastMessageId, channel.last_message_id];
-        const messageId = type ? ids.filter(sf).reduce((last, value) => !last || newerOrEqual(value, last) ? value : last, sf(id) ? id : undefined)
+        const messageId = isThread(channel)
+            ? ids.filter(sf).reduce((last, value) => !last || newerOrEqual(value, last) ? value : last, type && sf(id) ? id : undefined)
             : ids.find(sf);
         return { unread, mentions, messageId, newPost, unreadPost };
     }
@@ -255,10 +260,14 @@ function createReadAllEngine(env) {
         const targets = [];
         for (const entry of candidates) {
             if (!entry.eligible) skipped[entry.skipReason] = (skipped[entry.skipReason] || 0) + 1;
-            else targets.push({ id: entry.id, messageId: entry.messageId, guildId: entry.guildId, channel: entry.channel, kind: entry.kind, postType: entry.postType });
+            else targets.push({
+                id: entry.id, messageId: entry.messageId, guildId: entry.guildId, channel: entry.channel,
+                kind: entry.kind, postType: entry.postType, parentId: entry.parentId,
+                newPost: entry.newPost, unreadPost: entry.unreadPost,
+            });
         }
         return {
-            accountId: accountId(), createdAt: Date.now(), scope,
+            accountId: accountId(), createdAt: Date.now(), scope, currentId,
             total: targets.length, unreadInScope: candidates.length, skipped,
             guilds: new Set(targets.map(t => t.guildId).filter(Boolean)).size,
             dms: targets.filter(t => t.kind === "dm").length,
@@ -271,7 +280,7 @@ function createReadAllEngine(env) {
 
     function acknowledged(target) {
         const s = stores(), rs = s.ReadStateStore;
-        if (target.postType) {
+        if (target.kind === "thread") {
             const live = safe(s.ChannelStore, "getChannel", target.id) || target.channel;
             const info = readInfo(live, s, target.postType);
             // A false hasUnread or synthetic starter cursor can coexist with NEW.
@@ -284,6 +293,62 @@ function createReadAllEngine(env) {
             if (newerOrEqual(value, target.messageId)) return true;
         }
         return safe(rs, "hasUnread", target.id) === false && !(safe(rs, "getMentionCount", target.id) > 0);
+    }
+
+    function canSend(target, s = stores()) {
+        const cs = s.ChannelStore;
+        const live = safe(cs, "getChannel", target.id);
+        if (typeof cs?.getChannel === "function" && !live) return false;
+        const channel = live || target.channel;
+        if (target.guildId && env.canView?.(channel) === false) return false;
+        if (target.kind === "thread") {
+            const parent = safe(cs, "getChannel", target.parentId);
+            if (!isThread(channel) || parentId(channel) !== target.parentId ||
+                (target.postType && !forumLike(parent)) || !visibleThread(channel, parent)) return false;
+        }
+        return !reason(channel, undefined, s, readInfo(channel, s, target.postType));
+    }
+
+    // NEW is a creation-time cursor on a forum, not the ID of its latest
+    // reply. Only advance it for a complete, still-eligible preview. If
+    // Discord cannot prove coverage, use exact post acknowledgements instead.
+    function forumCutoff(plan, posts) {
+        const { parentId: pid, guildId: gid } = posts[0];
+        if (plan.scope === "selected" || (plan.scope === "current" && plan.currentId !== pid)) return;
+        const s = stores(), rs = s.ReadStateStore;
+        const parent = safe(s.ChannelStore, "getChannel", pid);
+        if (!forumLike(parent) || guildIdOf(parent) !== gid || env.canView?.(parent) === false ||
+            excluded(parent, s) || (!setting().includeMuted && muted(parent, s))) return;
+        if (setting().protectMentions && safe(rs, "getMentionCount", pid) !== 0) return;
+        if (safe(s.ActiveThreadsStore, "hasLoaded", gid) === false ||
+            safe(s.ActiveJoinedThreadsStore, "getNewThreadCount", gid, pid) !== posts.length) return;
+        const cursor = safe(rs, "getTrackedAckMessageId", pid);
+        const children = safe(s.ChannelStore, "getAllThreadsForParent", pid);
+        if (!Array.isArray(children) || (cursor !== null && !sf(cursor))) return;
+        const ids = new Set();
+        let cutoff;
+        for (const t of posts) {
+            if (!sf(t.id) || !t.newPost || t.unreadPost || !canSend(t, s)) return;
+            const live = safe(s.ChannelStore, "getChannel", t.id);
+            if (!live || guildIdOf(live) !== gid) return;
+            const info = readInfo(live, s, t.postType);
+            if (!info.newPost || info.unreadPost || info.mentions > 0 || safe(rs, "hasUnread", t.id) !== false) return;
+            ids.add(t.id);
+            if (!cutoff || newerOrEqual(t.id, cutoff)) cutoff = t.id;
+        }
+        if (newerOrEqual(cursor, cutoff)) return;
+        const inRange = id => newerOrEqual(cutoff, id) && !newerOrEqual(cursor, id);
+        for (const child of children) {
+            if (!isThread(child) || parentId(child) !== pid) return;
+            if (!ids.delete(child.id) && inRange(child.id) && safe(rs, "hasOpenedThread", child.id) !== true) return;
+        }
+        if (ids.size) return;
+        for (const id of accountSettings().channels || []) {
+            if (!inRange(id)) continue;
+            const excludedChannel = safe(s.ChannelStore, "getChannel", id);
+            if (!excludedChannel || parentId(excludedChannel) === pid) return;
+        }
+        return cutoff;
     }
 
     async function dispatchWithDeadline(payload) {
@@ -308,25 +373,36 @@ function createReadAllEngine(env) {
         if (!plan.total) return { phase: "done", total: 0, sent: 0, confirmed: 0, unconfirmed: 0, failed: 0, skipped: 0, cancelled: false };
         busy = true;
         cancelled = false;
-        const sent = [];
-        const failedIds = [];
+        const sent = [], failedIds = [];
         const interrupted = () => disposed || cancelled || accountId() !== plan.accountId;
-        update({ phase: "running", total: plan.total, sent: 0, confirmed: 0, unconfirmed: 0, failed: 0, skipped: 0, cancelled: false, cancelling: false, scope: plan.scope, error: null, failedIds: [] });
+        update({ phase: "running", step: 0, individual: 0, total: plan.total, sent: 0, confirmed: 0, unconfirmed: 0, failed: 0, skipped: 0, cancelled: false, cancelling: false, scope: plan.scope, error: null, failedIds: [] });
+        const skip = () => update({ skipped: progress.skipped + 1 });
+        const record = targets => {
+            sent.push(...targets);
+            update({ sent: sent.length });
+        };
+        const fail = targets => {
+            failedIds.push(...targets.map(t => t.id));
+            update({ failed: failedIds.length, error: "Discord rejected one or more read actions." });
+        };
         try {
-            for (let i = 0; i < plan.targets.length; i += 25) {
+            // Discord 358.15 filters BULK_ACK by hasUnreadOrMentions. An
+            // unopened post can have a NEW badge and still fail that filter.
+            const bulk = [], forums = new Map(), direct = [];
+            const rs = stores().ReadStateStore;
+            for (const t of plan.targets) {
+                if (t.kind !== "thread" || safe(rs, "hasUnreadOrMentions", t.id, 0) !== false) bulk.push(t);
+                else if (t.postType && t.newPost && !t.unreadPost) {
+                    if (!forums.has(t.parentId)) forums.set(t.parentId, []);
+                    forums.get(t.parentId).push(t);
+                } else direct.push(t);
+            }
+            for (let i = 0; i < bulk.length; i += 25) {
                 if (interrupted()) break;
                 const batch = [];
-                for (const target of plan.targets.slice(i, i + 25)) {
-                    const s = stores(), cs = s.ChannelStore;
-                    const live = safe(cs, "getChannel", target.id);
-                    const channel = live || target.channel;
-                    const parent = isThread(channel) && safe(cs, "getChannel", parentId(channel));
-                    if ((typeof cs?.getChannel === "function" && !live) ||
-                        (target.guildId && env.canView?.(channel) === false) ||
-                        (isThread(channel) && !visibleThread(channel, parent)) ||
-                        reason(channel, undefined, s, readInfo(channel, s, target.postType)) || acknowledged(target)) {
-                        update({ skipped: progress.skipped + 1 });
-                    } else batch.push(target);
+                for (const target of bulk.slice(i, i + 25)) {
+                    if (canSend(target) && !acknowledged(target)) batch.push(target);
+                    else skip();
                 }
                 if (interrupted()) break;
                 if (batch.length) {
@@ -335,14 +411,69 @@ function createReadAllEngine(env) {
                             type: "BULK_ACK", context: "APP",
                             channels: batch.map(t => ({ channelId: t.id, messageId: t.messageId, readStateType: 0 })),
                         });
-                        sent.push(...batch);
-                        update({ sent: sent.length });
-                    } catch {
-                        failedIds.push(...batch.map(t => t.id));
-                        update({ failed: failedIds.length, error: "Discord rejected one or more batches." });
-                    }
+                        record(batch);
+                    } catch { fail(batch); }
                 }
-                if (i + 25 < plan.targets.length && !interrupted()) await pause(450);
+                if (i + 25 < bulk.length && !interrupted()) await pause(450);
+            }
+            const exactAck = (channelId, messageId) => dispatchWithDeadline({
+                type: "CHANNEL_ACK", context: "APP", channelId, messageId, immediate: true, force: true,
+            });
+            let dispatched = false;
+            const recount = new Map();
+            if (!interrupted() && (forums.size || direct.length)) update({ phase: "threads" });
+            for (const [pid, posts] of forums) {
+                if (interrupted()) break;
+                if (dispatched) {
+                    await pause(200);
+                    dispatched = false;
+                }
+                if (interrupted()) break;
+                const cutoff = forumCutoff(plan, posts);
+                if (!cutoff) { direct.push(...posts); continue; }
+                dispatched = true;
+                try {
+                    await exactAck(pid, cutoff);
+                    record(posts);
+                } catch { direct.push(...posts); }
+            }
+            // Selected forums can keep their old cursor until the user leaves
+            // the screen. Recheck the actual badge and retry each outstanding
+            // thread once, using the original message ID even for a new reply.
+            const retry = new Set();
+            if (!interrupted()) {
+                for (const t of sent) if (t.kind === "thread" && !acknowledged(t)) retry.add(t);
+            }
+            const individual = [...direct, ...retry];
+            for (const [index, t] of individual.entries()) {
+                if (interrupted()) break;
+                update({ phase: "threads", step: index + 1, individual: individual.length });
+                if (dispatched) {
+                    await pause(200);
+                    dispatched = false;
+                }
+                if (interrupted()) break;
+                if (!canSend(t) || acknowledged(t)) {
+                    if (!retry.has(t)) skip();
+                    continue;
+                }
+                dispatched = true;
+                try {
+                    await exactAck(t.id, t.messageId);
+                    if (t.newPost && !interrupted() && acknowledged(t)) recount.set(t.parentId, t.guildId);
+                    if (!retry.has(t)) record([t]);
+                } catch {
+                    // A previously submitted action still needs verification.
+                    if (!retry.has(t)) fail([t]);
+                }
+            }
+            // On 358.15 an unjoined post's CHANNEL_ACK can leave the sidebar
+            // count cached. BULK_ACK rebuilds those counts. No IDs or APP
+            // context are supplied for this local-only refresh.
+            if (!interrupted() && [...recount].some(([pid, gid]) =>
+                safe(stores().ActiveJoinedThreadsStore, "getNewThreadCount", gid, pid) > 0)) {
+                try { await dispatchWithDeadline({ type: "BULK_ACK", channels: [] }); }
+                catch { /* Verify the actual post markers below. */ }
             }
             update({ phase: "checking" });
             let pending = accountId() === plan.accountId ? sent.filter(t => !acknowledged(t)) : sent.slice();

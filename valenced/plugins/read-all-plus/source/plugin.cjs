@@ -10,7 +10,7 @@ function createReadAllPlugin(initialApi, definePlugin, createEngine) {
     const listeners = new Set();
     let V = initialApi;
     let R, N, api, engine, prefs = { ...defaults }, active = false, loaded = false;
-    let progressAccount = "", useThemeStyles;
+    let progressAccount = "", useThemeStyles, pendingPreview;
     let loadingError = "", storage, saveQueue = Promise.resolve();
     const cache = new Map();
 
@@ -99,6 +99,7 @@ function createReadAllPlugin(initialApi, definePlugin, createEngine) {
     }
 
     function ask(scope, selected, guildId) {
+        if (pendingPreview) return;
         N.Keyboard?.dismiss();
         if (!loaded) return errorAlert(loadingError || "Your preferences are still loading. Try again in a moment.");
         if (engine.isBusy()) return errorAlert("An operation is already running. Use Stop below to cancel the remaining batches.");
@@ -117,11 +118,18 @@ function createReadAllPlugin(initialApi, definePlugin, createEngine) {
         const otherThreads = plan.threads - plan.posts;
         if (otherThreads) details.push(`${otherThreads} thread${otherThreads === 1 ? "" : "s"}`);
         const skipCount = Object.values(plan.skipped).reduce((a, b) => a + b, 0);
+        pendingPreview = plan;
+        const dismiss = () => { if (pendingPreview === plan) pendingPreview = null; };
+        const confirm = () => {
+            if (pendingPreview !== plan) return;
+            dismiss();
+            startPlan(plan);
+        };
         N.Alert.alert(
             `Mark ${plan.total} conversation${plan.total === 1 ? "" : "s"} as read?`,
             `${details.join(" · ")}${skipCount ? `\n${skipCount} skipped by your options or exclusions.` : ""}\n\nThis clears their unread markers up to this preview. Newer messages stay unread. You cannot undo messages already marked as read.`,
-            [{ text: "Cancel", style: "cancel" }, { text: "Mark as read", onPress: () => startPlan(plan) }],
-            { cancelable: true },
+            [{ text: "Cancel", style: "cancel", onPress: dismiss }, { text: "Mark as read", onPress: confirm }],
+            { cancelable: true, onDismiss: dismiss },
         );
     }
 
@@ -330,11 +338,14 @@ function createReadAllPlugin(initialApi, definePlugin, createEngine) {
             }
             const done = (progress.sent || 0) + (progress.failed || 0) + (progress.skipped || 0);
             const percent = progress.total ? Math.min(100, Math.round(done / progress.total * 100)) : 0;
-            const label = progress.cancelling ? "Stopping…" : progress.phase === "checking" ? "Checking Discord…" : "Marking as read…";
+            const label = progress.cancelling ? "Stopping…" : progress.phase === "checking" ? "Checking Discord…" :
+                progress.phase === "threads" ? "Marking threads and posts…" : "Marking as read…";
+            const status = progress.phase === "threads" && progress.individual
+                ? `Checking thread or post ${progress.step} of ${progress.individual}` : `${done} of ${progress.total} processed`;
             return h(N.View, { style: { paddingHorizontal: 14, paddingVertical: 6, gap: 5, backgroundColor: c.surface } },
                 h(N.View, { style: rowStyle },
                     h(N.View, { style: { flex: 1 }, accessibilityLiveRegion: "polite" },
-                        text(label, { fontWeight: "700" }), detail(`${done} of ${progress.total} processed`)),
+                        text(label, { fontWeight: "700" }), detail(status)),
                     button("Stop", () => engine.cancel(), { compact: true, danger: true, plain: true, disabled: progress.cancelling })),
                 h(N.View, { accessibilityRole: "progressbar", accessibilityValue: { min: 0, max: 100, now: percent },
                     style: { height: 4, borderRadius: 2, backgroundColor: c.border, overflow: "hidden" } },
@@ -452,7 +463,7 @@ function createReadAllPlugin(initialApi, definePlugin, createEngine) {
                     ["quiet", "Quiet completion", "Save results in Recent activity without a notification."],
                 ]),
                 h(N.View, { key: "compatibility", style: { gap: 6, alignItems: "flex-start" } },
-                    detail("Read All Plus 2.2.0"), button("Check compatibility", checkCompatibility, { compact: true, plain: true })),
+                    detail("Read All Plus 2.2.1"), button("Check compatibility", checkCompatibility, { compact: true, plain: true })),
             ];
         }
 
@@ -579,6 +590,7 @@ function createReadAllPlugin(initialApi, definePlugin, createEngine) {
             active = true;
             loadingError = "";
             progressAccount = "";
+            pendingPreview = null;
             useThemeStyles = undefined;
             engine = createEngine({
                 getStores, getAccountId, getSettings: () => prefs,
@@ -617,11 +629,11 @@ function createReadAllPlugin(initialApi, definePlugin, createEngine) {
             installShortcut(context.cleanup);
             registerSettings(context.cleanup);
             context.cleanup(() => {
-                active = false; loaded = false; engine?.dispose(); cache.clear(); emit();
+                active = false; pendingPreview = null; loaded = false; engine?.dispose(); cache.clear(); emit();
             });
         },
         stop() {
-            active = false; engine?.dispose(); emit();
+            active = false; pendingPreview = null; engine?.dispose(); emit();
         },
     }) };
 }

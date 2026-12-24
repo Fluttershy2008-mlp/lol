@@ -43,7 +43,7 @@ function fixture(overrides = {}) {
     };
     const apply = payload => {
         sent.push(payload);
-        for (const target of payload.channels) {
+        for (const target of payload.type === "CHANNEL_ACK" ? [payload] : payload.channels) {
             ack.set(target.channelId, target.messageId);
             if (latest.get(target.channelId) === target.messageId) { unread.delete(target.channelId); mentions.set(target.channelId, 0); }
         }

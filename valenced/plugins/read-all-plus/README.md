@@ -1,4 +1,4 @@
-# Read All Plus 2.2.0
+# Read All Plus 2.2.1
 
 An expanded version of Read All Servers for Valenced Discord, customised for fluttershy_simper67.
 
@@ -27,6 +27,8 @@ Tap **Close** or use Android **Back** to return to the Discord screen you opened
 
 Leave **Options → Include active threads** enabled to include visible, loaded threads even if you haven’t joined them. On Discord 358.15, Read All Plus checks **NEW** labels on forum and media posts separately from unread replies. A post with zero replies can still count. Each post counts once.
 
+Version 2.2.1 fixes posts that kept appearing under **Awaiting confirmation**. Discord can skip a post in a normal batch when it has only a **NEW** badge. For a complete set of eligible new posts, Read All Plus advances the forum marker to the newest post ID in your preview. It checks the posts again and sends individual read actions for selections, incomplete lists and any thread still unread. When a forum is open, Discord may need a moment to refresh its sidebar count.
+
 - Use **Threads & posts only** to leave regular channels, DMs and groups alone. **Mark everything read**, **Servers only** and **Current server** include eligible posts too.
 - Choose **Current channel** from a forum or media channel for its posts. From inside a thread it clears only that thread.
 - Use **Channels → Threads** to pick individual posts. Search by post title, parent channel, server or ID.
@@ -40,7 +42,7 @@ Muted conversations and active threads are included. Mention protection is off, 
 
 “Read” means **mark messages as read** and clear their unread markers. This plugin does not speak or summarise message content. It works with Discord's channel and read-state information and uses Discord's normal read acknowledgement flow.
 
-Actions capture the latest known message for each target when you preview the action. Messages arriving afterwards stay unread. The queue sends at most 25 conversations per batch and pauses between batches. Stop cancels batches that have not been submitted; messages already marked as read cannot be undone.
+Actions capture the latest known message for each target when you preview the action. Messages arriving afterwards stay unread. Regular batches contain up to 25 conversations. Individual thread actions are spaced out. **Stop** cancels remaining work. Earlier read actions cannot be undone.
 
 Only channels available to your account and loaded into Discord can be included. Voice and stage text chats are included when their read state and latest message are available. The plugin skips hidden, archived and unloaded threads. It never joins threads or downloads message history. If a post is missing, open the forum or media feed and refresh the panel.
 
@@ -52,7 +54,7 @@ Switching accounts or disabling the plugin stops the remaining queue. Saved hist
 
 Packaged for Valenced's format-1 manifest and `valenced.api` version 1. Uses Valenced's plugin settings, storage, patcher and Discord Flux APIs. The full-screen panel uses Discord theme colours where available. Tabs and the queue controls stay visible while the content scrolls. Channels and exclusions use virtualized lists, and the selection bar stays visible while you scroll the Channels tab.
 
-The included automated tests cover channel discovery, private chats, new posts and unread replies, thread inheritance, muted channels, mentions, message snapshots, queue batching, stop/disable, account changes, error reporting, plugin loading, settings access and the long-press shortcut. Tests use mocked Discord stores. This package has not been run on your Android device, so the live Discord UI and server synchronisation still need an on-device check.
+The included tests reproduce a run with 333 regular chats and 198 new forum or media posts using simulated Discord 358.15 read actions. Other tests cover channel discovery, private chats, new posts and unread replies, thread inheritance, muted channels, mentions, message snapshots, queue batching, stop/disable, account changes, error reporting, plugin loading, settings access and the long-press shortcut. Tests use mocked Discord stores. This package has not been run on your Android device, so the live Discord UI and server synchronisation still need an on-device check.
 
 ## Source and rebuild
 

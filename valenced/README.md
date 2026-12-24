@@ -1,6 +1,6 @@
 ## Discord 358.15 Stable
 
-**[Read All Plus 2.2.0](plugins/read-all-plus/README.md)** includes new forum and media posts, unread replies and other active threads, even if you haven’t joined them. Leave **Include active threads** on and use **Mark everything read** or **Threads & posts only**. Only visible, loaded posts are included. You can exclude a single post or its whole parent channel.
+**[Read All Plus 2.2.1](plugins/read-all-plus/README.md)** fixes forum and media posts that stayed pending after a bulk read on Discord 358.15. Leave **Include active threads** on and tap **Threads & posts only** to clear new posts and replies without clearing other chats. The plugin rechecks the remaining badges and respects exclusions.
 
 **[Hide Blocked & Ignored Messages 1.0.0-beta35](plugins/hide-blocked-and-ignored-messages/reactions.js)** hides blocked and ignored users in the reaction list and subtracts their normal and Super Reactions from messages. An emoji disappears when no visible reactions remain. Your own reactions and whitelisted users stay visible. **People → Hide their reactions** is on by default.
 
